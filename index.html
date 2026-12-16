@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>KOREAN QUEST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+:root{
+  --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
+  --green:#6c9b59; --sea:#74b8c9;
+  --f-en:'Press Start 2P',monospace; --f-ko:'Galmuri11','Galmuri9','Malgun Gothic',sans-serif;
+  --f-sans:system-ui,-apple-system,'Segoe UI',Roboto,'Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#06122e;overflow:hidden;font-family:var(--f-ko);color:var(--navy);user-select:none;-webkit-user-select:none}
+img,canvas,.pix{image-rendering:pixelated}
+button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
+#stage{position:absolute;left:50%;top:50%;width:450px;height:900px;transform-origin:center;overflow:hidden;background:#74b8c9}
+
+/* ===== background layers ===== */
+.bgl{position:absolute;inset:-30px;background-size:cover;background-position:center;transition:opacity .5s;image-rendering:pixelated}
+#bg-korea{background-image:url(assets/bg.webp);opacity:1}
+#bg-jeju{background-image:url(assets/bg-jeju.webp);opacity:0}
+#bg-busan{background-image:url(assets/bg-busan.webp);opacity:0}
+#stage.ver-jeju #bg-korea,#stage.ver-busan #bg-korea{opacity:0}
+#stage.ver-jeju #bg-jeju{opacity:1}
+#stage.ver-busan #bg-busan{opacity:1}
+#bgwrap{position:absolute;inset:0;animation:breathe 18s ease-in-out infinite alternate}
+@keyframes breathe{0%{transform:scale(1.02) translateX(-8px)}100%{transform:scale(1.1) translateX(8px)}}
+#stage.s-play #bgwrap{animation:none}
+#stage.s-play #bgveil{opacity:1}
+#bgveil{position:absolute;inset:0;background:linear-gradient(rgba(196,228,250,.72),rgba(226,244,255,.62));opacity:0;transition:opacity .4s}
+#stage.s-mode #bgveil,#stage.s-level #bgveil,#stage.s-result #bgveil{opacity:.35}
+#stage.s-mode #bgwrap,#stage.s-level #bgwrap,#stage.s-result #bgwrap{animation-duration:30s}
+
+/* ===== screens ===== */
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center}
+.screen.active{display:flex}
+
+/* pixel boxes */
+.px{border-radius:0;box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 10px 0 0 var(--navy);}
+.btn{background:var(--orange);color:#fff;font-family:var(--f-en);font-size:13px;padding:12px 18px;position:relative;
+  box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 10px 0 0 var(--navy),inset 0 -5px 0 0 var(--orange-d),inset 0 4px 0 0 var(--orange-l);
+  transition:transform .06s}
+.btn:active{transform:translateY(6px);box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 4px 0 0 var(--navy),inset 0 -5px 0 0 var(--orange-d),inset 0 4px 0 0 var(--orange-l)}
+.btn.navy{background:#2b4a9a;box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 10px 0 0 var(--navy),inset 0 -5px 0 0 #1a2f6e,inset 0 4px 0 0 #5a7ad0}
+.btn.small{font-size:10px;padding:9px 12px}
+.btn:focus-visible{outline:3px dashed #fff;outline-offset:6px}
+.btn.back{position:absolute;left:22px;bottom:34px}
+
+/* ===== title ===== */
+#s-title{justify-content:flex-start}
+#logo{position:absolute;top:100px;left:50%;width:360px;transform:translateX(-50%);z-index:3}
+#logo .lw{position:relative;animation:logoin .9s cubic-bezier(.3,1.6,.5,1) both,bob 3s ease-in-out .9s infinite}
+#logo img{width:100%;display:block;filter:drop-shadow(0 6px 0 rgba(11,30,74,.35))}
+#logo.mult img{mix-blend-mode:multiply}
+#logo .shine{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#logo .shine::after{content:'';position:absolute;top:-10%;left:-40%;width:20%;height:120%;background:rgba(255,255,255,.65);transform:skewX(-20deg);animation:shine 4s ease-in-out 1.4s infinite}
+@keyframes logoin{0%{transform:translateY(-300px) scale(.8)}55%{transform:translateY(20px) scale(1.04)}75%{transform:translateY(-14px)}100%{transform:translateY(0) scale(1)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes shine{0%,55%{left:-40%}100%{left:140%}}
+#startwrap{position:absolute;top:400px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:36px;z-index:3}
+#stage{--bms:#3b3f4a}#stage.ver-jeju,#stage.ver-busan{--bms:#d4480a}
+#stage.ver-korea #startbtn{background:#22408f;box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 10px 0 0 var(--navy),inset 0 -5px 0 0 #162c68,inset 0 4px 0 0 #4466bd}
+#stage.ver-korea #startbtn:active{box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 4px 0 0 var(--navy),inset 0 -5px 0 0 #162c68,inset 0 4px 0 0 #4466bd}
+#startbtn{padding:12px 30px;animation:float 2.2s ease-in-out infinite;display:flex;align-items:center;gap:10px}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.bm{display:inline-block;position:relative;flex:none}
+.bm i{position:absolute;left:0;top:0;width:3px;height:3px;display:block}
+#tri{animation:nudge .7s steps(2) infinite}
+@keyframes nudge{0%{transform:translateX(-3px)}100%{transform:translateX(3px)}}
+#press{font-family:var(--f-en);font-size:12px;color:#fff;text-shadow:3px 3px 0 var(--navy),-1px -1px 0 var(--navy),1px -1px 0 var(--navy),-1px 1px 0 var(--navy);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#credit{position:absolute;bottom:20px;font-family:var(--f-en);font-size:8px;color:#fff;text-shadow:2px 2px 0 var(--navy);z-index:3;text-align:center;line-height:1.8}
+#verbox{position:absolute;top:22px;right:22px;z-index:6;display:flex;gap:16px}
+.verb{font-size:10px;padding:9px 11px}
+.verb[data-v=jeju]{background:#2f8f4e;box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 8px 0 0 var(--navy),inset 0 -4px 0 0 #1c6a37,inset 0 3px 0 0 #6fd18c}
+.verb[data-v=busan]{background:#1d74d6;box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 8px 0 0 var(--navy),inset 0 -4px 0 0 #134f98,inset 0 3px 0 0 #6fb4f5}
+.verb[data-v=korea]{background:#2b4a9a;box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 8px 0 0 var(--navy),inset 0 -4px 0 0 #1a2f6e,inset 0 3px 0 0 #5a7ad0}
+.verb:active{transform:translateY(5px)}
+#vertag{position:absolute;top:30px;left:24px;z-index:6;font-family:var(--f-en);font-size:9px;color:#fff;text-shadow:2px 2px 0 var(--navy)}
+
+#deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+#stage:not(.s-title) #deco{display:none}
+.sp{position:absolute;image-rendering:pixelated}
+.cloud{animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(700px)}}
+.bird{animation:fly linear infinite}
+@keyframes fly{from{transform:translateX(-60px) translateY(0)}50%{transform:translateX(250px) translateY(-14px)}to{transform:translateX(520px) translateY(6px)}}
+.twk{animation:twk 1.6s steps(2) infinite}
+@keyframes twk{0%,100%{opacity:1}50%{opacity:.1}}
+.jamo{position:absolute;font-family:var(--f-ko);font-weight:bold;color:#fff;text-shadow:2px 2px 0 var(--navy);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(40px);opacity:0}15%{opacity:.85}85%{opacity:.85}100%{transform:translateY(-360px);opacity:0}}
+#chars{position:absolute;left:150px;bottom:62px;width:150px;z-index:3}
+#chars img{width:100%;display:block;image-rendering:pixelated;transform-origin:50% 100%;animation:hop 1.4s steps(1) infinite}
+#chars img.mult{mix-blend-mode:multiply}
+@keyframes hop{0%,40%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12px) rotate(-3deg)}60%{transform:translateY(0) rotate(0)}70%{transform:translateY(-8px) rotate(3deg)}80%,100%{transform:translateY(0)}}
+.swayx{animation:sway 3s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+
+/* ===== headings ===== */
+.h1{font-family:var(--f-en);font-size:24px;color:#fff;text-shadow:4px 4px 0 var(--navy),-2px -2px 0 var(--navy),2px -2px 0 var(--navy),-2px 2px 0 var(--navy);margin:70px 0 0;text-align:center}
+.h1k{font-family:var(--f-en);font-size:28px;line-height:1.3;color:var(--orange);-webkit-text-stroke:9px var(--navy);paint-order:stroke fill;margin:64px 0 0;text-align:center;text-shadow:0 6px 0 var(--navy)}
+.h2{font-family:var(--f-ko);font-size:18px;color:#fff;text-shadow:3px 3px 0 var(--navy);margin:14px 0 0;text-align:center}
+
+/* ===== mode / level cards ===== */
+.list{width:390px;display:flex;flex-direction:column;gap:26px;margin-top:34px}
+.card-i{position:relative;display:flex;align-items:center;gap:14px;background:var(--cream);padding:14px;text-align:left;width:100%;
+  box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 10px 0 0 var(--navy),inset 0 -4px 0 0 #e9d9a8;
+  opacity:0;transform:translateX(-120%);animation:slidein .45s cubic-bezier(.2,1.2,.4,1) forwards;transition:filter .1s}
+.card-i:active{transform:translateY(5px)!important}
+.card-i:focus-visible{outline:3px dashed var(--orange);outline-offset:8px}
+@keyframes slidein{to{opacity:1;transform:translateX(0)}}
+.ic{flex:none;width:64px;height:64px;background:var(--navy);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--f-ko);font-size:32px}
+.ic img{width:48px;height:48px;object-fit:contain}
+.mt{flex:1;min-width:0}
+.mt b{display:block;font-family:var(--f-en);font-size:12px;line-height:1.5}
+.mt em{display:block;font-style:normal;font-family:var(--f-en);font-size:8px;color:var(--orange-d);margin:6px 0}
+.mt span{display:block;font-size:12px;line-height:1.4;color:#5a6a96}.mt span.en{font-family:var(--f-sans);font-size:15px;font-weight:700;color:var(--navy);line-height:1.35;margin-bottom:4px}
+.arrow{font-family:var(--f-en);font-size:16px;color:var(--orange);animation:arr .7s steps(2) infinite;flex:none}
+@keyframes arr{50%{transform:translateX(5px)}}
+.card-i.jeju .ic{background:#2f6b3a}.card-i.busan .ic{background:#1d5fb8}
+.card.busan{background:#e3f0ff}
+.badge{flex:none;width:68px;height:68px;color:#fff;font-family:var(--f-en);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),inset 0 4px 0 rgba(255,255,255,.35),0 0 0 4px var(--navy);margin:4px}
+.badge small{font-size:7px}.badge b{font-size:22px;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.lvn{font-size:14px;font-weight:bold;color:#4a5a86}
+.lve{font-family:var(--f-sans);font-size:17px;font-weight:800;color:var(--navy);margin:0 0 3px;line-height:1.25}
+.star{color:var(--orange);font-size:15px;letter-spacing:2px}.star .off{color:#c9c0a0}
+.best{font-family:var(--f-en);font-size:7px;color:#566;margin-top:6px}
+.card-i.locked{filter:grayscale(1) brightness(.85)}
+.card-i.locked .arrow{animation:none}
+.lock{font-family:var(--f-en);font-size:9px;color:#777;flex:none}
+.soon{position:absolute;right:10px;top:-14px;background:var(--orange);color:#fff;font-family:var(--f-en);font-size:7px;padding:5px 6px;box-shadow:0 0 0 3px var(--navy)}
+
+/* ===== play ===== */
+#s-play{justify-content:flex-start}
+#hud1{width:100%;display:flex;align-items:center;justify-content:space-between;padding:26px 22px 0;gap:10px}
+#lvb{font-family:var(--f-en);font-size:10px;color:#fff;padding:9px 10px;box-shadow:0 0 0 4px var(--navy),inset 0 -4px 0 rgba(0,0,0,.25)}
+#score{font-family:var(--f-en);font-size:15px;color:#fff;text-shadow:3px 3px 0 var(--navy),-1px -1px 0 var(--navy),1px -1px 0 var(--navy),-1px 1px 0 var(--navy);text-align:right;min-width:130px}
+#hud2{width:100%;display:flex;align-items:center;justify-content:space-between;padding:18px 22px 0;gap:6px}
+#hearts{font-size:17px;letter-spacing:0;line-height:1;white-space:nowrap;text-shadow:0 0 0 #000}
+#hearts .h{color:#e53247;-webkit-text-stroke:1px var(--navy);paint-order:stroke fill}
+#hearts .h.off{color:#8a96b8}
+#slowb{font-family:var(--f-en);font-size:8px;background:#3fa9f5;color:#fff;padding:6px 7px;box-shadow:0 0 0 3px var(--navy);visibility:hidden;white-space:nowrap}
+#slowb.on{visibility:visible;animation:blink .8s steps(2) infinite}
+#wordc{font-family:var(--f-en);font-size:9px;color:#fff;text-shadow:2px 2px 0 var(--navy);white-space:nowrap}
+#field{position:relative;flex:1;width:100%;margin-top:14px;overflow:hidden}
+#field.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-8px,3px)}40%{transform:translate(7px,-3px)}60%{transform:translate(-5px,2px)}80%{transform:translate(4px,-2px)}}
+#danger{position:absolute;left:0;right:0;bottom:0;height:12px;background:repeating-linear-gradient(-45deg,#e53247 0 10px,#fff 10px 20px);box-shadow:0 -3px 0 var(--navy),0 3px 0 var(--navy);z-index:2}
+.pos{position:absolute;left:0;top:0;will-change:transform;z-index:1}
+.card{position:relative;background:var(--cream);text-align:center;padding:10px 16px 8px;min-width:116px;max-width:260px;
+  box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 8px 0 0 var(--navy),inset 0 -4px 0 0 #e9d9a8}
+.card .k{font-family:var(--f-ko);font-size:30px;font-weight:bold;line-height:1.2;white-space:nowrap}
+.card .k.long{font-size:23px}
+.card .s{font-family:var(--f-ko);font-size:13px;color:#4a5a86;margin-top:3px;white-space:nowrap}
+.card .r{font-family:var(--f-sans);font-size:13px;color:var(--orange-d);margin-top:3px;font-weight:600;letter-spacing:.3px}
+.card.jeju{background:#eaf7df;box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 8px 0 0 var(--navy),inset 0 -4px 0 0 #b9d9a4}
+.card.glow{animation:glow .6s steps(2) infinite;background:#fff3b8}
+@keyframes glow{0%,100%{box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 8px 0 0 var(--navy),0 0 22px 8px #ffe34a}50%{box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 8px 0 0 var(--navy),0 0 8px 2px #ffd000}}
+.spk{position:absolute;top:-12px;right:-8px;font-style:normal;color:#ffb800;font-size:20px;text-shadow:2px 2px 0 var(--navy);animation:twk .6s steps(2) infinite}
+.card.ok{animation:okp .55s forwards;background:#9be58b!important}
+@keyframes okp{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1.35);opacity:0}}
+.card.miss{background:#ff7b7b!important;animation:miss 1s forwards}
+@keyframes miss{0%,60%{opacity:1}100%{opacity:0}}
+.card .ans{position:absolute;left:-6px;right:-6px;bottom:-34px;background:var(--navy);color:#fff;font-family:var(--f-sans);font-size:13px;font-weight:700;padding:6px 6px;text-align:center;white-space:nowrap}
+.fl{position:absolute;font-family:var(--f-en);font-size:14px;color:#fff;text-shadow:3px 3px 0 var(--navy),-1px -1px 0 var(--navy);pointer-events:none;z-index:5;animation:fup .9s forwards;white-space:nowrap}
+@keyframes fup{to{transform:translateY(-60px);opacity:0}}
+#center{position:absolute;left:0;right:0;top:34%;text-align:center;font-family:var(--f-en);font-size:34px;color:#ffe34a;-webkit-text-stroke:8px var(--navy);paint-order:stroke fill;pointer-events:none;z-index:6;opacity:0}
+#center.go{animation:cpop 1s forwards}
+@keyframes cpop{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.2)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1) translateY(-30px)}}
+#combo{position:absolute;right:12px;top:6px;font-family:var(--f-en);font-size:16px;color:#ffe34a;-webkit-text-stroke:5px var(--navy);paint-order:stroke fill;z-index:6;opacity:0;pointer-events:none}
+#combo.on{opacity:1}
+#combo.pop{animation:cb .3s}
+@keyframes cb{50%{transform:scale(1.5)}}
+#info{width:100%;min-height:78px;padding:10px 16px 6px;display:flex;flex-direction:column;justify-content:center;gap:3px;background:rgba(11,30,74,.88);color:#fff;font-family:var(--f-sans);font-size:13px;line-height:1.35;border-top:3px solid var(--navy);text-align:center}
+#info .i1{font-family:var(--f-sans);font-size:19px;color:#ffd35c;font-weight:800}
+#info .i2{font-family:var(--f-ko);font-size:15px;font-weight:700;color:#fff}
+#info .i3{font-size:12px;color:#c6d3f5}
+#info.empty{color:#a9b8e8;font-size:12px}
+#inrow{width:100%;display:flex;gap:12px;padding:14px 16px 26px;background:#0b1e4a;align-items:center}
+#ans{flex:1;min-width:0;height:54px;font-family:var(--f-sans);font-size:20px;padding:0 14px;border:0;background:#fff;color:var(--navy);outline:none;border-radius:0;box-shadow:0 0 0 4px #5a7ad0,inset 0 4px 0 #dfe6f7}
+#ans:focus{box-shadow:0 0 0 4px var(--orange),inset 0 4px 0 #dfe6f7}
+#ans.bad{animation:shake .3s;box-shadow:0 0 0 4px #e53247,inset 0 4px 0 #dfe6f7}
+#enter{height:54px;min-width:92px;margin-right:6px}
+
+/* ===== result ===== */
+#s-result{justify-content:flex-start}
+#rtitle{font-family:var(--f-en);font-size:30px;margin:56px 0 0;-webkit-text-stroke:8px var(--navy);paint-order:stroke fill;text-align:center}
+#rtitle.clear{color:#ffe34a}#rtitle.over{color:#ff6b6b}
+#grade{margin-top:28px;width:130px;height:130px;background:var(--cream);display:flex;align-items:center;justify-content:center;font-family:var(--f-en);font-size:68px;animation:gp .6s cubic-bezier(.3,1.7,.5,1) both;
+  box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 10px 0 0 var(--navy),inset 0 -8px 0 #e9d9a8}
+@keyframes gp{from{transform:scale(0) rotate(-30deg)}}
+#stats{width:380px;margin-top:34px;background:var(--cream);padding:14px 18px;font-family:var(--f-sans);font-size:15px;
+  box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 10px 0 0 var(--navy)}
+#stats div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:2px dashed #d8c99a;font-weight:600}
+#stats div:last-child{border:0}
+#stats span:last-child{font-family:var(--f-en);font-size:11px;color:var(--orange-d);align-self:center}
+#newb{font-family:var(--f-en);font-size:9px;color:#ffe34a;text-shadow:2px 2px 0 var(--navy);margin-top:16px;height:12px;animation:blink .7s steps(2) infinite}
+#rbtns{display:flex;gap:16px;margin-top:20px}
+.confirm{position:absolute;inset:0;background:rgba(6,18,46,.7);z-index:50;display:none;align-items:center;justify-content:center}
+.confirm.on{display:flex}
+
+/* ===== transition ===== */
+#tr{position:absolute;inset:0;z-index:100;display:none;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(12,1fr);pointer-events:none}
+#tr.on{display:grid}
+#tr i{background:var(--navy);transform:scale(0);transition:transform .25s steps(5);transition-delay:var(--d);margin:-1px;box-shadow:inset 0 0 0 4px #1d3a86}
+#tr.cover i{transform:scale(1.02)}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  #bgwrap{animation:none!important}.jamo,.cloud,.bird{display:none}
+  #startbtn,#logo .lw{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="stage" class="s-title ver-korea">
+  <div id="bgwrap"><div class="bgl" id="bg-korea"></div><div class="bgl" id="bg-jeju"></div><div class="bgl" id="bg-busan"></div></div>
+  <div id="bgveil"></div>
+  <div id="deco"></div>
+
+  <!-- TITLE -->
+  <section class="screen active" id="s-title">
+    <div id="vertag">SEOUL</div>
+    <div id="verbox"></div>
+    <div id="logo"><div class="lw"><img id="logoimg" src="assets/logo.png" alt="KOREAN GAME"><div class="shine"></div></div></div>
+    <div id="startwrap">
+      <button class="btn" id="startbtn" data-act="start" aria-label="Start game"></button>
+      <div id="press">PRESS START</div>
+    </div>
+    <div id="credit">© KOREAN QUEST<br>LEARN KOREAN BY PLAYING</div>
+  </section>
+
+  <!-- MODE -->
+  <section class="screen" id="s-mode">
+    <h1 class="h1">GAME MODE</h1>
+    <div class="list" id="modelist"></div>
+    <button class="btn back" data-act="back">◀ BACK</button>
+  </section>
+
+  <!-- LEVEL -->
+  <section class="screen" id="s-level">
+    <h1 class="h1k">SELECT LEVEL</h1>
+    <div class="h2">레벨 선택</div>
+    <div class="list" id="levellist" style="gap:20px;margin-top:30px"></div>
+    <button class="btn back" data-act="back">◀ BACK</button>
+  </section>
+
+  <!-- PLAY -->
+  <section class="screen" id="s-play">
+    <div id="hud1">
+      <button class="btn small" id="quit" data-act="quit" aria-label="Quit game">QUIT</button>
+      <div id="lvb"></div>
+      <div id="score">SCORE 0</div>
+    </div>
+    <div id="hud2"><div id="hearts"></div><div id="slowb">SLOW 8s</div><div id="wordc">WORD 0/20</div></div>
+    <div id="field"><div id="combo"></div><div id="center"></div><div id="danger"></div></div>
+    <div id="info" class="empty">Type the English meaning · 영어 뜻을 입력하세요</div>
+    <div id="inrow">
+      <input id="ans" type="text" aria-label="Type the English meaning" placeholder="English meaning…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+      <button class="btn" id="enter" data-act="enter" aria-label="Submit answer">ENTER</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="s-result">
+    <div id="rtitle"></div>
+    <div id="grade"></div>
+    <div id="stats"></div>
+    <div id="newb"></div>
+    <div id="rbtns">
+      <button class="btn" data-act="retry">RETRY</button>
+      <button class="btn navy" data-act="levels">LEVELS</button>
+      <button class="btn navy" data-act="home">HOME</button>
+    </div>
+  </section>
+
+  <div id="tr"></div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   CONSTANTS & DATA  (words / difficulty are all collected here)
+   ===================================================================== */
+const LIVES=10, SLOW_MS=8000, SLOW_RATE=0.5, WORDS_PER_LEVEL=20, MAX_CARDS=6, DANGER_H=12;
+const GLOW_RATE=0.22, GLOW_FROM=2 /* 3rd word */, REWARD_RATE=0.5;
+const W=(k,r,m,a=[])=>({k,r,m,a});                 // standard word
+const J=(k,s,r,m,a,n)=>({k,s,r,m,a,n});             // Jeju expression: k jeju / s standard / r roman / m english / a alts / n note
+
+/* ---------- 1. KOREAN QUEST ---------- */
+const KOREAN_WORDS=[
+ [ // LEVEL 1 입문
+  W('안녕하세요','annyeonghaseyo','hello',['hi']),W('감사합니다','gamsahamnida','thank you',['thanks']),
+  W('네','ne','yes',['yeah','yep']),W('아니요','aniyo','no',['nope']),W('사랑','sarang','love'),
+  W('친구','chingu','friend',['buddy']),W('가족','gajok','family'),W('사람','saram','person',['people','human']),
+  W('이름','ireum','name'),W('물','mul','water'),W('밥','bap','rice',['meal','cooked rice','rice meal']),
+  W('집','jip','house',['home']),W('학교','hakgyo','school'),W('책','chaek','book'),
+  W('고양이','goyangi','cat',['kitten']),W('강아지','gangaji','dog',['puppy']),
+  W('먹다','meokda','eat',['to eat']),W('마시다','masida','drink',['to drink']),
+  W('가다','gada','go',['to go']),W('오다','oda','come',['to come'])],
+ [ // LEVEL 2 초급
+  W('음식','eumsik','food'),W('식당','sikdang','restaurant'),W('커피','keopi','coffee'),W('우유','uyu','milk'),
+  W('빵','ppang','bread'),W('과일','gwail','fruit'),W('사과','sagwa','apple'),W('바나나','banana','banana'),
+  W('오늘','oneul','today'),W('내일','naeil','tomorrow'),W('어제','eoje','yesterday'),
+  W('아침','achim','morning',['breakfast']),W('저녁','jeonyeok','evening',['night','dinner']),
+  W('시간','sigan','time'),W('날씨','nalssi','weather'),W('비','bi','rain'),W('눈','nun','snow',['eye']),
+  W('좋다','jota','good',['nice','to be good']),W('예쁘다','yeppeuda','pretty',['beautiful','lovely','cute']),
+  W('맛있다','masitda','delicious',['tasty'])],
+ [ // LEVEL 3 중급
+  W('여행','yeohaeng','travel',['trip']),W('관광','gwangwang','sightseeing',['tourism']),W('공항','gonghang','airport'),
+  W('비행기','bihaenggi','airplane',['plane','aeroplane']),W('지하철','jihacheol','subway',['metro']),
+  W('버스','beoseu','bus'),W('정류장','jeongnyujang','bus stop',['stop']),W('지도','jido','map'),
+  W('길','gil','road',['way','path']),W('거리','geori','street'),W('바다','bada','sea',['ocean']),
+  W('산','san','mountain'),W('시장','sijang','market'),W('가게','gage','shop',['store']),
+  W('가격','gagyeok','price',['cost']),W('예약','yeyak','reservation',['booking']),
+  W('사진','sajin','photo',['picture','photograph']),W('풍경','punggyeong','scenery',['landscape','view']),
+  W('추천','chucheon','recommendation',['recommend','suggestion']),W('경험','gyeongheom','experience')],
+ [ // LEVEL 4 고급
+  W('문화','munhwa','culture'),W('전통','jeontong','tradition'),W('역사','yeoksa','history'),
+  W('자연','jayeon','nature'),W('환경','hwangyeong','environment'),W('축제','chukje','festival'),
+  W('체험','cheheom','activity',['hands on activity','experience program']),
+  W('풍습','pungseup','custom',['customs']),W('예절','yejeol','manners',['etiquette']),
+  W('지역','jiyeok','region',['area','local area']),W('주민','jumin','resident',['residents','local']),
+  W('예술','yesul','art'),                      // (풍경 was a duplicate of Level 3 -> replaced)
+  W('기억','gieok','memory'),W('추억','chueok','fond memory',['cherished memory','nostalgic memory']),
+  W('소중하다','sojunghada','precious',['valuable','dear']),W('특별하다','teukbyeolhada','special'),
+  W('아름답다','areumdapda','beautiful'),W('편리하다','pyeollihada','convenient'),
+  W('불편하다','bulpyeonhada','inconvenient',['uncomfortable']),W('경험하다','gyeongheomhada','experience',['to experience'])],
+ [ // LEVEL 5 마스터
+  W('설레다','seolleda','feel excited',['excited','be excited','thrilled']),W('그립다','geuripda','miss',['long for','to miss']),
+  W('여유','yeoyu','leisure',['relaxation','free time','leeway']),
+  W('정겨움','jeonggyeoum','warmth',['friendliness','affection']),W('정성','jeongseong','sincerity',['care','devotion']),
+  W('배려','baeryeo','consideration',['thoughtfulness']),W('감동','gamdong','emotion',['touching feeling','touched','being moved']),
+  W('소통','sotong','communication'),W('공감','gonggam','empathy',['sympathy']),W('발견','balgyeon','discovery'),
+  W('도전','dojeon','challenge'),W('성장','seongjang','growth'),W('변화','byeonhwa','change'),
+  W('지속가능성','jisokganeungseong','sustainability'),W('다양성','dayangseong','diversity'),
+  W('공동체','gongdongche','community'),W('보존','bojon','preservation',['conservation']),
+  W('가치','gachi','value',['worth']),W('의미','uimi','meaning'),W('자유','jayu','freedom',['liberty'])]
+];
+
+/* ---------- 2. JEJU DIALECT QUEST ---------- (entries to be double-checked with a Jeju-language dictionary) */
+const JEJU_WORDS=[
+ [ // JEJU 1 제주어 입문
+  J('혼저 옵서예','어서 오세요','honjeo opseoye','welcome',['come quickly'],'Jeju greeting for guests. 혼저 = quickly, 옵서예 = please come.'),
+  J('고맙수다','고맙습니다','gomapsuda','thank you',['thanks'],'Polite thanks, heard everywhere in Jeju.'),
+  J('안녕하우꽈?','안녕하세요?','annyeonghaukkwa','hello',['hi'],'Greeting. Spelling varies by region.'),
+  J('잘 갑서','안녕히 가세요','jal gapseo','goodbye',['bye','take care'],'Said to someone who is leaving.'),
+  J('폭삭 속았수다','정말 수고하셨습니다','poksak sogatsuda','you worked hard',['well done','thank you for your hard work'],'Praise for hard work. 폭삭 = completely.'),
+  J('어떵허우꽈?','어떻게 지내세요?','eotteongheoukkwa','how are you',['how are you doing'],'Asks how someone is doing.'),
+  J('무사','왜','musa','why',['for what reason'],'Asks the reason. 무사 경햄수꽈? = Why are you doing so?'),
+  J('하영','많이','hayeong','a lot',['much','lots','many'],'e.g. 하영 먹읍서 = Eat a lot.'),
+  J('호꼼','조금','hokkom','a little',['little','a bit'],'Small amount.'),
+  J('몬딱','모두, 다','mondak','all',['everything','everyone'],'Used for "everything / all of it".'),
+  J('이녁','당신','inyeok','you',['yourself'],'Means "you"; also used between spouses.'),
+  J('게메마씀','글쎄요','geme maseum','well',['indeed'],'Answer like "well…". 마씀 is a polite particle.'),
+  J('괜찮수다','괜찮습니다','gwaenchansuda','its okay',['no problem','fine','all right'],'Polite "I am fine / it is okay".'),
+  J('사름','사람','sareum','person',['people','human'],'Jeju word for person.'),
+  J('할망','할머니','halmang','grandmother',['grandma','old woman'],'Also used for elderly women.'),
+  J('하르방','할아버지','hareubang','grandfather',['grandpa','old man'],'Origin of the name 돌하르방.'),
+  J('아방','아버지','abang','father',['dad'],'Jeju for father.'),
+  J('어멍','어머니','eomeong','mother',['mom','mum'],'Jeju for mother.'),
+  J('아시','동생','asi','younger sibling',['younger brother','younger sister','sibling'],'Used for a younger brother or sister.'),
+  J('괸당','친척','gwendang','relatives',['relative','kin'],'Relatives and close community; very important in Jeju life.')],
+ [ // JEJU 2 일상 제주어
+  J('바당','바다','badang','sea',['ocean'],'Jeju for sea. Haenyeo work in the 바당.'),
+  J('지슬','감자','jiseul','potato',['potatoes'],'Jeju for potato.'),
+  J('감저','고구마','gamjeo','sweet potato',[],'Jeju for sweet potato (standard: 고구마).'),
+  J('곤밥','쌀밥','gonbap','white rice',['cooked rice','rice'],'Rice was once precious on Jeju, so 곤밥 meant a special meal.'),
+  J('보말','고둥','bomal','sea snail',['snail','whelk'],'Used in Jeju porridge and noodle soup.'),
+  J('멜','멸치','mel','anchovy',['anchovies'],'e.g. 멜튀김 = fried anchovies.'),
+  J('몸국','돼지고기 모자반 국','momguk','pork seaweed soup',['seaweed soup','pork and seaweed soup'],'Jeju soup of pork broth and seaweed (모자반).'),
+  J('고기국수','돼지고기 국수','gogi guksu','pork noodle soup',['pork noodles','noodle soup'],'Famous Jeju noodle soup with pork.'),
+  J('베지근하다','육수가 진하고 맛있다','bejigeunhada','rich and savory',['rich','savory','hearty'],'For a deep, rich-tasting broth.'),
+  J('맛좋수다','맛있습니다','matjosuda','delicious',['tasty'],'Polite "it tastes good".'),
+  J('지꺼지다','기쁘다','jikkeojida','happy',['glad','joyful','pleased'],'Feeling glad.'),
+  J('요망지다','야무지다','yomangjida','smart',['sharp','clever','capable'],'Praise for someone clever and capable.'),
+  J('멘도롱 또똣','기분 좋게 따뜻한','mendorong ttottot','pleasantly warm',['warm','cozy','warm and cozy'],'Comfortably warm, like a warm drink.'),
+  J('어디 감수광?','어디 가세요?','eodi gamsugwang','where are you going',[],'Common greeting between neighbours.'),
+  J('이레 옵서','이리 오세요','ire opseo','come here',['come this way'],'Inviting someone closer.'),
+  J('느영나영','너랑 나랑','neuyeong nayeong','you and me',['me and you','you and i'],'Famous from the Jeju folk song 너영나영.'),
+  J('폭낭','팽나무','poknang','hackberry tree',['hackberry','tree'],'Big village tree where people rest.'),
+  J('구덕','바구니','gudeok','basket',[],'Traditional bamboo basket.'),
+  J('물허벅','물동이','mulheobeok','water jar',['water pot','water jug'],'Clay jar women carried water with.'),
+  J('올레','집으로 가는 좁은 골목길','olle','narrow lane',['lane','alley','path to the house'],'Small lane from the street to a house. Inspired the Olle walking trails.')],
+ [ // JEJU 3 제주 문화와 표현
+  J('돌하르방','돌 할아버지 상','dolhareubang','stone grandfather',['stone statue','guardian statue','stone guardian'],'Stone statues at village gates, symbol of Jeju.'),
+  J('오름','작은 화산 언덕','oreum','small volcanic hill',['volcanic cone','small hill','hill','small volcano'],'Over 360 oreum dot the island.'),
+  J('해녀','바다에서 해산물을 캐는 여성','haenyeo','woman diver',['female diver','sea woman','women divers'],'Women who dive without tanks. UNESCO heritage.'),
+  J('물질','해녀의 바다 작업','muljil','diving for seafood',['diving','free diving','sea diving'],'The haenyeo\'s work of diving for seafood.'),
+  J('숨비소리','해녀가 숨을 내쉬는 소리','sumbisori','diver whistling breath',['breath','whistle','breathing sound'],'The whistle-like breath a diver lets out when she surfaces.'),
+  J('테우','통나무 뗏목','teu','log raft',['raft','wooden raft'],'Traditional raft used for fishing near the shore.'),
+  J('정낭','대문 대신 거는 나무','jeongnang','gate poles',['gate','wooden gate','gate bars'],'Poles placed across a gateway to show whether anyone is home.'),
+  J('돌담','돌로 쌓은 담','doldam','stone wall',['stone fence','wall'],'Black basalt walls guard fields from the wind.'),
+  J('갈옷','감물 들인 옷','galot','persimmon dyed clothes',['persimmon clothes','dyed clothes'],'Work clothes dyed with unripe persimmon juice.'),
+  J('조냥정신','절약 정신','jonyang jeongsin','thrift spirit',['thrift','frugality','saving spirit'],'Jeju spirit of saving and sharing.'),
+  J('삼다도','돌, 바람, 여자가 많은 섬','samdado','three abundances',['island of three abundances'],'Jeju is known for rocks, wind and women.'),
+  J('이어도','전설 속 환상의 섬','ieodo','legendary island',['mythical island','phantom island','dream island'],'Island of legend in Jeju folk songs.'),
+  J('한라산','제주의 가장 높은 산','hallasan','mount halla',['hallasan','halla mountain'],'The tallest mountain in South Korea.'),
+  J('성산일출봉','해돋이 명소','seongsan ilchulbong','sunrise peak',['sunrise mountain','sunrise rock'],'Volcanic crater famous for its sunrise.'),
+  J('우도','제주 동쪽의 작은 섬','udo','cow island',['island of the cow','udo island'],'Named for its shape, like a lying cow.'),
+  J('감귤','귤','gamgyul','tangerine',['mandarin','mandarin orange','citrus','orange'],'Jeju\'s famous fruit.'),
+  J('용암동굴','용암이 만든 동굴','yongamdonggul','lava cave',['lava tube','lava tunnel','volcanic cave'],'Caves formed by flowing lava, like Manjanggul.'),
+  J('흑돼지','검은 돼지','heukdwaeji','black pork',['black pig'],'Jeju\'s black pig, a local favorite.'),
+  J('억새','가을 들판의 풀','eoksae','silver grass',['pampas grass','miscanthus','reeds'],'Silvery grass that waves on the oreum in autumn.'),
+  J('올레길','제주 도보 여행길','ollegil','walking trail',['olle trail','hiking trail','trail','walking path'],'Long-distance walking routes around the island.')]
+];
+
+/* ---------- 2b. BUSAN DIALECT QUEST ---------- (Gyeongsang / Busan satoori; double-check with a dialect dictionary) */
+const BUSAN_WORDS=[
+ [ // BUSAN 1 부산 사투리 입문
+  J('어서 오이소','어서 오세요','eoseo oiso','welcome',['come in'],'Gyeongsang greeting for guests. 오이소 = please come.'),
+  J('반갑심더','반갑습니다','bangapsimdeo','nice to meet you',['glad to meet you'],'Polite ending -심더 is typical of Gyeongsang speech.'),
+  J('고맙심더','고맙습니다','gomapsimdeo','thank you',['thanks'],'Polite thanks in Busan dialect.'),
+  J('안녕히 가이소','안녕히 가세요','annyeonghi gaiso','goodbye',['bye','take care'],'Said to someone who is leaving. 가이소 = please go.'),
+  J('밥 뭇나?','밥 먹었니?','bap mutna','have you eaten',['did you eat','have you had a meal'],'A friendly greeting, like "How are you?".'),
+  J('뭐하노?','뭐 하니?','mwohano','what are you doing',['what are you up to'],'Casual question. The -노 ending is typical of Busan.'),
+  J('어데 가노?','어디 가니?','eode gano','where are you going',[],'어데 = where in Busan dialect.'),
+  J('와?','왜?','wa','why',['what for'],'Short and common. Can also mean "What?" or "What\'s wrong?".'),
+  J('맞나?','그래?','matna','really',['is that so'],'Reaction to news, like "Really?".'),
+  J('하모','그럼, 맞아','hamo','of course',['sure','yes indeed'],'Strong agreement.'),
+  J('아이다','아니다','aida','no',['it is not','not so'],'Means "No / it is not".'),
+  J('아입니더','아닙니다','aibnida','no sir',['no ma am','it is not','no thank you'],'Polite "no, it is not".'),
+  J('보소','저기요','boso','excuse me',['hey','look here','hello there'],'Used to get someone\'s attention politely.'),
+  J('머라카노?','뭐라고 하니?','meorakano','what are you saying',['what did you say'],'Asking someone to repeat or explain.'),
+  J('와이라노?','왜 이러니?','wairano','why are you doing this',['what is wrong with you','why are you like this'],'Said with surprise or annoyance.'),
+  J('억수로','아주, 매우','eoksuro','very',['really','extremely','so much'],'e.g. 억수로 맛있다 = very delicious.'),
+  J('쪼매','조금','jjomae','a little',['little','a bit'],'Small amount.'),
+  J('마이','많이','mai','a lot',['much','many','lots'],'e.g. 마이 무라 = eat a lot.'),
+  J('퍼뜩','빨리','peotteuk','quickly',['hurry','fast','right away'],'e.g. 퍼뜩 온나 = come quickly.'),
+  J('단디','단단히, 제대로','dandi','carefully',['properly','firmly','tightly'],'e.g. 단디 해라 = do it properly.')],
+ [ // BUSAN 2 일상 사투리
+  J('우짜노','어떡하니','ujjano','what should i do',['what to do','what now'],'Exclamation when you are worried or in trouble.'),
+  J('고마','그냥, 그만','goma','just',['simply','enough','stop it'],'e.g. 고마 해라 = just stop it.'),
+  J('마','그냥, 아무튼','ma','well',['just','anyway'],'A filler word at the start of a sentence.'),
+  J('디기','매우','digi','very',['really','extremely'],'Another way to say "very".'),
+  J('아나','자, 여기','ana','here you go',['here','take this'],'Said when handing something to someone.'),
+  J('문디','친구, 녀석','mundi','buddy',['rascal','fellow','pal'],'Playful word between close friends. Rude to use with strangers.'),
+  J('가시나','여자아이','gasina','girl',['young girl','lass'],'Gyeongsang word for girl.'),
+  J('머스마','남자아이','meoseuma','boy',['young boy','lad'],'Gyeongsang word for boy.'),
+  J('아지매','아주머니','ajimae','ma am',['middle aged woman','auntie','lady'],'Friendly way to address a middle-aged woman, such as a shopkeeper.'),
+  J('아재','아저씨','ajae','uncle',['middle aged man','mister'],'Friendly word for a middle-aged man.'),
+  J('정구지','부추','jeongguji','chives',['garlic chives'],'Gyeongsang word for chives.'),
+  J('얼라','아이','eolla','baby',['child','little kid'],'Gyeongsang word for a baby or small child.'),
+  J('할매','할머니','halmae','grandmother',['grandma'],'Gyeongsang word for grandmother.'),
+  J('할배','할아버지','halbae','grandfather',['grandpa'],'Gyeongsang word for grandfather.'),
+  J('아부지','아버지','abuji','father',['dad'],'Gyeongsang word for father.'),
+  J('어무이','어머니','eomui','mother',['mom','mum'],'Gyeongsang word for mother.'),
+  J('행님','형님','haengnim','older brother',['big brother','elder brother'],'Respectful word for an older brother or older male friend.'),
+  J('오빠야','오빠','oppaya','older brother',['big brother','oppa'],'What a girl says to an older brother. Ending -야 is a friendly Gyeongsang style.'),
+  J('됐다 마','됐어, 그만해','dwaetda ma','enough already',['that is enough','never mind','forget it'],'Used to stop a conversation or say "that is enough".'),
+  J('~심더','~습니다','simdeo','polite ending',['polite sentence ending','polite form'],'Polite sentence ending, such as 반갑심더 and 고맙심더.')],
+ [ // BUSAN 3 부산 문화와 명소
+  J('돼지국밥','돼지고기 국밥','dwaeji gukbap','pork rice soup',['pork soup','pork and rice soup'],'Busan\'s most famous comfort food.'),
+  J('밀면','부산식 냉면','milmyeon','cold wheat noodles',['wheat noodles','busan cold noodles'],'Cold wheat noodles that Busan is famous for.'),
+  J('씨앗호떡','씨앗이 든 호떡','ssiat hotteok','seed hotteok',['seed pancake','sweet pancake with seeds'],'Sweet pancake filled with seeds and nuts, a street food of Busan.'),
+  J('어묵','생선 반죽 튀김','eomuk','fish cake',['fishcake'],'Busan is known for its fish cake.'),
+  J('동래파전','동래 지역 파전','dongnae pajeon','dongnae scallion pancake',['scallion pancake','green onion pancake'],'Famous pancake from Dongnae in Busan.'),
+  J('꼼장어','곰장어 구이','kkomjangeo','grilled hagfish',['hagfish','grilled eel','grilled sea eel'],'Spicy grilled hagfish, a Busan specialty.'),
+  J('자갈치시장','부산 대표 수산시장','jagalchi sijang','jagalchi fish market',['fish market','jagalchi market','jagalchi'],'Korea\'s largest seafood market.'),
+  J('해운대','부산의 대표 해수욕장','haeundae','haeundae beach',['haeundae'],'Busan\'s most famous beach.'),
+  J('광안리','광안리 해수욕장','gwangalli','gwangalli beach',['gwangalli'],'Beach with a night view of the bridge.'),
+  J('광안대교','바다 위의 다리','gwangandaegyo','gwangan bridge',['gwangan'],'Long bridge over the sea, lit up at night.'),
+  J('감천문화마을','알록달록한 언덕 마을','gamcheon munhwa maeul','gamcheon culture village',['gamcheon','gamcheon village'],'Hillside village with colorful houses.'),
+  J('태종대','부산의 절벽 공원','taejongdae','taejongdae',['taejongdae park','taejongdae cliff'],'Seaside park with dramatic cliffs.'),
+  J('국제시장','부산의 전통시장','gukje sijang','gukje market',['international market'],'Big traditional market in central Busan.'),
+  J('용두산공원','부산타워가 있는 공원','yongdusan gongwon','yongdusan park',['busan tower park','yongdusan'],'Park with Busan Tower.'),
+  J('부산국제영화제','부산에서 열리는 영화제','busan gukje yeonghwaje','busan international film festival',['biff','film festival','busan film festival'],'Famous film festival held in Busan each autumn.'),
+  J('롯데 자이언츠','부산 야구팀','lotte jaieonceu','lotte giants',['giants','busan baseball team'],'Busan\'s passionate baseball team.'),
+  J('갈매기','바닷새','galmaegi','seagull',['gull','seagulls'],'The symbol of Busan and a famous baseball cheer song.'),
+  J('부산항','부산의 큰 항구','busanhang','busan port',['port of busan','harbor'],'One of the largest ports in the world.'),
+  J('해변열차','바다를 따라 달리는 열차','haebyeon yeolcha','beach train',['seaside train','coastal train'],'Tourist train that runs along the seaside.'),
+  J('영도다리','영도로 가는 다리','yeongdo dari','yeongdo bridge',['yeongdo'],'Historic bridge to Yeongdo island.')]
+];
+
+/* ---------- 3. REAL-LIFE KOREAN (extensible module) ---------- */
+const REAL_WORDS=[[
+  W('얼마예요?','eolmayeyo','how much',['how much is it','how much is this','price']),
+  W('화장실 어디예요?','hwajangsil eodiyeyo','where is the bathroom',['where is the restroom','where is the toilet','where is bathroom','where is restroom','where is toilet','where is the washroom']),
+  W('물 주세요','mul juseyo','water please',['give me water','some water please','please give me water']),
+  W('메뉴판 주세요','menyupan juseyo','menu please',['can i have the menu','give me the menu','menu']),
+  W('이거 주세요','igeo juseyo','this one please',['i will take this','give me this','this please','i want this']),
+  W('계산해 주세요','gyesanhae juseyo','check please',['bill please','the bill please','the check please','can i pay']),
+  W('맛있어요','masisseoyo','delicious',['tasty','it is delicious','its delicious','yummy']),
+  W('매워요','maewoyo','spicy',['it is spicy','its spicy','hot']),
+  W('포장해 주세요','pojanghae juseyo','to go please',['takeout please','take out please','takeaway please']),
+  W('카드 돼요?','kadeu dwaeyo','can i pay by card',['card ok','card okay','do you take cards','can i use a card']),
+  W('깎아 주세요','kkakka juseyo','discount please',['give me a discount','cheaper please']),
+  W('여기 어디예요?','yeogi eodiyeyo','where is this',['where am i','where is this place']),
+  W('지하철역 어디예요?','jihacheollyeok eodiyeyo','where is the subway station',['where is subway station','where is the metro station']),
+  W('세워 주세요','sewo juseyo','please stop here',['stop here please','stop here','please stop']),
+  W('도와주세요','dowajuseyo','help me',['help','please help','help please']),
+  W('괜찮아요','gwaenchanayo','it is okay',['its okay','im fine','no problem','im okay','fine']),
+  W('죄송합니다','joesonghamnida','sorry',['i am sorry','im sorry','excuse me']),
+  W('잠깐만요','jamkkanmanyo','one moment',['wait a moment','just a moment','wait a minute','hold on','wait']),
+  W('영어 가능해요?','yeongeo ganeunghaeyo','do you speak english',['can you speak english','english ok','english okay']),
+  W('이거 뭐예요?','igeo mwoyeyo','what is this',['what is it','whats this'])
+]];
+
+const BADGE=['#4caf50','#3fa9f5','#9b59d0','#ff7a00','#e53935'];
+const MODES={
+ korean:{id:'korean',name:'KOREAN QUEST',sub:'LEARN KOREAN',en:'Learn everyday Korean words.',desc:'일상에서 사용하는 한국어 단어를 배워보세요.',icon:{txt:'한'},tag:'LEVEL',
+  levels:[['입문','First Korean Words',1,11],['초급','Everyday Korean',2,10],['중급','Travel & Daily Life',3,9],['고급','Express Yourself',4,8],['마스터','Advanced Korean',5,7]]
+   .map((l,i)=>({name:l[0],en:l[1],stars:l[2],fall:l[3],color:BADGE[i],words:KOREAN_WORDS[i],badge:['LEVEL',i+1]}))},
+ jeju:{id:'jeju',name:'JEJU DIALECT QUEST',sub:'DISCOVER JEJU',en:'Discover the special dialect of Jeju Island.',desc:'제주도에서 사용하는 특별한 방언을 배워보세요.',icon:{spr:'tangerine'},
+  levels:[['제주어 입문','First Jeju Words',1,11,BADGE[0]],['일상 제주어','Everyday Jeju',2,10,BADGE[1]],['제주 문화와 표현','Jeju Culture & Expressions',3,9,BADGE[3]]]
+   .map((l,i)=>({name:l[0],en:l[1],stars:l[2],fall:l[3],color:l[4],words:JEJU_WORDS[i],badge:['JEJU',i+1]}))},
+ busan:{id:'busan',name:'BUSAN DIALECT QUEST',sub:'DISCOVER BUSAN',en:'Discover the local dialect and sights of Busan.',desc:'부산 사투리와 명소를 배워보세요.',icon:{txt:'부'},
+  levels:[['부산 사투리 입문','First Busan Words',1,11,BADGE[0]],['일상 사투리','Everyday Busan',2,10,BADGE[1]],['부산 문화와 명소','Busan Food & Places',3,9,BADGE[3]]]
+   .map((l,i)=>({name:l[0],en:l[1],stars:l[2],fall:l[3],color:l[4],words:BUSAN_WORDS[i],badge:['BUSAN',i+1]}))},
+ real:{id:'real',name:'REAL-LIFE KOREAN',sub:'TRAVEL KOREA',en:'Learn phrases for restaurants, cafes and transport on your trip.',desc:'식당, 카페, 교통수단 등 실제 여행에서 사용하는 표현을 배워보세요.',icon:{spr:'bag'},
+  levels:[{name:'여행 필수 표현',en:'Survival Phrases',stars:2,fall:11,color:BADGE[1],words:REAL_WORDS[0],badge:['GO',1]}]}
+};
+const MODE_ORDER={korea:['korean','real'],jeju:['jeju','korean','real'],busan:['busan','korean','real']};
+const DIALECT=new Set(['jeju','busan']);   // modes whose cards also show the standard Korean form
+
+/* =====================================================================
+   SMALL HELPERS
+   ===================================================================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DEV=/[?&]dev\b/.test(location.search)||ls('kq.dev')==='1';
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+const lsj=(k,d)=>{try{return JSON.parse(ls(k))??d}catch(e){return d}};
+const norm=s=>String(s).toLowerCase().replace(/['’`]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* pixel sprites drawn from text bitmaps */
+const PAL={o:'#0b1e4a',w:'#ffffff',b:'#cfe3f3',g:'#4c9a3a',y:'#ff9a1f',h:'#ffd27a',d:'#d4480a',t:'#8a5a2b',r:'#e8552b',s:'#8d8a86',x:'#f2d11a'};
+const SPR={
+ cloud:["......wwww..........","....wwwwwwww..ww....","..wwwwwwwwwwwwwwww..",".wwwwwwwwwwwwwwwwww.","wwwwwwwwwwwwwwwwwwww","bbbbbbbbbbbbbbbbbbbb"],
+ bird:["o......o",".oo..oo.","..oooo.."],
+ bird2:["..oooo..",".o....o.","o......o"],
+ star:["...w...","...w...","..www..","wwwwwww","..www..","...w...","...w..."],
+ tangerine:["...gg...",".oooooo.","oyhyyyyo","oyhyyyyo","oyyyyyyo","oyyyyydo",".oyyyddo","..oooo.."],
+ hareubang:["...oooooo...","..osssssso..",".osssssssso.","oooooooooooo",".osssssssso.",".ososssosso.",".osssssssso.",".osssoossso.",".osssssssso.","..osssssso..","..osssssso..",".osssssssso.",".osssssssso.",".oooooooooo."],
+ palm:["..gg....gg....",".gggg..gggg...","gggggggggggg..",".ggggggggggg..","..ggg.tt.ggg..","....g.tt.g....","......tt......","......tt......","......tt......",".....ttt......","....tttt......"],
+ flower:["..y.y..",".yxyxy.","..yxy..",".yyxyy.","...g...","..gg...","...g..."],
+ bag:["....oooo....","....o..o....","oooooooooooo","orrrrrrrrrro","orrrrrrrrrro","orrryyyyrrro","orrrrrrrrrro","orrrrrrrrrro","oooooooooooo"]
+};
+const sprCache={};
+function spr(name,scale=4){
+  const key=name+scale; if(sprCache[key])return sprCache[key];
+  const rows=SPR[name], w=rows[0].length, h=rows.length, c=document.createElement('canvas'); c.width=w*scale; c.height=h*scale;
+  const x=c.getContext('2d');
+  rows.forEach((row,y)=>[...row].forEach((ch,i)=>{if(ch==='.'||!PAL[ch])return;x.fillStyle=PAL[ch];x.fillRect(i*scale,y*scale,scale,scale)}));
+  return sprCache[key]=c.toDataURL();
+}
+/* 5x7 bitmap text via box-shadow */
+const GL={
+ S:[".XXXX","X....","X....",".XXX.","....X","....X","XXXX."],T:["XXXXX","..X..","..X..","..X..","..X..","..X..","..X.."],
+ A:[".XXX.","X...X","X...X","XXXXX","X...X","X...X","X...X"],R:["XXXX.","X...X","X...X","XXXX.","X.X..","X..X.","X...X"],
+ '>':["X....","XX...","XXX..","XXXX.","XXX..","XX...","X...."]
+};
+function bitmapText(str,P=3,gap=1){
+  const el=document.createElement('span'); el.className='bm';
+  let x=0; const wh=[], sh=[];
+  [...str].forEach(ch=>{const g=GL[ch]; g.forEach((row,y)=>[...row].forEach((c,i)=>{if(c==='X'){wh.push(`${(x+i)*P}px ${y*P}px 0 0 #fff`);sh.push(`${(x+i+1)*P}px ${(y+1)*P}px 0 0 var(--bms)`)}})); x+=5+gap});
+  const dot=document.createElement('i'); dot.style.boxShadow=wh.concat(sh).join(','); dot.style.width=dot.style.height=P+'px'; dot.style.background='transparent';
+  el.style.width=(x-gap)*P+P+'px'; el.style.height=7*P+P+'px'; el.appendChild(dot); return el;
+}
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const stage=$('#stage');
+let screen='title', ver=['jeju','busan'].includes(ls('kq.ver'))?ls('kq.ver'):'korea', curMode=null, curLevel=0, G=null;
+
+function fit(){const s=Math.min(innerWidth/450,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+
+/* ---- pixel-block transition (6x12 grid, diagonal delay) ---- */
+const tr=$('#tr');let trBusy=false;
+for(let r=0;r<12;r++)for(let c=0;c<6;c++){const i=document.createElement('i');i.style.setProperty('--d',(r+c)*28+'ms');tr.appendChild(i)}
+function go(to,before){
+  if(trBusy)return; trBusy=true;
+  const swap=()=>{before&&before();show(to)};
+  if(REDUCED){swap();trBusy=false;return}
+  tr.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>tr.classList.add('cover')));
+  const T=16*28+300;
+  setTimeout(()=>{swap();tr.classList.remove('cover');setTimeout(()=>{tr.classList.remove('on');trBusy=false},T)},T);
+}
+function show(id){
+  screen=id;$$('.screen').forEach(s=>s.classList.toggle('active',s.id==='s-'+id));
+  stage.className=stage.className.replace(/\bs-\w+/g,'').trim()+' s-'+id;
+  if(id==='play')setTimeout(()=>$('#ans').focus({preventScroll:true}),50);
+}
+
+/* =====================================================================
+   TITLE
+   ===================================================================== */
+function buildStart(){
+  const b=$('#startbtn');b.innerHTML='';
+  const tri=bitmapText('>',3);tri.id='tri';b.appendChild(tri);b.appendChild(bitmapText('START',3));
+}
+function buildDeco(){
+  const d=$('#deco');d.innerHTML='';
+  const add=(name,sc,css,cls)=>{const i=new Image();i.src=spr(name,sc);i.className='sp '+cls;i.style.cssText=css;d.appendChild(i);return i};
+  // clouds / birds / stars (both versions)
+  [[60,'55s',0],[170,'80s',-30],[300,'65s',-45]].forEach(([y,t,dl])=>add('cloud',4,`top:${y}px;left:0;animation-duration:${t};animation-delay:${dl}s;opacity:.9`,'cloud'));
+  [[240,'11s',0],[330,'15s',-6]].forEach(([y,t,dl])=>{const b=add('bird',4,`top:${y}px;left:0;animation-duration:${t};animation-delay:${dl}s`,'bird');
+    let f=0;setInterval(()=>{f^=1;b.src=spr(f?'bird2':'bird',4)},260)});
+  [[40,380],[110,30],[210,400],[300,60],[520,410],[600,25],[470,35]].forEach(([y,x],i)=>add('star',3,`top:${y}px;left:${x}px;animation-delay:${i*.23}s`,'twk'));
+  // floating hangul
+  // one set of words per version, each shown once
+  const tx=['ㄱ','ㅏ','한국','ㅁ','사랑','안녕','ㅓ','감사'];
+  const jtx=['몰','ᄉᆞ랑','ᄒᆞᆫ저옵서예','무사'];
+  const btx=['와','억수로','어서 오이소','보소'];
+  const list=ver==='jeju'?jtx:ver==='busan'?btx:tx, n=list.length, dur=14, dia=ver!=='korea';
+  list.forEach((t,i)=>{const s=document.createElement('span');s.className='jamo';s.textContent=t;
+    const left=dia?[30,300,120,330][i]:20+(i*53)%360;
+    s.style.cssText=`left:${left}px;top:${590+(i%2)*60}px;font-size:${dia?(t.length>3?26:34):(t.length>1?22:30)}px;white-space:nowrap;animation-duration:${dur}s;animation-delay:${-(dur/n)*i}s`;d.appendChild(s)});
+  // Jeju decorations
+  if(ver==='jeju'){
+    const ch=document.createElement('div');ch.id='chars';
+    ch.innerHTML=`<img id="charimg" class="${charFallback?'mult':''}" src="${charUrl}" alt="">`;d.appendChild(ch);
+    [[-6,60,3],[26,66,4],[62,58,3],[96,68,4],[128,60,3],[158,66,4]].forEach(([x,b,sc],i)=>{
+      const f=new Image();f.src=spr('flower',sc);f.className='sp swayx';f.style.cssText=`left:${130+x}px;bottom:${b}px;z-index:4;animation-delay:${-i*.4}s`;d.appendChild(f)});
+  }
+}
+function setVer(v,instant){
+  ver=v;ls('kq.ver',v);
+  ['korea','jeju','busan'].forEach(x=>stage.classList.toggle('ver-'+x,x===v));
+  const NAMES={korea:'KOREA',jeju:'JEJU',busan:'BUSAN'},box=$('#verbox');box.innerHTML='';
+  ['korea','jeju','busan'].filter(x=>x!==v).forEach(x=>{const b=document.createElement('button');b.className='btn verb';b.dataset.act='ver';b.dataset.v=x;
+    b.textContent=NAMES[x]+'.ver';b.setAttribute('aria-label','Switch to '+NAMES[x]+' version');box.appendChild(b)});
+  $('#vertag').textContent={korea:'SEOUL',jeju:'JEJU',busan:'BUSAN'}[v];
+  buildDeco();
+}
+/* transparent PNGs are pre-made in assets/ (no runtime image processing, works from file:// too) */
+const charUrl='assets/characters.png',charFallback=false;
+
+/* =====================================================================
+   MODE / LEVEL SELECT
+   ===================================================================== */
+function iconHTML(m){return m.icon.spr?`<img class="pix" src="${spr(m.icon.spr,5)}" alt="">`:m.icon.txt}
+function buildModes(){
+  const L=$('#modelist');L.innerHTML='';
+  MODE_ORDER[ver].forEach((id,i)=>{const m=MODES[id];
+    const b=document.createElement('button');b.className='card-i'+(id==='jeju'?' jeju':id==='busan'?' busan':'');b.style.animationDelay=i*120+'ms';
+    b.setAttribute('aria-label',m.name);
+    b.innerHTML=`<div class="ic">${iconHTML(m)}</div><div class="mt"><b>${m.name}</b><em>${m.sub}</em><span class="en">${m.en}</span><span>${m.desc}</span></div><div class="arrow">▶</div>`;
+    b.onclick=()=>pickMode(id);L.appendChild(b)});
+}
+function unlocked(modeId){return DEV?99:(+ls('kq.unlock.'+modeId)||0)}
+const hiKey=(m,l)=>`kq.hi.${m}.${l}`;
+function buildLevels(){
+  const m=MODES[curMode],L=$('#levellist'),u=unlocked(curMode);L.innerHTML='';
+  m.levels.forEach((lv,i)=>{
+    const open=i<=u,best=+ls(hiKey(curMode,i))||0;
+    const b=document.createElement('button');b.className='card-i'+(open?'':' locked');b.style.animationDelay=i*100+'ms';
+    b.setAttribute('aria-label',`${lv.badge[0]} ${lv.badge[1]} ${lv.name}`+(open?'':' locked'));
+    b.innerHTML=`<div class="badge" style="background:${lv.color}"><small>${lv.badge[0]}</small><b>${lv.badge[1]}</b></div>
+      <div class="mt"><div class="lve">${lv.en}</div><div class="lvn">${lv.name}</div><div class="star">${'★'.repeat(lv.stars)}<span class="off">${'★'.repeat(5-lv.stars)}</span></div>${best?`<div class="best">BEST ${best}</div>`:''}</div>
+      ${open?'<div class="arrow">▶</div>':'<div class="lock">LOCK</div>'}`;
+    b.onclick=()=>{if(open)startGame(i)};L.appendChild(b)});
+}
+function pickMode(id){curMode=id;go('level',buildLevels)}
+
+/* =====================================================================
+   GAME
+   ===================================================================== */
+const field=$('#field'),inp=$('#ans');
+function setHearts(){let s='';for(let i=0;i<LIVES;i++)s+=`<span class="h${i<G.lives?'':' off'}">♥</span>`;$('#hearts').innerHTML=s}
+function hud(){
+  $('#score').textContent='SCORE '+G.score;$('#wordc').textContent=`WORD ${Math.min(G.handled+G.live().length,WORDS_PER_LEVEL)}/${WORDS_PER_LEVEL}`;
+  const sb=$('#slowb');sb.classList.toggle('on',G.slow>0);sb.textContent=`SLOW ${Math.ceil(G.slow/1000)}s`;
+}
+function startGame(li){
+  curLevel=li;const m=MODES[curMode],lv=m.levels[li];
+  go('play',()=>{
+    field.querySelectorAll('.pos,.fl').forEach(e=>e.remove());
+    // dedupe by Korean text, then take 20
+    const seen=new Set(),pool=lv.words.filter(w=>!seen.has(w.k)&&seen.add(w.k)).slice(0,WORDS_PER_LEVEL);
+    G={mode:curMode,li,lv,queue:shuffle(pool),spawned:0,handled:0,correct:0,cards:[],lives:LIVES,score:0,combo:0,maxCombo:0,slow:0,since:0,last:0,lastX:null,over:false,
+       live(){return this.cards.filter(c=>c.state==='live')}};
+    const lb=$('#lvb');lb.style.background=lv.color;lb.textContent=`${lv.badge[0]} ${lv.badge[1]}`;
+    $('#combo').className='';$('#combo').textContent='';
+    $('#info').className='empty';$('#info').textContent='Type the English meaning · 영어 뜻을 입력하세요';
+    inp.value='';setHearts();hud();
+    const plays=lsj('kq.plays',{});plays[`${curMode}.${li}`]=(plays[`${curMode}.${li}`]||0)+1;ls('kq.plays',JSON.stringify(plays));
+    cancelAnimationFrame(G.raf);G.t0=0;G.raf=requestAnimationFrame(tick);
+  });
+}
+function fieldH(){return field.clientHeight}
+function spawn(){
+  const w=G.queue[G.spawned],idx=G.spawned++;G.since=0;
+  const glow=idx>=GLOW_FROM&&Math.random()<GLOW_RATE;
+  const pos=document.createElement('div');pos.className='pos';
+  const jj=DIALECT.has(G.mode),kk=esc(w.k);
+  pos.innerHTML=`<div class="card${jj?' '+G.mode:''}${glow?' glow':''}">${glow?'<i class="spk">✦</i>':''}<div class="k${w.k.length>7?' long':''}">${kk}</div>${jj?`<div class="s">${esc(w.s)}</div>`:''}<div class="r">${esc(w.r)}</div></div>`;
+  field.appendChild(pos);
+  const cw=pos.offsetWidth,ch=pos.offsetHeight,FW=field.clientWidth;
+  let x=0;for(let t=0;t<14;t++){x=rnd(10,FW-cw-10);if(G.lastX===null||Math.abs(x-G.lastX)>cw*0.9)break}
+  G.lastX=x;
+  const card={w,pos,el:pos.firstChild,x,cw,ch,p:0,fall:G.lv.fall*1000/(1+idx*0.035),glow,state:'live',
+    acc:[w.m,...w.a].map(norm),y:-ch};
+  pos.style.transform=`translate(${x}px,${-ch}px)`;G.cards.push(card);
+}
+function tick(ts){
+  if(!G||G.over&&!G.finishing)return;
+  const dt=G.t0?Math.min(ts-G.t0,50):16;G.t0=ts;
+  if(!G.over){
+    const rate=G.slow>0?SLOW_RATE:1;if(G.slow>0)G.slow=Math.max(0,G.slow-dt);
+    G.since+=dt*rate;
+    const live=G.live(),interval=Math.max(1500,3200-G.spawned*90);
+    if(G.spawned<WORDS_PER_LEVEL&&live.length<MAX_CARDS&&(live.length===0||G.since>=interval))spawn();
+    const FH=fieldH();
+    for(const c of G.live()){
+      c.p+=dt*rate/c.fall;
+      if(c.p>=1){c.y=FH-c.ch-DANGER_H-2;c.pos.style.transform=`translate(${c.x}px,${c.y}px)`;miss(c);if(G.over)break;continue}
+      c.y=-c.ch+c.p*(FH-DANGER_H-2);c.pos.style.transform=`translate(${c.x}px,${c.y}px)`;
+    }
+    hud();
+  }
+  G.raf=requestAnimationFrame(tick);
+}
+function info(w,extra){
+  const i=$('#info');i.className='';
+  if(DIALECT.has(G.mode))i.innerHTML=`<div class="i1">${esc(w.m)}</div><div class="i2">${esc(w.k)} = ${esc(w.s)}</div><div class="i3">${esc(w.n||'')}</div>`;
+  else i.innerHTML=`<div class="i1">${esc(w.m)}</div><div class="i2">${esc(w.k)} <span style="font-size:12px;color:#c6d3f5">(${esc(w.r)})</span></div>`;
+}
+function floatText(txt,x,y,color){const f=document.createElement('div');f.className='fl';f.textContent=txt;f.style.left=x+'px';f.style.top=y+'px';if(color)f.style.color=color;field.appendChild(f);setTimeout(()=>f.remove(),950)}
+function center(txt){const c=$('#center');c.textContent=txt;c.classList.remove('go');void c.offsetWidth;c.classList.add('go')}
+function retire(c,ms){c.state='gone';setTimeout(()=>{c.pos.remove();G&&(G.cards=G.cards.filter(x=>x!==c))},ms)}
+function afterHandle(){
+  hud();
+  if(G.lives<=0){end(false);return}
+  if(G.handled>=WORDS_PER_LEVEL){end(true)}
+}
+function miss(c){
+  c.state='dying';G.lives--;G.combo=0;G.handled++;$('#combo').className='';
+  c.el.classList.add('miss');c.el.insertAdjacentHTML('beforeend',`<div class="ans">${esc(c.w.m)}</div>`);
+  field.classList.remove('shake');void field.offsetWidth;field.classList.add('shake');
+  info(c.w);setHearts();retire(c,1000);afterHandle();
+}
+function correct(c){
+  c.state='dying';G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);G.correct++;G.handled++;
+  const chars=c.w.k.replace(/[^가-힣]/g,'').length;
+  let pts=100+chars*10+(G.combo-1)*10;if(c.glow)pts*=2;G.score+=pts;
+  c.el.classList.remove('glow');c.el.classList.add('ok');c.el.insertAdjacentHTML('beforeend',`<div class="ans" style="background:#2f8f4e">${esc(c.w.m)}</div>`);
+  floatText('+'+pts,c.x+c.cw/2-30,Math.max(10,c.y),c.glow?'#ffe34a':'#fff');
+  const cb=$('#combo');
+  if(G.combo>=3){cb.textContent=G.combo+' COMBO';cb.style.fontSize=Math.min(16+G.combo,34)+'px';cb.className='on';void cb.offsetWidth;cb.classList.add('pop')}else cb.className='';
+  info(c.w);
+  if(c.glow&&Math.random()<REWARD_RATE){
+    let r=Math.random()<.5?'heart':'slow';if(r==='heart'&&G.lives>=LIVES)r='slow';
+    if(r==='heart'){G.lives++;setHearts();center('♥ +1')}else{G.slow=SLOW_MS;center('SLOW!')}
+  }
+  retire(c,560);afterHandle();
+}
+function trySubmit(force){
+  if(!G||G.over)return;
+  const v=norm(inp.value);if(!v){return}
+  const hits=G.live().filter(c=>c.acc.includes(v));
+  if(hits.length){hits.sort((a,b)=>b.y-a.y);inp.value='';correct(hits[0])}
+  else if(force){inp.classList.remove('bad');void inp.offsetWidth;inp.classList.add('bad');setTimeout(()=>inp.classList.remove('bad'),320)}
+}
+inp.addEventListener('input',()=>trySubmit(false));
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();trySubmit(true)}});
+inp.addEventListener('blur',()=>{if(screen==='play'&&!G?.over)setTimeout(()=>{if(screen==='play'&&document.activeElement===document.body)inp.focus({preventScroll:true})},60)});
+
+function end(clear){
+  if(G.over)return;G.over=true;G.finishing=true;
+  setTimeout(()=>{G.finishing=false;cancelAnimationFrame(G.raf);showResult(clear)},clear?900:1200);
+}
+function showResult(clear){
+  const g=G,acc=Math.round(g.correct/Math.max(1,g.handled)*100);
+  let grade='C';if(clear)grade=(acc>=95&&g.lives>=8)?'S':acc>=85?'A':'B';
+  const key=hiKey(g.mode,g.li),prev=+ls(key)||0,isNew=g.score>prev;if(isNew)ls(key,g.score);
+  const prevCombo=+ls('kq.maxcombo')||0;if(g.maxCombo>prevCombo)ls('kq.maxcombo',g.maxCombo);
+  if(clear)ls('kq.unlock.'+g.mode,Math.max(+ls('kq.unlock.'+g.mode)||0,g.li+1));
+  g.res={clear};
+  go('result',()=>{
+    const r=$('#rtitle');r.textContent=clear?'CLEAR!':'GAME OVER';r.className=clear?'clear':'over';
+    const gr=$('#grade');gr.textContent=grade;gr.style.color={S:'#e53935',A:'#ff7a00',B:'#2b7fd6',C:'#6b7690'}[grade];gr.style.animation='none';void gr.offsetWidth;gr.style.animation='';
+    const m=MODES[g.mode];
+    $('#stats').innerHTML=[['MODE',m.name],['LEVEL',`${g.lv.badge[0]} ${g.lv.badge[1]} · ${g.lv.name}`],['WORDS',`${g.correct}/${WORDS_PER_LEVEL}`],['ACCURACY',acc+'%'],
+      ['SCORE',g.score],['HEARTS',`${g.lives}/${LIVES}`],['BEST',Math.max(prev,g.score)],['MAX COMBO',g.maxCombo]].map(([a,b])=>`<div><span>${a}</span><span>${esc(b)}</span></div>`).join('');
+    $('#newb').textContent=isNew&&g.score>0?'★ NEW HIGH SCORE ★':'';
+  });
+}
+function quit(){if(G){G.over=true;G.finishing=false;cancelAnimationFrame(G.raf)}go('level',buildLevels)}
+
+/* =====================================================================
+   INPUT / NAV
+   ===================================================================== */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='start')go('mode',buildModes);
+  else if(a==='ver'){const v=b.dataset.v;go('title',()=>setVer(v))}
+  else if(a==='back'){screen==='mode'?go('title'):go('mode',buildModes)}
+  else if(a==='quit')quit();
+  else if(a==='enter'){trySubmit(true);inp.focus({preventScroll:true})}
+  else if(a==='retry')startGame(G.li);
+  else if(a==='levels'){go('level',buildLevels)}
+  else if(a==='home')go('title');
+});
+document.addEventListener('keydown',e=>{
+  if(screen==='title'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('mode',buildModes)}
+  else if(e.key==='Escape'){
+    if(screen==='mode')go('title');else if(screen==='level')go('mode',buildModes);else if(screen==='play')quit();
+    else if(screen==='result')go('level',buildLevels);
+  }
+});
+
+buildStart();setVer(ver);
+window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
+</script>
+</body>
+</html>
