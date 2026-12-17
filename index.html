@@ -75,9 +75,22 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
 @keyframes nudge{0%{transform:translateX(-3px)}100%{transform:translateX(3px)}}
 #press{font-family:var(--f-en);font-size:12px;color:#fff;text-shadow:3px 3px 0 var(--navy),-1px -1px 0 var(--navy),1px -1px 0 var(--navy),-1px 1px 0 var(--navy);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
-#mapbtn{position:absolute;right:26px;bottom:34px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:14px;background:none;border:0;padding:0;cursor:pointer;font-family:var(--f-en)}
-#mapbtn .mi{width:92px;height:87px;background:url(assets/pin.png) center/contain no-repeat}
-#mapbtn .ml{font-size:12px;color:#fff;text-shadow:2px 2px 0 var(--navy),-1px -1px 0 var(--navy),1px -1px 0 var(--navy),-1px 1px 0 var(--navy)}
+#hero{position:absolute;left:0;top:0;width:100px;height:127px;z-index:2;pointer-events:none;will-change:transform}
+#hero::before{content:"";position:absolute;left:24px;right:24px;bottom:2px;height:10px;border-radius:50%;background:rgba(20,33,61,.28)}
+#hero img{position:relative;display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+#s-char{justify-content:flex-start}
+#s-char .chars{display:flex;gap:16px;margin-top:56px;padding:0 16px;width:100%;box-sizing:border-box;justify-content:center}
+.chbtn{flex:1;max-width:190px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px 14px;background:#fffbe8;border:4px solid var(--navy);border-radius:0;box-shadow:0 6px 0 var(--navy);cursor:pointer;font-family:var(--f-en);color:var(--navy);transition:transform .06s}
+.chbtn img{width:128px;height:auto;display:block;animation:chbob 1s steps(1,end) infinite}
+@keyframes chbob{50%{transform:translateY(-4px)}}
+.chbtn b{font-size:13px;margin-top:6px}
+.chbtn em{font-style:normal;font-size:13px;font-family:var(--f-ko,inherit)}
+.chbtn:hover{background:#ffe8c4;transform:translateY(-3px)}
+.chbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--navy)}
+.chbtn:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+#mapbtn{position:absolute;right:22px;bottom:34px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;font-family:var(--f-en)}
+#mapbtn .mi{width:96px;height:87px;background:url(assets/pin.png?v=2) center/contain no-repeat}
+#mapbtn .ml{font-size:11px;color:#fff;text-shadow:2px 2px 0 var(--navy),-1px -1px 0 var(--navy),1px -1px 0 var(--navy),-1px 1px 0 var(--navy)}
 #mapbtn:hover .mi{filter:brightness(1.1)}
 #mapbtn:active .mi{transform:translateY(3px)}
 #mapbtn:focus-visible{outline:3px solid #fff;outline-offset:6px}
@@ -94,9 +107,17 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
 @keyframes saA{0%{transform:translate(0,0) scaleX(1)}45%{transform:translate(70px,2px) scaleX(1)}50%{transform:translate(70px,2px) scaleX(-1)}95%{transform:translate(0,0) scaleX(-1)}100%{transform:translate(0,0) scaleX(1)}}
 #wfx .motor{animation:moA 10s steps(5,end) infinite}
 @keyframes moA{0%{transform:translate(0,0) scaleX(1)}45%{transform:translate(50px,3px) scaleX(1)}50%{transform:translate(50px,3px) scaleX(-1)}95%{transform:translate(0,0) scaleX(-1)}100%{transform:translate(0,0) scaleX(1)}}
+#wfx .pinbtn{position:absolute;display:block;pointer-events:auto;background:none;border:0;padding:0;cursor:pointer;z-index:3}
+#wfx .pinbtn::before{content:"";position:absolute;inset:-12px}
+#wfx .pinbtn:hover img,#wfx .pinbtn:focus-visible img{filter:brightness(1.15) drop-shadow(0 0 3px #fff)}
+#wfx .pinbtn:focus-visible{outline:2px solid #fff}
+#wfx .pinlb{position:absolute;left:50%;bottom:100%;margin-bottom:5px;transform:translateX(-50%);padding:4px 7px 3px;border-radius:999px;background:rgba(20,33,61,.62);color:#fff;font-family:var(--f-en);font-size:8.4px;line-height:1.2;white-space:nowrap;pointer-events:none;box-shadow:0 1px 0 rgba(255,255,255,.35) inset}
+#wfx .pinpt{display:block;width:100%;height:auto;animation:pnA 1.2s steps(1,end) infinite}
+@keyframes pnA{0%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){#wfx .sp{animation:none}}
 #s-worldmap .h1k,#s-worldmap .h2,#s-worldmap .back{position:relative;z-index:2}
-#s-worldmap .back{position:absolute}
+#s-worldmap .back{position:absolute;background:linear-gradient(135deg,#ff6fa5 0%,#ff9ec0 30%,#7ec8ff 65%,#3f8fe0 100%);box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 10px 0 0 var(--navy),inset 0 -5px 0 0 rgba(20,33,61,.28),inset 0 4px 0 0 rgba(255,255,255,.4);text-shadow:2px 2px 0 var(--navy)}
+#s-worldmap .back:active{box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 4px 0 0 var(--navy),inset 0 -5px 0 0 rgba(20,33,61,.28),inset 0 4px 0 0 rgba(255,255,255,.4)}
 #credit{position:absolute;bottom:20px;font-family:var(--f-en);font-size:8px;color:#fff;text-shadow:2px 2px 0 var(--navy);z-index:3;text-align:center;line-height:1.8}
 #verbox{position:absolute;top:22px;right:22px;z-index:6;display:flex;gap:16px}
 .verb{font-size:10px;padding:9px 11px}
@@ -173,6 +194,20 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
 #wordc{font-family:var(--f-en);font-size:9px;color:#fff;text-shadow:2px 2px 0 var(--navy);white-space:nowrap}
 #field{position:relative;flex:1;width:100%;margin-top:14px;overflow:hidden}
 #field.shake{animation:shake .35s}
+#mate{position:absolute;left:50%;bottom:20px;width:150px;margin-left:-75px;aspect-ratio:330/450;z-index:0;pointer-events:none;opacity:.95}
+#mate img{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
+#mate #mtw,#mate #msl,#mate #msr{display:none}
+#mate.shine #mtw,#mate.shine #msl,#mate.shine #msr{display:block}
+#mate.shine #mtw{animation:mtw .8s steps(1,end) infinite}
+@keyframes mtw{0%{opacity:0}50%{opacity:1}}
+#mate.shine #msr{transform-origin:var(--rx) var(--ry);animation:mst 1.2s steps(1,end) infinite}
+#mate.shine #msl{transform-origin:var(--lx) var(--ly);animation:mst 1.2s steps(1,end) infinite;animation-delay:-.6s}
+@keyframes mst{0%{transform:scale(1) translateY(0)}25%{transform:scale(1.3) translateY(-3px)}50%{transform:scale(.8) translateY(0)}75%{transform:scale(1.15) translateY(3px)}}
+#mate.ok{animation:mhop .5s steps(1,end) 2}
+#mate.bad{animation:mbad .4s steps(1,end) 2}
+@keyframes mhop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes mbad{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){#mate,#mate *{animation:none!important}}
 @keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-8px,3px)}40%{transform:translate(7px,-3px)}60%{transform:translate(-5px,2px)}80%{transform:translate(4px,-2px)}}
 #danger{position:absolute;left:0;right:0;bottom:0;height:12px;background:repeating-linear-gradient(-45deg,#e53247 0 10px,#fff 10px 20px);box-shadow:0 -3px 0 var(--navy),0 3px 0 var(--navy);z-index:2}
 .pos{position:absolute;left:0;top:0;will-change:transform;z-index:1}
@@ -307,7 +342,19 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
       <div id="press">PRESS START</div>
     </div>
     <div id="credit">© KOREAN QUEST<br>LEARN KOREAN BY PLAYING</div>
+    <div id="hero" aria-hidden="true"><img id="heroimg" src="assets/hero-f-0.png?v=5" alt=""></div>
     <button id="mapbtn" data-act="worldmap" aria-label="Open the Korea map"><span class="mi"></span><span class="ml">MAP</span></button>
+  </section>
+
+  <!-- CHARACTER SELECT -->
+  <section class="screen" id="s-char">
+    <h1 class="h1k">CHARACTER</h1>
+    <div class="h2">캐릭터를 골라 주세요</div>
+    <div class="chars">
+      <button class="chbtn" data-act="pickhero" data-h="f" aria-label="Female character"><img src="assets/hero-f-0.png?v=5" alt=""><b>FEMALE</b><em>여자</em></button>
+      <button class="chbtn" data-act="pickhero" data-h="m" aria-label="Male character"><img src="assets/hero-m-0.png?v=5" alt=""><b>MALE</b><em>남자</em></button>
+    </div>
+    <button class="btn back" data-act="charback">◀ BACK</button>
   </section>
 
   <!-- WORLD MAP (whole Korea) -->
@@ -341,7 +388,7 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
       <div id="score">SCORE 0</div>
     </div>
     <div id="hud2"><div id="hearts"></div><div id="slowb">SLOW 8s</div><div id="wordc">WORD 0/20</div></div>
-    <div id="field"><div id="combo"></div><div id="center"></div><div id="danger"></div></div>
+    <div id="field"><div id="mate" aria-hidden="true"><img id="mimg" src="assets/emo-0.png?v=1" alt=""><img id="mtw" src="assets/emo-6b.png?v=1" alt=""><img id="msl" src="assets/emo-6s1.png?v=1" alt=""><img id="msr" src="assets/emo-6s0.png?v=1" alt=""></div><div id="combo"></div><div id="center"></div><div id="danger"></div></div>
     <div id="info" class="empty">Type the English meaning · 영어 뜻을 입력하세요</div>
     <div id="inrow">
       <input id="ans" type="text" aria-label="Type the English meaning" placeholder="English meaning…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
@@ -743,6 +790,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const M=[['cloud',617,125,102],['cloud',687,188,61],['cloud',89,296,99],['wave',160,161,49],['wave',171,353,36],['wave',755,502,49],['wave',56,526,48],['wave',129,605,50],['wave',649,872,49],['wave',681,907,48],['wave',77,929,49],['wave',365,938,49],['wave',412,1047,49],['sail',474,926,73],['motor',636,765,65]];
   let h='';
   M.forEach((m,i)=>{h+=`<img class="sp ${m[0]}" src="assets/sp-${i}.png" alt="" style="left:${m[1]/864*100}%;top:${m[2]/1152*100}%;width:${m[3]/864*100}%;animation-delay:-${((i*0.7)%5).toFixed(1)}s">`});
+  [["Seoul",330,300,0,"korea"],["Busan",660,690,-.5,"busan"],["Jeju",250,1050,-1,"jeju"]].forEach(p=>{const w=34,ph=w*13/11;h+=`<button class="pinbtn" data-act="ver" data-v="${p[4]}" aria-label="Go to ${p[0]}" style="left:${(p[1]-w/2)/864*100}%;top:${(p[2]-ph)/1152*100}%;width:${w/864*100}%"><span class="pinlb">${p[0].toUpperCase()}</span><img class="pinpt" src="assets/redpin.png" alt="" style="animation-delay:${p[3]}s"></button>`});
   const el=document.getElementById('wfx'); if(el)el.innerHTML=h;
 })();
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -906,13 +954,27 @@ function startGame(li){
     G={mode:curMode,li,lv,queue:shuffle(pool),total:pool.length,spawned:0,handled:0,correct:0,cards:[],lives:LIVES,score:0,combo:0,maxCombo:0,slow:0,since:0,last:0,lastX:null,over:false,
        live(){return this.cards.filter(c=>c.state==='live')}};
     const lb=$('#lvb');lb.style.background=lv.color;lb.textContent=`${lv.badge[0]} ${lv.badge[1]}`;
-    $('#combo').className='';$('#combo').textContent='';
+    $('#combo').className='';$('#combo').textContent='';mateSet('');
     $('#info').className='empty';$('#info').textContent='Type the English meaning · 영어 뜻을 입력하세요';
     inp.value='';setHearts();hud();
     const plays=lsj('kq.plays',{});plays[`${curMode}.${li}`]=(plays[`${curMode}.${li}`]||0)+1;ls('kq.plays',JSON.stringify(plays));
     cancelAnimationFrame(G.raf);G.t0=0;G.raf=requestAnimationFrame(tick);
   });
 }
+/* avatar reaction: wrong=angry, right=happy, 5+ combo=sparkle eyes; returns to normal after 3s */
+const mate=$('#mate'),mimg=$('#mimg');let mateT=0;
+const MATE={
+  m:{img:{'':'emo-0',ok:'emo-1',bad:'emo-2',shine:'emo-6'},tw:'emo-6b',sl:'emo-6s1',sr:'emo-6s0',o:['12.7% 45.8%','92.7% 36.9%']},
+  f:{img:{'':'emo-f-0',ok:'emo-f-1',bad:'emo-f-2',shine:'emo-f-5'},tw:'emo-f-5b',sl:'emo-f-5sl',sr:'emo-f-5sr',o:['16% 42.6%','82.4% 33.6%']}};
+function mateSet(e){
+  clearTimeout(mateT);const g=ls('kq.hero')==='m'?'m':'f',M=MATE[g],u=n=>`assets/${n}.png?v=1`;
+  mate.className=g+' '+e;void mate.offsetWidth;
+  mate.style.setProperty('--lx',M.o[0].split(' ')[0]);mate.style.setProperty('--ly',M.o[0].split(' ')[1]);
+  mate.style.setProperty('--rx',M.o[1].split(' ')[0]);mate.style.setProperty('--ry',M.o[1].split(' ')[1]);
+  mimg.src=u(M.img[e]);$('#mtw').src=u(M.tw);$('#msl').src=u(M.sl);$('#msr').src=u(M.sr);
+  if(e)mateT=setTimeout(()=>mateSet(''),3000);
+}
+['emo-0','emo-1','emo-2','emo-6','emo-6b','emo-6s0','emo-6s1','emo-f-0','emo-f-1','emo-f-2','emo-f-5','emo-f-5b','emo-f-5sl','emo-f-5sr'].forEach(n=>{new Image().src='assets/'+n+'.png?v=1'});
 function fieldH(){return field.clientHeight}
 function spawn(){
   const w=G.queue[G.spawned],idx=G.spawned++;G.since=0;
@@ -963,7 +1025,7 @@ function miss(c){
   c.state='dying';G.lives--;G.combo=0;G.handled++;$('#combo').className='';addReview(c.w.k,c.w.r,c.w.m);
   c.el.classList.add('miss');c.el.insertAdjacentHTML('beforeend',`<div class="ans">${esc(c.w.m)}</div>`);
   field.classList.remove('shake');void field.offsetWidth;field.classList.add('shake');
-  info(c.w);setHearts();retire(c,1000);afterHandle();
+  mateSet('bad');info(c.w);setHearts();retire(c,1000);afterHandle();
 }
 function correct(c){
   c.state='dying';G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);G.correct++;G.handled++;
@@ -973,7 +1035,7 @@ function correct(c){
   floatText('+'+pts,c.x+c.cw/2-30,Math.max(10,c.y),c.glow?'#ffe34a':'#fff');
   const cb=$('#combo');
   if(G.combo>=3){cb.textContent=G.combo+' COMBO';cb.style.fontSize=Math.min(16+G.combo,34)+'px';cb.className='on';void cb.offsetWidth;cb.classList.add('pop')}else cb.className='';
-  info(c.w);
+  mateSet(G.combo>=5?'shine':'ok');info(c.w);
   if(c.glow&&Math.random()<REWARD_RATE){
     let r=Math.random()<.5?'heart':'slow';if(r==='heart'&&G.lives>=LIVES)r='slow';
     if(r==='heart'){G.lives++;setHearts();center('♥ +1')}else{G.slow=SLOW_MS;center('SLOW!')}
@@ -1085,9 +1147,49 @@ function showReview(){
 /* =====================================================================
    INPUT / NAV
    ===================================================================== */
+/* hero walking on the title screen (arrow keys) */
+(function(){
+  const hero=$('#hero'),himg=$('#heroimg'),keys=new Set();
+  const FRS={f:{down:{w:[[1],[0],[2],[0]],s:[0]},right:{w:[[12],[13],[15],[13]],s:[3]},up:{w:[[5],[4],[6],[4]],s:[4]},left:{w:[[9],[10],[11],[10]],s:[8]}},m:{down:{w:[[1],[0],[2],[0]],s:[0]},right:{w:[[12],[13],[15],[13]],s:[3]},up:{w:[[5],[4],[6],[4]],s:[4]},left:{w:[[9],[10],[11],[10]],s:[8]}}};
+  const KEY={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
+  const HW=100,HH=127,SPEED=120;
+  let x=175,y=0,dir='down',t=0,last=0,cur='',inited=false;
+  for(const g of ['f','m'])for(let i=0;i<16;i++){new Image().src='assets/hero-'+g+'-'+i+'.png?v=5'}
+  function bounds(){const st=$('#stage');return{w:st.offsetWidth,h:st.offsetHeight}}
+  function place(bob){hero.style.transform=`translate(${Math.round(x)}px,${Math.round(y+(bob||0))}px)`}
+  function setFrame(a){const g=ls('kq.hero')==='m'?'m':'f',s='assets/hero-'+g+'-'+a[0]+'.png?v=5',k=s+(a[1]?'F':'');if(cur!==k){cur=k;himg.src=s;himg.style.transform=a[1]?'scaleX(-1)':''}}
+  function loop(ts){
+    requestAnimationFrame(loop);
+    const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;
+    if(screen!=='title')return;
+    const b=bounds();
+    if(!inited){x=(b.w-HW)/2;y=b.h-HH-70;inited=true;place()}
+    const mv=[...keys];let dx=0,dy=0;
+    if(keys.has('left'))dx-=1;if(keys.has('right'))dx+=1;if(keys.has('up'))dy-=1;if(keys.has('down'))dy+=1;
+    if(dx||dy){
+      const n=Math.hypot(dx,dy);x+=dx/n*SPEED*dt;y+=dy/n*SPEED*dt;
+      dir=dx<0?'left':dx>0?'right':dy<0?'up':'down';
+      t+=dt;
+    }else t=0;
+    x=Math.max(0,Math.min(b.w-HW,x));
+    y=Math.max(b.h*.64,Math.min(b.h-HH-10,y));
+    const f=FRS[ls('kq.hero')==='m'?'m':'f'][dir];
+    if(dx||dy){const i=Math.floor(t/.15)%f.w.length;setFrame(f.w[i]);place(dir==='down'&&f.w.length===2?(i%2?-2:0):0)}
+    else{setFrame(f.s);place()}
+  }
+  requestAnimationFrame(loop);
+  addEventListener('keydown',e=>{
+    const d=KEY[e.key];if(!d||screen!=='title')return;
+    e.preventDefault();keys.add(d);
+  });
+  addEventListener('keyup',e=>{const d=KEY[e.key];if(d)keys.delete(d)});
+  addEventListener('blur',()=>keys.clear());
+})();
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='start')go('mode',buildModes);
+  if(a==='start')go('char');
+  else if(a==='pickhero'){ls('kq.hero',b.dataset.h);go('mode',buildModes)}
+  else if(a==='charback')go('title');
   else if(a==='ver'){const v=b.dataset.v;go('title',()=>setVer(v))}
   else if(a==='back'){screen==='mode'?go('title'):go('mode',buildModes)}
   else if(a==='worldmap')go('worldmap');
@@ -1104,10 +1206,10 @@ document.addEventListener('click',e=>{
   else if(a==='home')go('title');
 });
 document.addEventListener('keydown',e=>{
-  if(screen==='title'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('mode',buildModes)}
+  if(screen==='title'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('char')}
   else if(e.key==='Escape'){
     if($('#reviewbox').classList.contains('on'))$('#reviewbox').classList.remove('on');
-    else if(screen==='mode'||screen==='worldmap')go('title');else if(screen==='level'||screen==='map')go('mode',buildModes);else if(screen==='play')quit();
+    else if(screen==='mode'||screen==='worldmap'||screen==='char')go('title');else if(screen==='level'||screen==='map')go('mode',buildModes);else if(screen==='play')quit();
     else if(screen==='talk')go('map',buildMap);
     else if(screen==='result')toLevels();
   }
