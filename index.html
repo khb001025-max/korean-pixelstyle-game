@@ -206,6 +206,56 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
 .confirm{position:absolute;inset:0;background:rgba(6,18,46,.7);z-index:50;display:none;align-items:center;justify-content:center}
 .confirm.on{display:flex}
 
+/* ===== travel map ===== */
+#stage.s-map #bgveil,#stage.s-talk #bgveil{opacity:.55}
+#stage.s-talk #bgwrap{animation:none}
+#s-map{justify-content:flex-start}
+#stampc{font-family:var(--f-en);font-size:9px;color:#fff;text-shadow:2px 2px 0 var(--navy);margin-top:12px}
+.route{position:relative;width:390px;margin-top:26px;display:flex;flex-direction:column;gap:20px}
+.route::before{content:'';position:absolute;left:19px;top:20px;bottom:20px;width:8px;background:#3fa9f5;box-shadow:0 0 0 3px var(--navy)}
+.st{position:relative;display:flex;align-items:center;gap:16px}
+.node{flex:none;width:46px;height:46px;background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;font-family:var(--f-en);font-size:16px;box-shadow:0 0 0 4px var(--navy),inset 0 -5px 0 #cfd6ea;z-index:1}
+.node.done{background:#4caf50;color:#fff;box-shadow:0 0 0 4px var(--navy),inset 0 -5px 0 #2f7d33}
+.node.lock{background:#aab0c0;color:#6b7390;box-shadow:0 0 0 4px var(--navy),inset 0 -5px 0 #8a90a2}
+.st .card-i{padding:10px 12px;flex:1;min-width:0}
+.st .lve{font-size:15px}
+.st .lvn{font-size:13px}
+#reviewbtn{z-index:3}
+#reviewin{width:380px;max-height:700px;background:var(--cream);padding:18px;display:flex;flex-direction:column;gap:12px;align-items:center;box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy)}
+#reviewin>b{font-family:var(--f-en);font-size:12px}
+#reviewlist{width:100%;overflow:auto;max-height:560px;font-family:var(--f-sans);font-size:14px}
+#reviewlist div{padding:7px 0;border-bottom:2px dashed #d8c99a}
+#reviewlist .k{font-family:var(--f-ko);font-weight:bold;font-size:17px}
+#reviewlist .e{color:var(--orange-d);font-weight:700}
+/* ===== travel dialogue ===== */
+#s-talk{justify-content:flex-start}
+#talkbar{width:100%;display:flex;align-items:center;justify-content:space-between;padding:26px 20px 0;gap:8px}
+#talkst{font-family:var(--f-ko);font-size:15px;font-weight:bold;color:#fff;text-shadow:2px 2px 0 var(--navy);text-align:center;flex:1}
+#talkprog{font-family:var(--f-en);font-size:10px;color:#fff;text-shadow:2px 2px 0 var(--navy);min-width:52px;text-align:right}
+#npcrow{width:100%;display:flex;gap:14px;padding:30px 18px 0;align-items:flex-start}
+#npcav{flex:none;width:100px;height:130px;background:var(--navy);display:flex;align-items:flex-end;justify-content:center;box-shadow:0 0 0 4px #1d3a86,inset 0 -6px 0 #162c68}
+#npcav img{width:80px;image-rendering:pixelated;animation:bob 2.4s ease-in-out infinite}
+#bubble{position:relative;flex:1;min-height:130px;background:var(--cream);padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:4px;
+  box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),inset 0 -4px 0 #e9d9a8}
+#bubble::before{content:'';position:absolute;left:-14px;top:30px;border:8px solid transparent;border-right:10px solid var(--navy)}
+#bubble .en{font-family:var(--f-sans);font-weight:800;font-size:16px;line-height:1.3}
+#bubble .ko{font-family:var(--f-ko);font-size:20px;font-weight:bold;line-height:1.3;color:#2b3a6a}
+#bubble .rm{font-family:var(--f-sans);font-size:12px;color:var(--orange-d);font-weight:600}
+#listen{margin:22px 0 0 118px;align-self:flex-start}
+#goal{width:414px;margin-top:20px;background:rgba(11,30,74,.92);color:#fff;padding:10px 14px;display:flex;flex-direction:column;gap:4px;box-shadow:0 0 0 3px #1d3a86}
+#goal b{font-family:var(--f-en);font-size:8px;color:#ffd35c}
+#goal span{font-family:var(--f-sans);font-weight:800;font-size:17px}
+#choices{width:414px;margin-top:20px;display:flex;flex-direction:column;gap:16px}
+.ch{background:var(--cream);text-align:left;padding:12px 14px;display:flex;flex-direction:column;gap:3px;min-height:72px;justify-content:center;
+  box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 8px 0 0 var(--navy),inset 0 -4px 0 #e9d9a8}
+.ch:active{transform:translateY(4px)}
+.ch .k{font-family:var(--f-ko);font-size:20px;font-weight:bold}
+.ch .r{font-family:var(--f-sans);font-size:12px;color:var(--orange-d);font-weight:600}
+.ch .e{font-family:var(--f-sans);font-size:13px;color:#2b3a6a;font-weight:700;display:none}
+.ch.ok{background:#9be58b}.ch.bad{background:#ff9b9b;animation:shake .3s}.ch.show .e{display:block}
+.ch[disabled]{cursor:default}
+#talkfb{width:414px;min-height:44px;margin-top:18px;font-family:var(--f-sans);font-weight:700;font-size:14px;color:#fff;text-shadow:2px 2px 0 var(--navy);text-align:center;line-height:1.4}
+#talknext{position:absolute;right:26px;bottom:34px}
 /* ===== transition ===== */
 #tr{position:absolute;inset:0;z-index:100;display:none;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(12,1fr);pointer-events:none}
 #tr.on{display:grid}
@@ -268,6 +318,31 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
     </div>
   </section>
 
+  <!-- TRAVEL MAP -->
+  <section class="screen" id="s-map">
+    <h1 class="h1k" id="maptitle">MISSION MAP</h1>
+    <div class="h2" id="mapsub"></div>
+    <div id="stampc"></div>
+    <div class="route" id="route"></div>
+    <button class="btn back" data-act="back">◀ BACK</button>
+    <button class="btn navy small" id="reviewbtn" data-act="review" style="position:absolute;right:22px;bottom:40px">REVIEW</button>
+  </section>
+
+  <!-- TRAVEL DIALOGUE -->
+  <section class="screen" id="s-talk">
+    <div id="talkbar">
+      <button class="btn small" data-act="talkexit" aria-label="Back to the map">◀ MAP</button>
+      <div id="talkst"></div><div id="talkprog"></div>
+    </div>
+    <div id="npcrow"><div id="npcav"><img id="npcimg" class="pix" alt=""></div>
+      <div id="bubble"><div class="en"></div><div class="ko"></div><div class="rm"></div></div></div>
+    <button class="btn navy small" id="listen" data-act="listen" aria-label="Listen again">♪ LISTEN</button>
+    <div id="goal"><b>YOUR GOAL</b><span></span></div>
+    <div id="choices"></div>
+    <div id="talkfb"></div>
+    <button class="btn" id="talknext" data-act="talknext" style="display:none">NEXT ▶</button>
+  </section>
+
   <!-- RESULT -->
   <section class="screen" id="s-result">
     <div id="rtitle"></div>
@@ -281,6 +356,7 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
     </div>
   </section>
 
+  <div class="confirm" id="reviewbox"><div id="reviewin"><b>REVIEW NOTES</b><div id="reviewlist"></div><button class="btn small" data-act="reviewclose">CLOSE</button></div></div>
   <div id="tr"></div>
 </div>
 
@@ -479,31 +555,137 @@ const BUSAN_WORDS=[
   J('영도다리','영도로 가는 다리','yeongdo dari','yeongdo bridge',['yeongdo'],'Historic bridge to Yeongdo island.')]
 ];
 
-/* ---------- 3. REAL-LIFE KOREAN (extensible module) ---------- */
-const REAL_WORDS=[[
-  W('얼마예요?','eolmayeyo','how much',['how much is it','how much is this','price']),
-  W('화장실 어디예요?','hwajangsil eodiyeyo','where is the bathroom',['where is the restroom','where is the toilet','where is bathroom','where is restroom','where is toilet','where is the washroom']),
-  W('물 주세요','mul juseyo','water please',['give me water','some water please','please give me water']),
-  W('메뉴판 주세요','menyupan juseyo','menu please',['can i have the menu','give me the menu','menu']),
-  W('이거 주세요','igeo juseyo','this one please',['i will take this','give me this','this please','i want this']),
-  W('계산해 주세요','gyesanhae juseyo','check please',['bill please','the bill please','the check please','can i pay']),
-  W('맛있어요','masisseoyo','delicious',['tasty','it is delicious','its delicious','yummy']),
-  W('매워요','maewoyo','spicy',['it is spicy','its spicy','hot']),
-  W('포장해 주세요','pojanghae juseyo','to go please',['takeout please','take out please','takeaway please']),
-  W('카드 돼요?','kadeu dwaeyo','can i pay by card',['card ok','card okay','do you take cards','can i use a card']),
-  W('깎아 주세요','kkakka juseyo','discount please',['give me a discount','cheaper please']),
-  W('여기 어디예요?','yeogi eodiyeyo','where is this',['where am i','where is this place']),
-  W('지하철역 어디예요?','jihacheollyeok eodiyeyo','where is the subway station',['where is subway station','where is the metro station']),
-  W('세워 주세요','sewo juseyo','please stop here',['stop here please','stop here','please stop']),
-  W('도와주세요','dowajuseyo','help me',['help','please help','help please']),
-  W('괜찮아요','gwaenchanayo','it is okay',['its okay','im fine','no problem','im okay','fine']),
-  W('죄송합니다','joesonghamnida','sorry',['i am sorry','im sorry','excuse me']),
-  W('잠깐만요','jamkkanmanyo','one moment',['wait a moment','just a moment','wait a minute','hold on','wait']),
-  W('영어 가능해요?','yeongeo ganeunghaeyo','do you speak english',['can you speak english','english ok','english okay']),
-  W('이거 뭐예요?','igeo mwoyeyo','what is this',['what is it','whats this'])
-]];
-
+/* ---------- 3. TRAVEL MISSIONS (REAL-LIFE KOREAN) ----------
+   A route = stations. Each station = a short dialogue (turns) + a word rush (words).
+   Add a new region by adding another ROUTES entry and a MODES entry below.            */
+const C=(k,r,en,ok)=>({k,r,en,ok:!!ok});                       // answer choice (ok = correct)
+const TURN=(en,ko,r,goal,ch)=>({npc:{en,ko,r},goal,choices:ch}); // one dialogue turn
+const ST=(ko,en,mission,npc,turns,words)=>({ko,en,mission,npc,turns,words});
+const NPC={
+  clerk:{h:'#2b2118',s:'#f4c9a0',e:'#0b1e4a',c:'#3fa9f5',p:'#2b3a6a'},
+  cook:{h:'#3a2a1a',s:'#f1c093',e:'#0b1e4a',c:'#fff7e0',p:'#8d8a86'},
+  vendor:{h:'#6a4a2a',s:'#efb98a',e:'#0b1e4a',c:'#e8552b',p:'#3b3f4a'},
+  guard:{h:'#1f1a16',s:'#f4c9a0',e:'#0b1e4a',c:'#9b59d0',p:'#2b2b4a'},
+  barista:{h:'#5a3a22',s:'#f4c9a0',e:'#0b1e4a',c:'#4c9a3a',p:'#3b3f4a'},
+  driver:{h:'#2b2b2b',s:'#e8b88a',e:'#0b1e4a',c:'#ffb02e',p:'#2b3a6a'},
+  ranger:{h:'#3a2a1a',s:'#f1c093',e:'#0b1e4a',c:'#2f6b3a',p:'#5a4a2a'}
+};
+const ROUTES={
+ korea:{title:'SEOUL · 서울',stations:[
+  ST('인천공항','Incheon Airport','Get a transport card','clerk',[
+   TURN('Welcome. How can I help you?','어서 오세요. 무엇을 도와 드릴까요?','eoseo oseyo. mueoseul dowa deurilkkayo?','Say you want a transport card.',
+    [C('교통카드 주세요','gyotongkadeu juseyo','Transport card, please.',1),C('물 주세요','mul juseyo','Water, please.'),C('화장실 어디예요?','hwajangsil eodiyeyo','Where is the bathroom?')]),
+   TURN('How much would you like to load on it?','얼마를 충전해 드릴까요?','eolmareul chungjeonhae deurilkkayo?','Say 10,000 won.',
+    [C('만 원이요','man won iyo','10,000 won.',1),C('천 원이요','cheon won iyo','1,000 won.'),C('십만 원이요','sipman won iyo','100,000 won.')]),
+   TURN('Here you go. Have a nice trip!','여기 있어요. 좋은 여행 되세요!','yeogi isseoyo. joeun yeohaeng doeseyo!','Say thank you.',
+    [C('감사합니다','gamsahamnida','Thank you.',1),C('죄송합니다','joesonghamnida','I am sorry.'),C('처음 뵙겠습니다','cheoeum boepgetseumnida','Nice to meet you (first time).')])],
+   [W('공항','gonghang','airport'),W('교통카드','gyotongkadeu','transport card',['transit card','metro card','t money']),W('충전','chungjeon','top up',['charge','recharge','reload']),
+    W('지하철','jihacheol','subway',['metro']),W('표','pyo','ticket'),W('출구','chulgu','exit'),W('입구','ipgu','entrance'),W('환승','hwanseung','transfer',['transfer lines']),
+    W('여권','yeogwon','passport'),W('짐','jim','luggage',['baggage','bags'])]),
+  ST('홍대','Hongdae','Order food at a restaurant','cook',[
+   TURN('Welcome! How many people?','어서 오세요! 몇 분이세요?','eoseo oseyo! myeot buniseyo?','Say there are two of you.',
+    [C('두 명이에요','du myeong ieyo','There are two of us.',1),C('세 명이에요','se myeong ieyo','There are three of us.'),C('한 명이에요','han myeong ieyo','There is one of us.')]),
+   TURN('Would you like to order?','주문하시겠어요?','jumunhasigesseoyo?','Order one bibimbap.',
+    [C('비빔밥 하나 주세요','bibimbap hana juseyo','One bibimbap, please.',1),C('비빔밥 먹었어요','bibimbap meogeosseoyo','I ate bibimbap.'),C('비빔밥 어디예요?','bibimbap eodiyeyo','Where is the bibimbap?')]),
+   TURN('Would you like it spicy?','맵게 해 드릴까요?','maepge hae deurilkkayo?','Say not spicy, please.',
+    [C('안 맵게 해 주세요','an maepge hae juseyo','Not spicy, please.',1),C('맵게 해 주세요','maepge hae juseyo','Spicy, please.'),C('많이 주세요','mani juseyo','A lot, please.')])],
+   [W('메뉴','menyu','menu'),W('주문','jumun','order'),W('비빔밥','bibimbap','bibimbap'),W('김치','gimchi','kimchi'),W('맵다','maepda','spicy',['hot']),
+    W('반찬','banchan','side dish',['side dishes']),W('계산','gyesan','payment',['bill','check','paying']),W('영수증','yeongsujeung','receipt'),W('젓가락','jeotgarak','chopsticks'),W('숟가락','sutgarak','spoon')]),
+  ST('명동','Myeongdong','Shop and bargain at a street stall','vendor',[
+   TURN('This is delicious. Want one?','이거 맛있어요. 하나 드릴까요?','igeo masisseoyo. hana deurilkkayo?','Say yes, one please.',
+    [C('네, 하나 주세요','ne, hana juseyo','Yes, one please.',1),C('아니요, 괜찮아요','aniyo, gwaenchanayo','No, thank you.'),C('네, 열 개 주세요','ne, yeol gae juseyo','Yes, ten please.')]),
+   TURN('It is 3,000 won.','삼천 원이에요.','samcheon wonieyo.','Ask for a discount.',
+    [C('좀 깎아 주세요','jom kkakka juseyo','Please give me a discount.',1),C('카드 돼요?','kadeu dwaeyo','Can I pay by card?'),C('얼마예요?','eolmayeyo','How much is it?')]),
+   TURN('Do you need a bag?','봉투 필요하세요?','bongtu piryohaseyo?','Say no, it is okay.',
+    [C('아니요, 괜찮아요','aniyo, gwaenchanayo','No, it is okay.',1),C('네, 주세요','ne, juseyo','Yes, please.'),C('다시 말해 주세요','dasi malhae juseyo','Please say it again.')])],
+   [W('가격','gagyeok','price'),W('할인','harin','discount'),W('카드','kadeu','card'),W('현금','hyeongeum','cash'),W('봉투','bongtu','bag',['plastic bag']),
+    W('사이즈','saijeu','size'),W('비싸다','bissada','expensive'),W('싸다','ssada','cheap'),W('입어 보다','ibeo boda','try on',['to try on']),W('거스름돈','geoseureumdon','change',['coins back'])]),
+  ST('경복궁','Gyeongbokgung Palace','Buy tickets and ask for directions','guard',[
+   TURN('How many tickets do you need?','몇 장 필요하세요?','myeot jang piryohaseyo?','Say three tickets, please.',
+    [C('세 장 주세요','se jang juseyo','Three tickets, please.',1),C('두 장 주세요','du jang juseyo','Two tickets, please.'),C('네 장 주세요','ne jang juseyo','Four tickets, please.')]),
+   TURN('What are you looking for?','무엇을 찾으세요?','mueoseul chajeuseyo?','Say you are looking for the bathroom.',
+    [C('화장실을 찾고 있어요','hwajangsireul chatgo isseoyo','I am looking for the bathroom.',1),C('배가 고파요','baega gopayo','I am hungry.'),C('사진 찍어 주세요','sajin jjigeo juseyo','Please take a photo.')]),
+   TURN('Go straight that way. It is on the right.','저쪽으로 쭉 가세요. 오른쪽에 있어요.','jeojjogeuro jjuk gaseyo. oreunjjoge isseoyo.','Ask them to say it one more time.',
+    [C('다시 말해 주세요','dasi malhae juseyo','Please say it again.',1),C('이름이 뭐예요?','ireumi mwoyeyo','What is your name?'),C('고맙습니다','gomapseumnida','Thank you.')])],
+   [W('궁궐','gunggwol','palace'),W('입장권','ipjanggwon','admission ticket',['entrance ticket','ticket']),W('한복','hanbok','hanbok'),W('직진','jikjin','straight ahead',['go straight','straight']),
+    W('오른쪽','oreunjjok','right'),W('왼쪽','oenjjok','left'),W('앞','ap','front'),W('근처','geuncheo','nearby',['near']),W('안내','annae','guide',['information','guidance']),W('줄','jul','line',['queue'])]),
+  ST('이태원','Itaewon','Order at a cafe','barista',[
+   TURN('Which drink would you like?','어떤 음료 드릴까요?','eotteon eumnyo deurilkkayo?','Order one iced americano.',
+    [C('아이스 아메리카노 한 잔 주세요','aiseu amerikano han jan juseyo','One iced americano, please.',1),C('따뜻한 아메리카노 한 잔 주세요','ttatteutan amerikano han jan juseyo','One hot americano, please.'),C('아이스 라떼 한 잔 주세요','aiseu latte han jan juseyo','One iced latte, please.')]),
+   TURN('For here or to go?','여기서 드시겠어요, 가져가시겠어요?','yeogiseo deusigesseoyo, gajyeogasigesseoyo?','Say to go.',
+    [C('가져갈게요','gajyeogalgeyo','To go, please.',1),C('여기서 먹을게요','yeogiseo meogeulgeyo','I will eat here.'),C('화장실 어디예요?','hwajangsil eodiyeyo','Where is the bathroom?')]),
+   TURN('Do you need anything else?','더 필요한 거 있으세요?','deo piryohan geo isseuseyo?','Say that is all.',
+    [C('이게 다예요','ige dayeyo','That is all.',1),C('이게 뭐예요?','ige mwoyeyo','What is this?'),C('얼마예요?','eolmayeyo','How much is it?')])],
+   [W('카페','kape','cafe'),W('음료','eumnyo','drink',['beverage']),W('얼음','eoreum','ice'),W('따뜻하다','ttatteutada','warm',['hot']),W('차갑다','chagapda','cold',['chilly']),
+    W('와이파이','waipai','wi fi',['wifi']),W('비밀번호','bimilbeonho','password'),W('화장실','hwajangsil','bathroom',['restroom','toilet']),W('자리','jari','seat',['spot','place']),W('포장','pojang','takeout',['to go','takeaway','packaging'])])
+ ]},
+ jeju:{title:'JEJU · 제주',stations:[
+  ST('제주공항','Jeju Airport','Rent a car and ask for a taxi','driver',[
+   TURN('Where are you going?','어디로 가세요?','eodiro gaseyo?','Say you are going to Seongsan Ilchulbong.',
+    [C('성산일출봉으로 가 주세요','seongsan ilchulbongeuro ga juseyo','Please take me to Seongsan Ilchulbong.',1),C('성산일출봉에서 왔어요','seongsan ilchulbongeseo wasseoyo','I came from Seongsan Ilchulbong.'),C('성산일출봉이 뭐예요?','seongsan ilchulbongi mwoyeyo','What is Seongsan Ilchulbong?')]),
+   TURN('Did you reserve a rental car?','렌터카 예약하셨어요?','renteoka yeyakhasyeosseoyo?','Say yes, you booked one.',
+    [C('네, 예약했어요','ne, yeyakhaesseoyo','Yes, I booked one.',1),C('네, 예약하고 싶어요','ne, yeyakhago sipeoyo','Yes, I want to book one.'),C('아니요, 괜찮아요','aniyo, gwaenchanayo','No, it is okay.')]),
+   TURN('Please show me your driver license.','운전면허증 보여 주세요.','unjeonmyeonheojeung boyeo juseyo.','Say "here you go".',
+    [C('여기 있어요','yeogi isseoyo','Here you go.',1),C('여기 없어요','yeogi eopseoyo','It is not here.'),C('저기 어디예요?','jeogi eodiyeyo','Where is over there?')])],
+   [W('렌터카','renteoka','rental car'),W('운전','unjeon','driving',['drive']),W('면허증','myeonheojeung','license',['driver license']),W('바람','baram','wind'),W('해변','haebyeon','beach'),
+    W('일출','ilchul','sunrise'),W('우산','usan','umbrella'),W('주차장','juchajang','parking lot',['parking']),W('주유소','juyuso','gas station',['petrol station']),W('도로','doro','road')]),
+  ST('흑돼지 식당','Black Pork Restaurant','Order Jeju black pork','cook',[
+   TURN('What can I get you?','뭐 드릴까요?','mwo deurilkkayo?','Order two servings of black pork.',
+    [C('흑돼지 이 인분 주세요','heukdwaeji i inbun juseyo','Two servings of black pork, please.',1),C('흑돼지 일 인분 주세요','heukdwaeji il inbun juseyo','One serving of black pork, please.'),C('흑돼지 사 인분 주세요','heukdwaeji sa inbun juseyo','Four servings of black pork, please.')]),
+   TURN('Shall I grill it for you?','구워 드릴까요?','guwo deurilkkayo?','Say yes, please grill it.',
+    [C('네, 구워 주세요','ne, guwo juseyo','Yes, please grill it.',1),C('아니요, 제가 구울게요','aniyo, jega gugulgeyo','No, I will grill it myself.'),C('네, 잘 먹겠습니다','ne, jal meokgetseumnida','Yes, I will eat well.')]),
+   TURN('Would you like cold noodles for dessert?','후식으로 냉면 드릴까요?','husigeuro naengmyeon deurilkkayo?','Say yes, that sounds good.',
+    [C('네, 좋아요','ne, joayo','Yes, sounds good.',1),C('아니요, 배불러요','aniyo, baebulleoyo','No, I am full.'),C('잘 모르겠어요','jal moreugesseoyo','I do not know.')])],
+   [W('고기','gogi','meat'),W('불판','bulpan','grill',['grill plate']),W('쌈','ssam','wrap',['lettuce wrap']),W('상추','sangchu','lettuce'),W('된장찌개','doenjangjjigae','soybean paste stew',['doenjang stew','stew']),
+    W('냉면','naengmyeon','cold noodles'),W('후식','husik','dessert'),W('인분','inbun','serving',['portion']),W('구이','gui','grilled food',['grilled','roast']),W('배고프다','baegopeuda','hungry')]),
+  ST('한라산','Hallasan Mountain','Ask a ranger for hiking tips','ranger',[
+   TURN('Are you going to hike?','등산하실 거예요?','deungsanhasil geoyeyo?','Say yes, you are going to the top.',
+    [C('네, 정상까지 갈 거예요','ne, jeongsangkkaji gal geoyeyo','Yes, I am going to the top.',1),C('네, 집에 갈 거예요','ne, jibe gal geoyeyo','Yes, I am going home.'),C('아니요, 수영할 거예요','aniyo, suyeonghal geoyeyo','No, I will swim.')]),
+   TURN('The weather is not good. Be careful.','날씨가 안 좋아요. 조심하세요.','nalssiga an joayo. josimhaseyo.','Say yes, you will be careful.',
+    [C('네, 조심할게요','ne, josimhalgeyo','Yes, I will be careful.',1),C('네, 더워요','ne, deowoyo','Yes, it is hot.'),C('아니요, 괜찮아요','aniyo, gwaenchanayo','No, it is okay.')]),
+   TURN('Did you bring water?','물은 가져오셨어요?','mureun gajyeooseosseoyo?','Say no, and ask where you can buy some.',
+    [C('아니요, 어디서 살 수 있어요?','aniyo, eodiseo sal su isseoyo','No, where can I buy some?',1),C('네, 가져왔어요','ne, gajyeowasseoyo','Yes, I brought some.'),C('아니요, 물이 맛있어요','aniyo, muri masisseoyo','No, the water is tasty.')])],
+   [W('등산','deungsan','hiking'),W('정상','jeongsang','summit',['top','peak']),W('안개','angae','fog',['mist']),W('구름','gureum','cloud'),W('숲','sup','forest',['woods']),
+    W('계곡','gyegok','valley'),W('지팡이','jipangi','walking stick',['cane','hiking stick']),W('쉬다','swida','rest',['to rest','take a break']),W('올라가다','ollagada','go up',['climb','to go up']),W('힘들다','himdeulda','tiring',['hard','difficult','exhausting'])])
+ ]},
+ busan:{title:'BUSAN · 부산',stations:[
+  ST('부산역','Busan Station','Take a taxi to the beach','driver',[
+   TURN('Where to?','어디까지 가세요?','eodikkaji gaseyo?','Say you are going to Haeundae Beach.',
+    [C('해운대 해수욕장까지 가 주세요','haeundae haesuyokjangkkaji ga juseyo','Please take me to Haeundae Beach.',1),C('해운대 해수욕장에서 만나요','haeundae haesuyokjangeseo mannayo','Let us meet at Haeundae Beach.'),C('해운대 해수욕장은 어때요?','haeundae haesuyokjangeun eottaeyo','How about Haeundae Beach?')]),
+   TURN('Would you like to pay by card?','카드로 계산하시겠어요?','kadeuro gyesanhasigesseoyo?','Say you will pay cash.',
+    [C('현금으로 할게요','hyeongeumeuro halgeyo','I will pay cash.',1),C('카드로 할게요','kadeuro halgeyo','I will pay by card.'),C('영수증 주세요','yeongsujeung juseyo','Receipt, please.')]),
+   TURN('We have arrived.','도착했습니다.','dochakhaetseumnida.','Say "thank you, goodbye" as you get out.',
+    [C('감사합니다. 안녕히 계세요','gamsahamnida. annyeonghi gyeseyo','Thank you. Goodbye (to the one staying).',1),C('감사합니다. 안녕히 가세요','gamsahamnida. annyeonghi gaseyo','Thank you. Goodbye (to the one leaving).'),C('죄송합니다. 어서 오세요','joesonghamnida. eoseo oseyo','Sorry. Welcome.')])],
+   [W('택시','taeksi','taxi'),W('기사님','gisanim','driver',['taxi driver']),W('요금','yogeum','fare',['fee','charge']),W('도착','dochak','arrival',['arrive']),W('출발','chulbal','departure',['depart','leave']),
+    W('기차','gicha','train'),W('역','yeok','station'),W('터미널','teomineol','terminal',['bus terminal']),W('승강장','seunggangjang','platform'),W('현금','hyeongeum','cash')]),
+  ST('자갈치시장','Jagalchi Market','Buy fresh seafood','vendor',[
+   TURN('Welcome! The fish is fresh today.','어서 오세요! 오늘 생선이 싱싱해요.','eoseo oseyo! oneul saengseoni singsinghaeyo.','Ask how much the fish is.',
+    [C('이 생선 얼마예요?','i saengseon eolmayeyo','How much is this fish?',1),C('이 생선 뭐예요?','i saengseon mwoyeyo','What is this fish?'),C('이 생선 어디예요?','i saengseon eodiyeyo','Where is this fish?')]),
+   TURN('It is 15,000 won.','만 오천 원이에요.','man ocheon wonieyo.','Say it is too expensive.',
+    [C('너무 비싸요','neomu bissayo','It is too expensive.',1),C('너무 싸요','neomu ssayo','It is too cheap.'),C('너무 매워요','neomu maewoyo','It is too spicy.')]),
+   TURN('Sashimi or grilled?','회로 드릴까요, 구이로 드릴까요?','hoero deurilkkayo, guiro deurilkkayo?','Choose sashimi.',
+    [C('회로 주세요','hoero juseyo','Sashimi, please.',1),C('구이로 주세요','guiro juseyo','Grilled, please.'),C('라면으로 주세요','ramyeoneuro juseyo','Ramen, please.')])],
+   [W('생선','saengseon','fish'),W('회','hoe','sashimi',['raw fish']),W('조개','jogae','shellfish',['clam','clams','shell']),W('새우','saeu','shrimp'),W('오징어','ojingeo','squid'),
+    W('싱싱하다','singsinghada','fresh'),W('아주머니','ajumeoni','ma am',['middle aged woman','lady','auntie']),W('포장','pojang','takeout',['to go','takeaway','packaging']),W('수산물','susanmul','seafood',['marine products']),W('저울','jeoul','scale',['weighing scale'])]),
+  ST('해운대','Haeundae Beach','Enjoy the beach','clerk',[
+   TURN('Would you like to rent an umbrella?','우산 빌려 드릴까요?','usan bilryeo deurilkkayo?','Say yes, for two hours.',
+    [C('네, 두 시간 빌릴게요','ne, du sigan billilgeyo','Yes, I will rent it for two hours.',1),C('네, 세 시간 빌릴게요','ne, se sigan billilgeyo','Yes, I will rent it for three hours.'),C('네, 두 개 빌릴게요','ne, du gae billilgeyo','Yes, I will rent two of them.')]),
+   TURN('Shall I take your photo?','사진 찍어 드릴까요?','sajin jjigeo deurilkkayo?','Say yes, please.',
+    [C('네, 부탁드려요','ne, butakdeuryeoyo','Yes, please.',1),C('아니요, 괜찮아요','aniyo, gwaenchanayo','No, it is okay.'),C('사진 찍지 마세요','sajin jjikji maseyo','Please do not take photos.')]),
+   TURN('Is this your first time here?','여기 처음이세요?','yeogi cheoeumiseyo?','Say yes, it is your first time.',
+    [C('네, 처음이에요','ne, cheoeumieyo','Yes, it is my first time.',1),C('네, 자주 와요','ne, jaju wayo','Yes, I come often.'),C('아니요, 처음 아니에요','aniyo, cheoeum anieyo','No, it is not my first time.')])],
+   [W('파도','pado','wave'),W('모래','morae','sand'),W('수영','suyeong','swimming',['swim']),W('튜브','tyubeu','float tube',['tube','swim ring','inner tube']),W('일몰','ilmol','sunset'),
+    W('야경','yagyeong','night view',['night scenery']),W('다리','dari','bridge'),W('수영복','suyeongbok','swimsuit',['bathing suit','swimwear']),W('갈매기','galmaegi','seagull'),W('해수욕장','haesuyokjang','beach',['swimming beach'])])
+ ]}
+};
 const BADGE=['#4caf50','#3fa9f5','#9b59d0','#ff7a00','#e53935'];
+/* build a travel mode from a route: every station is a "level" (dialogue + word rush) */
+function travelMode(id,region,sub){
+  const rt=ROUTES[region];
+  return {id,travel:true,region,name:'REAL-LIFE KOREAN',sub,en:'Ride the line, complete missions at each stop and collect passport stamps.',
+    desc:'지하철을 타고 역마다 미션을 해결하고 여권 도장을 모아보세요.',icon:{spr:'bag'},routeTitle:rt.title,
+    levels:rt.stations.map((s,i)=>({name:s.ko,en:s.mission,place:s.en,stars:Math.min(5,1+Math.floor(i/2)+1),fall:11-(i>2?1:0),color:BADGE[i%5],words:s.words,badge:['STOP',i+1],station:s}))};
+}
 const MODES={
  korean:{id:'korean',name:'KOREAN QUEST',sub:'LEARN KOREAN',en:'Learn everyday Korean words.',desc:'일상에서 사용하는 한국어 단어를 배워보세요.',icon:{txt:'한'},tag:'LEVEL',
   levels:[['입문','First Korean Words',1,11],['초급','Everyday Korean',2,10],['중급','Travel & Daily Life',3,9],['고급','Express Yourself',4,8],['마스터','Advanced Korean',5,7]]
@@ -514,10 +696,11 @@ const MODES={
  busan:{id:'busan',name:'BUSAN DIALECT QUEST',sub:'DISCOVER BUSAN',en:'Discover the local dialect and sights of Busan.',desc:'부산 사투리와 명소를 배워보세요.',icon:{txt:'부'},
   levels:[['부산 사투리 입문','First Busan Words',1,11,BADGE[0]],['일상 사투리','Everyday Busan',2,10,BADGE[1]],['부산 문화와 명소','Busan Food & Places',3,9,BADGE[3]]]
    .map((l,i)=>({name:l[0],en:l[1],stars:l[2],fall:l[3],color:l[4],words:BUSAN_WORDS[i],badge:['BUSAN',i+1]}))},
- real:{id:'real',name:'REAL-LIFE KOREAN',sub:'TRAVEL KOREA',en:'Learn phrases for restaurants, cafes and transport on your trip.',desc:'식당, 카페, 교통수단 등 실제 여행에서 사용하는 표현을 배워보세요.',icon:{spr:'bag'},
-  levels:[{name:'여행 필수 표현',en:'Survival Phrases',stars:2,fall:11,color:BADGE[1],words:REAL_WORDS[0],badge:['GO',1]}]}
+ real:travelMode('real','korea','TRAVEL SEOUL'),
+ realjeju:travelMode('realjeju','jeju','TRAVEL JEJU'),
+ realbusan:travelMode('realbusan','busan','TRAVEL BUSAN')
 };
-const MODE_ORDER={korea:['korean','real'],jeju:['jeju','korean','real'],busan:['busan','korean','real']};
+const MODE_ORDER={korea:['korean','real'],jeju:['jeju','korean','realjeju'],busan:['busan','korean','realbusan']};
 const DIALECT=new Set(['jeju','busan']);   // modes whose cards also show the standard Korean form
 
 /* =====================================================================
@@ -543,15 +726,17 @@ const SPR={
  tangerine:["...gg...",".oooooo.","oyhyyyyo","oyhyyyyo","oyyyyyyo","oyyyyydo",".oyyyddo","..oooo.."],
  hareubang:["...oooooo...","..osssssso..",".osssssssso.","oooooooooooo",".osssssssso.",".ososssosso.",".osssssssso.",".osssoossso.",".osssssssso.","..osssssso..","..osssssso..",".osssssssso.",".osssssssso.",".oooooooooo."],
  palm:["..gg....gg....",".gggg..gggg...","gggggggggggg..",".ggggggggggg..","..ggg.tt.ggg..","....g.tt.g....","......tt......","......tt......","......tt......",".....ttt......","....tttt......"],
+ person:["..hhhhhh..",".hhhhhhhh.",".hssssssh.",".hsessesh.","..ssssss..","..cccccc..",".cccccccc.","sccccccccs",".cccccccc.","..pppppp..","..pp..pp..","..pp..pp..","..oo..oo.."],
  flower:["..y.y..",".yxyxy.","..yxy..",".yyxyy.","...g...","..gg...","...g..."],
  bag:["....oooo....","....o..o....","oooooooooooo","orrrrrrrrrro","orrrrrrrrrro","orrryyyyrrro","orrrrrrrrrro","orrrrrrrrrro","oooooooooooo"]
 };
 const sprCache={};
-function spr(name,scale=4){
-  const key=name+scale; if(sprCache[key])return sprCache[key];
+function spr(name,scale=4,pal){
+  const key=name+scale+(pal?JSON.stringify(pal):''); if(sprCache[key])return sprCache[key];
+  const P=pal?Object.assign({},PAL,pal):PAL;
   const rows=SPR[name], w=rows[0].length, h=rows.length, c=document.createElement('canvas'); c.width=w*scale; c.height=h*scale;
   const x=c.getContext('2d');
-  rows.forEach((row,y)=>[...row].forEach((ch,i)=>{if(ch==='.'||!PAL[ch])return;x.fillStyle=PAL[ch];x.fillRect(i*scale,y*scale,scale,scale)}));
+  rows.forEach((row,y)=>[...row].forEach((ch,i)=>{if(ch==='.'||!P[ch])return;x.fillStyle=P[ch];x.fillRect(i*scale,y*scale,scale,scale)}));
   return sprCache[key]=c.toDataURL();
 }
 /* 5x7 bitmap text via box-shadow */
@@ -663,7 +848,7 @@ function buildLevels(){
       ${open?'<div class="arrow">▶</div>':'<div class="lock">LOCK</div>'}`;
     b.onclick=()=>{if(open)startGame(i)};L.appendChild(b)});
 }
-function pickMode(id){curMode=id;go('level',buildLevels)}
+function pickMode(id){curMode=id;MODES[id].travel?go('map',buildMap):go('level',buildLevels)}
 
 /* =====================================================================
    GAME
@@ -671,7 +856,7 @@ function pickMode(id){curMode=id;go('level',buildLevels)}
 const field=$('#field'),inp=$('#ans');
 function setHearts(){let s='';for(let i=0;i<LIVES;i++)s+=`<span class="h${i<G.lives?'':' off'}">♥</span>`;$('#hearts').innerHTML=s}
 function hud(){
-  $('#score').textContent='SCORE '+G.score;$('#wordc').textContent=`WORD ${Math.min(G.handled+G.live().length,WORDS_PER_LEVEL)}/${WORDS_PER_LEVEL}`;
+  $('#score').textContent='SCORE '+G.score;$('#wordc').textContent=`WORD ${Math.min(G.handled+G.live().length,G.total)}/${G.total}`;
   const sb=$('#slowb');sb.classList.toggle('on',G.slow>0);sb.textContent=`SLOW ${Math.ceil(G.slow/1000)}s`;
 }
 function startGame(li){
@@ -680,7 +865,7 @@ function startGame(li){
     field.querySelectorAll('.pos,.fl').forEach(e=>e.remove());
     // dedupe by Korean text, then take 20
     const seen=new Set(),pool=lv.words.filter(w=>!seen.has(w.k)&&seen.add(w.k)).slice(0,WORDS_PER_LEVEL);
-    G={mode:curMode,li,lv,queue:shuffle(pool),spawned:0,handled:0,correct:0,cards:[],lives:LIVES,score:0,combo:0,maxCombo:0,slow:0,since:0,last:0,lastX:null,over:false,
+    G={mode:curMode,li,lv,queue:shuffle(pool),total:pool.length,spawned:0,handled:0,correct:0,cards:[],lives:LIVES,score:0,combo:0,maxCombo:0,slow:0,since:0,last:0,lastX:null,over:false,
        live(){return this.cards.filter(c=>c.state==='live')}};
     const lb=$('#lvb');lb.style.background=lv.color;lb.textContent=`${lv.badge[0]} ${lv.badge[1]}`;
     $('#combo').className='';$('#combo').textContent='';
@@ -712,7 +897,7 @@ function tick(ts){
     const rate=G.slow>0?SLOW_RATE:1;if(G.slow>0)G.slow=Math.max(0,G.slow-dt);
     G.since+=dt*rate;
     const live=G.live(),interval=Math.max(1500,3200-G.spawned*90);
-    if(G.spawned<WORDS_PER_LEVEL&&live.length<MAX_CARDS&&(live.length===0||G.since>=interval))spawn();
+    if(G.spawned<G.total&&live.length<MAX_CARDS&&(live.length===0||G.since>=interval))spawn();
     const FH=fieldH();
     for(const c of G.live()){
       c.p+=dt*rate/c.fall;
@@ -734,10 +919,10 @@ function retire(c,ms){c.state='gone';setTimeout(()=>{c.pos.remove();G&&(G.cards=
 function afterHandle(){
   hud();
   if(G.lives<=0){end(false);return}
-  if(G.handled>=WORDS_PER_LEVEL){end(true)}
+  if(G.handled>=G.total){end(true)}
 }
 function miss(c){
-  c.state='dying';G.lives--;G.combo=0;G.handled++;$('#combo').className='';
+  c.state='dying';G.lives--;G.combo=0;G.handled++;$('#combo').className='';addReview(c.w.k,c.w.r,c.w.m);
   c.el.classList.add('miss');c.el.insertAdjacentHTML('beforeend',`<div class="ans">${esc(c.w.m)}</div>`);
   field.classList.remove('shake');void field.offsetWidth;field.classList.add('shake');
   info(c.w);setHearts();retire(c,1000);afterHandle();
@@ -778,17 +963,86 @@ function showResult(clear){
   const key=hiKey(g.mode,g.li),prev=+ls(key)||0,isNew=g.score>prev;if(isNew)ls(key,g.score);
   const prevCombo=+ls('kq.maxcombo')||0;if(g.maxCombo>prevCombo)ls('kq.maxcombo',g.maxCombo);
   if(clear)ls('kq.unlock.'+g.mode,Math.max(+ls('kq.unlock.'+g.mode)||0,g.li+1));
+  const gk=`kq.grade.${g.mode}.${g.li}`,oldG=ls(gk);if(!oldG||'CBAS'.indexOf(grade)>'CBAS'.indexOf(oldG))ls(gk,grade);
   g.res={clear};
   go('result',()=>{
     const r=$('#rtitle');r.textContent=clear?'CLEAR!':'GAME OVER';r.className=clear?'clear':'over';
     const gr=$('#grade');gr.textContent=grade;gr.style.color={S:'#e53935',A:'#ff7a00',B:'#2b7fd6',C:'#6b7690'}[grade];gr.style.animation='none';void gr.offsetWidth;gr.style.animation='';
     const m=MODES[g.mode];
-    $('#stats').innerHTML=[['MODE',m.name],['LEVEL',`${g.lv.badge[0]} ${g.lv.badge[1]} · ${g.lv.name}`],['WORDS',`${g.correct}/${WORDS_PER_LEVEL}`],['ACCURACY',acc+'%'],
+    $('#stats').innerHTML=[['MODE',m.name],['LEVEL',`${g.lv.badge[0]} ${g.lv.badge[1]} · ${g.lv.name}`],['WORDS',`${g.correct}/${g.total}`],['ACCURACY',acc+'%'],
       ['SCORE',g.score],['HEARTS',`${g.lives}/${LIVES}`],['BEST',Math.max(prev,g.score)],['MAX COMBO',g.maxCombo]].map(([a,b])=>`<div><span>${a}</span><span>${esc(b)}</span></div>`).join('');
     $('#newb').textContent=isNew&&g.score>0?'★ NEW HIGH SCORE ★':'';
   });
 }
-function quit(){if(G){G.over=true;G.finishing=false;cancelAnimationFrame(G.raf)}go('level',buildLevels)}
+function toLevels(){MODES[curMode].travel?go('map',buildMap):go('level',buildLevels)}
+function quit(){if(G){G.over=true;G.finishing=false;cancelAnimationFrame(G.raf)}toLevels()}
+
+/* =====================================================================
+   TRAVEL MODE: route map + dialogue + review notes
+   ===================================================================== */
+function addReview(k,r,en){
+  const list=lsj('kq.review',[]).filter(x=>x.k!==k);list.unshift({k,r,en});ls('kq.review',JSON.stringify(list.slice(0,80)));
+}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function buildMap(){
+  const m=MODES[curMode],u=unlocked(curMode),R=$('#route');R.innerHTML='';
+  let done=0;
+  m.levels.forEach((lv,i)=>{
+    const g=ls(`kq.grade.${curMode}.${i}`),cleared=i<(+ls('kq.unlock.'+curMode)||0),open=i<=u;if(cleared)done++;
+    const row=document.createElement('div');row.className='st';
+    row.innerHTML=`<div class="node ${cleared?'done':open?'':'lock'}">${cleared?(g||'✓'):i+1}</div>`;
+    const b=document.createElement('button');b.className='card-i'+(open?'':' locked');b.style.animationDelay=i*100+'ms';
+    b.setAttribute('aria-label',`${lv.place} ${lv.en}`+(open?'':' locked'));
+    b.innerHTML=`<div class="mt"><div class="lve">${esc(lv.en)}</div><div class="lvn">${esc(lv.name)} · ${esc(lv.place)}</div></div>${open?'<div class="arrow">▶</div>':'<div class="lock">LOCK</div>'}`;
+    b.onclick=()=>{if(open)startTalk(i)};row.appendChild(b);R.appendChild(row)});
+  $('#mapsub').textContent=m.routeTitle;
+  $('#stampc').textContent=`PASSPORT STAMPS ${done}/${m.levels.length}`;
+  $('#maptitle').textContent='MISSION MAP';
+}
+let T=null;
+function startTalk(li){
+  const lv=MODES[curMode].levels[li],st=lv.station;
+  T={li,st,i:0,mistakes:0,answered:false};
+  go('talk',()=>{
+    $('#talkst').textContent=`STOP ${li+1} · ${st.ko}`;
+    $('#npcimg').src=spr('person',8,NPC[st.npc]);
+    renderTurn();
+  });
+}
+function renderTurn(){
+  const t=T.st.turns[T.i];T.answered=false;
+  $('#talkprog').textContent=`${T.i+1}/${T.st.turns.length}`;
+  const b=$('#bubble');b.querySelector('.en').textContent=t.npc.en;b.querySelector('.ko').textContent=t.npc.ko;b.querySelector('.rm').textContent=t.npc.r;
+  $('#goal span').textContent=t.goal;$('#talkfb').textContent='';$('#talknext').style.display='none';
+  const box=$('#choices');box.innerHTML='';
+  shuffle(t.choices).forEach(c=>{const bt=document.createElement('button');bt.className='ch';
+    bt.innerHTML=`<span class="k">${esc(c.k)}</span><span class="r">${esc(c.r)}</span><span class="e">= ${esc(c.en)}</span>`;
+    bt.onclick=()=>pickChoice(bt,c,t);box.appendChild(bt)});
+  setTimeout(()=>speak(t.npc.ko),350);
+}
+function pickChoice(bt,c,t){
+  if(T.answered||bt.disabled)return;
+  bt.classList.add('show');
+  if(c.ok){
+    T.answered=true;bt.classList.add('ok');$$('#choices .ch').forEach(x=>{x.disabled=true;x.classList.add('show')});
+    $('#talkfb').textContent=`✔ ${c.en}`;speak(c.k);
+    const last=T.i>=T.st.turns.length-1,nx=$('#talknext');nx.textContent=last?'WORD RUSH ▶':'NEXT ▶';nx.style.display='';
+    if(last)$('#talkfb').textContent+=`  ·  ${'★'.repeat(Math.max(1,3-T.mistakes))}${'☆'.repeat(Math.min(2,T.mistakes))}`;
+  }else{
+    bt.classList.add('bad');bt.disabled=true;T.mistakes++;
+    const good=t.choices.find(x=>x.ok);addReview(good.k,good.r,good.en);
+    $('#talkfb').textContent=`✘ That means: "${c.en}"`;
+  }
+}
+function talkNext(){
+  if(!T)return;
+  if(T.i<T.st.turns.length-1){T.i++;renderTurn()}else startGame(T.li);
+}
+function showReview(){
+  const list=lsj('kq.review',[]);
+  $('#reviewlist').innerHTML=list.length?list.map(x=>`<div><span class="k">${esc(x.k)}</span> <span class="e">${esc(x.en)}</span><br><span style="color:#6b7390;font-size:12px">${esc(x.r)}</span></div>`).join(''):'<div>No mistakes yet. Nice!</div>';
+  $('#reviewbox').classList.add('on');
+}
 
 /* =====================================================================
    INPUT / NAV
@@ -801,14 +1055,21 @@ document.addEventListener('click',e=>{
   else if(a==='quit')quit();
   else if(a==='enter'){trySubmit(true);inp.focus({preventScroll:true})}
   else if(a==='retry')startGame(G.li);
-  else if(a==='levels'){go('level',buildLevels)}
+  else if(a==='levels'){toLevels()}
+  else if(a==='talkexit'){speechSynthesis&&speechSynthesis.cancel();go('map',buildMap)}
+  else if(a==='talknext')talkNext();
+  else if(a==='listen'&&T)speak(T.st.turns[T.i].npc.ko);
+  else if(a==='review')showReview();
+  else if(a==='reviewclose')$('#reviewbox').classList.remove('on');
   else if(a==='home')go('title');
 });
 document.addEventListener('keydown',e=>{
   if(screen==='title'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('mode',buildModes)}
   else if(e.key==='Escape'){
-    if(screen==='mode')go('title');else if(screen==='level')go('mode',buildModes);else if(screen==='play')quit();
-    else if(screen==='result')go('level',buildLevels);
+    if($('#reviewbox').classList.contains('on'))$('#reviewbox').classList.remove('on');
+    else if(screen==='mode')go('title');else if(screen==='level'||screen==='map')go('mode',buildModes);else if(screen==='play')quit();
+    else if(screen==='talk')go('map',buildMap);
+    else if(screen==='result')toLevels();
   }
 });
 
