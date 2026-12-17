@@ -75,6 +75,28 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
 @keyframes nudge{0%{transform:translateX(-3px)}100%{transform:translateX(3px)}}
 #press{font-family:var(--f-en);font-size:12px;color:#fff;text-shadow:3px 3px 0 var(--navy),-1px -1px 0 var(--navy),1px -1px 0 var(--navy),-1px 1px 0 var(--navy);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
+#mapbtn{position:absolute;right:26px;bottom:34px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:14px;background:none;border:0;padding:0;cursor:pointer;font-family:var(--f-en)}
+#mapbtn .mi{width:92px;height:87px;background:url(assets/pin.png) center/contain no-repeat}
+#mapbtn .ml{font-size:12px;color:#fff;text-shadow:2px 2px 0 var(--navy),-1px -1px 0 var(--navy),1px -1px 0 var(--navy),-1px 1px 0 var(--navy)}
+#mapbtn:hover .mi{filter:brightness(1.1)}
+#mapbtn:active .mi{transform:translateY(3px)}
+#mapbtn:focus-visible{outline:3px solid #fff;outline-offset:6px}
+#s-worldmap{justify-content:flex-start;background:#5ed0e4}
+#s-worldmap .h1k{background:linear-gradient(135deg,#ff6fa5 0%,#ff9ec0 30%,#7ec8ff 65%,#3f8fe0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;text-shadow:none;-webkit-text-stroke:0;filter:drop-shadow(3px 0 0 var(--navy)) drop-shadow(-3px 0 0 var(--navy)) drop-shadow(0 3px 0 var(--navy)) drop-shadow(0 -3px 0 var(--navy)) drop-shadow(0 6px 0 var(--navy))}
+#s-worldmap .wm{position:absolute;left:0;top:170px;width:450px;height:600px;background:url(assets/map.webp) center/100% 100% no-repeat;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+#wfx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#wfx .sp{position:absolute;display:block;height:auto}
+#wfx .wave{animation:wvA 1.6s steps(1,end) infinite}
+@keyframes wvA{0%{transform:translate(0,0);opacity:.85}25%{transform:translate(3px,-2px);opacity:1}50%{transform:translate(6px,0);opacity:.7}75%{transform:translate(3px,2px);opacity:1}100%{transform:translate(0,0);opacity:.85}}
+#wfx .cloud{animation:clA 4.5s steps(1,end) infinite}
+@keyframes clA{0%{transform:translateX(0)}25%{transform:translateX(5px)}50%{transform:translateX(10px)}75%{transform:translateX(5px)}100%{transform:translateX(0)}}
+#wfx .sail{animation:saA 12s steps(5,end) infinite}
+@keyframes saA{0%{transform:translate(0,0) scaleX(1)}45%{transform:translate(70px,2px) scaleX(1)}50%{transform:translate(70px,2px) scaleX(-1)}95%{transform:translate(0,0) scaleX(-1)}100%{transform:translate(0,0) scaleX(1)}}
+#wfx .motor{animation:moA 10s steps(5,end) infinite}
+@keyframes moA{0%{transform:translate(0,0) scaleX(1)}45%{transform:translate(50px,3px) scaleX(1)}50%{transform:translate(50px,3px) scaleX(-1)}95%{transform:translate(0,0) scaleX(-1)}100%{transform:translate(0,0) scaleX(1)}}
+@media (prefers-reduced-motion:reduce){#wfx .sp{animation:none}}
+#s-worldmap .h1k,#s-worldmap .h2,#s-worldmap .back{position:relative;z-index:2}
+#s-worldmap .back{position:absolute}
 #credit{position:absolute;bottom:20px;font-family:var(--f-en);font-size:8px;color:#fff;text-shadow:2px 2px 0 var(--navy);z-index:3;text-align:center;line-height:1.8}
 #verbox{position:absolute;top:22px;right:22px;z-index:6;display:flex;gap:16px}
 .verb{font-size:10px;padding:9px 11px}
@@ -285,6 +307,15 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
       <div id="press">PRESS START</div>
     </div>
     <div id="credit">© KOREAN QUEST<br>LEARN KOREAN BY PLAYING</div>
+    <button id="mapbtn" data-act="worldmap" aria-label="Open the Korea map"><span class="mi"></span><span class="ml">MAP</span></button>
+  </section>
+
+  <!-- WORLD MAP (whole Korea) -->
+  <section class="screen" id="s-worldmap">
+    <h1 class="h1k">KOREA MAP</h1>
+    <div class="h2">한국 전체 지도</div>
+    <div class="wm" role="img" aria-label="Pixel map of Korea with Seoul tower, palace, mountains, a pagoda, a bridge and Jeju island"><div class="wfx" id="wfx" aria-hidden="true"></div></div>
+    <button class="btn back" data-act="worldback">◀ BACK</button>
   </section>
 
   <!-- MODE -->
@@ -707,6 +738,13 @@ const DIALECT=new Set(['jeju','busan']);   // modes whose cards also show the st
    SMALL HELPERS
    ===================================================================== */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* animated sea/clouds/boat on the Korea map (pixel sprites, few frames) */
+(function(){
+  const M=[['cloud',617,125,102],['cloud',687,188,61],['cloud',89,296,99],['wave',160,161,49],['wave',171,353,36],['wave',755,502,49],['wave',56,526,48],['wave',129,605,50],['wave',649,872,49],['wave',681,907,48],['wave',77,929,49],['wave',365,938,49],['wave',412,1047,49],['sail',474,926,73],['motor',636,765,65]];
+  let h='';
+  M.forEach((m,i)=>{h+=`<img class="sp ${m[0]}" src="assets/sp-${i}.png" alt="" style="left:${m[1]/864*100}%;top:${m[2]/1152*100}%;width:${m[3]/864*100}%;animation-delay:-${((i*0.7)%5).toFixed(1)}s">`});
+  const el=document.getElementById('wfx'); if(el)el.innerHTML=h;
+})();
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DEV=/[?&]dev\b/.test(location.search)||ls('kq.dev')==='1';
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -1052,6 +1090,8 @@ document.addEventListener('click',e=>{
   if(a==='start')go('mode',buildModes);
   else if(a==='ver'){const v=b.dataset.v;go('title',()=>setVer(v))}
   else if(a==='back'){screen==='mode'?go('title'):go('mode',buildModes)}
+  else if(a==='worldmap')go('worldmap');
+  else if(a==='worldback')go('title');
   else if(a==='quit')quit();
   else if(a==='enter'){trySubmit(true);inp.focus({preventScroll:true})}
   else if(a==='retry')startGame(G.li);
@@ -1067,7 +1107,7 @@ document.addEventListener('keydown',e=>{
   if(screen==='title'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('mode',buildModes)}
   else if(e.key==='Escape'){
     if($('#reviewbox').classList.contains('on'))$('#reviewbox').classList.remove('on');
-    else if(screen==='mode')go('title');else if(screen==='level'||screen==='map')go('mode',buildModes);else if(screen==='play')quit();
+    else if(screen==='mode'||screen==='worldmap')go('title');else if(screen==='level'||screen==='map')go('mode',buildModes);else if(screen==='play')quit();
     else if(screen==='talk')go('map',buildMap);
     else if(screen==='result')toLevels();
   }
