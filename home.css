@@ -75,3 +75,11 @@
 .slot img{width:84%;height:84%;object-fit:contain}
 .slot[data-slot]:not([data-slot=""]){cursor:pointer}
 .slot.sel{box-shadow:0 0 0 3px #ff7a00;border-radius:6px}
+
+/* ===== BAG v3: hard-shell suitcase ===== */
+#bag-body{gap:8px;margin-top:8px}
+#bag-info{height:158px;border-radius:16px;background:#f0d8c4;color:#4a2c28;
+  box-shadow:0 0 0 3px #4a2c28,inset 0 0 0 3px #c79a86,inset 0 0 0 5px #f7e6d6,inset 0 -8px 0 rgba(176,128,112,.25)}
+#bag-info .stamps i{background:#f7e6d6;box-shadow:0 0 0 2px #4a2c28}
+.rv .e{color:#9a6a5a}
+#bag-pack{width:320px;height:480px;margin:0 auto}
