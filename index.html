@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <link rel="stylesheet" href="hangul.css?v=1">
 <link rel="stylesheet" href="maker.css?v=2">
-<link rel="stylesheet" href="street.css?v=11">
+<link rel="stylesheet" href="street.css?v=13">
 <style>
 :root{
   --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
@@ -984,6 +984,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   let h='';
   M.forEach((m,i)=>{h+=`<img class="sp ${m[0]}" src="assets/sp-${i}.png" alt="" style="left:${m[1]/IW*100}%;top:${m[2]/IH*100}%;width:${m[3]/864*100}%;animation-delay:-${((i*0.7)%5).toFixed(1)}s">`});
   [["Seoul",455,350,0,"korea"],["Busan",735,875,-.5,"busan"],["Jeju",385,1320,-1,"jeju"]].forEach(p=>{const w=42,ph=w*13/11;h+=`<button class="pinbtn" data-act="ver" data-v="${p[4]}" aria-label="Go to ${p[0]}" style="left:${(p[1]-w/2)/IW*100}%;top:${(p[2]-ph)/IH*100}%;width:${w/IW*100}%"><span class="pinlb">${p[0].toUpperCase()}</span><img class="pinpt" src="assets/redpin.png" alt="" style="animation-delay:${p[3]}s"></button>`});
+  const LOCK='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 14" shape-rendering="crispEdges"><rect x="2" y="0" width="8" height="2" fill="#14213d"/><rect x="2" y="1" width="2" height="5" fill="#14213d"/><rect x="8" y="1" width="2" height="5" fill="#14213d"/><rect x="0" y="5" width="12" height="9" fill="#14213d"/><rect x="1" y="6" width="10" height="7" fill="#ffd35c"/><rect x="1" y="6" width="10" height="2" fill="#fff0a8"/><rect x="5" y="8" width="2" height="3" fill="#14213d"/></svg>');
+  [["Jeonju",440,905,.2],["Gyeongju",668,772,-.3]].forEach(p=>{const w=40,ph=w*14/12;h+=`<button class="pinbtn lockpin" data-lock="1" aria-label="${p[0]} (locked)" style="left:${(p[1]-w/2)/IW*100}%;top:${(p[2]-ph)/IH*100}%;width:${w/IW*100}%"><span class="pinlb">${p[0].toUpperCase()}</span><img class="pinpt" src="${LOCK}" alt="" style="animation-delay:${p[3]}s"></button>`});
   const el=document.getElementById('wfx'); if(el)el.innerHTML=h;
 })();
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1609,6 +1611,6 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 </script>
 <script src="hangul.js?v=1"></script>
 <script src="maker.js?v=7"></script>
-<script src="street.js?v=9"></script>
+<script src="street.js?v=10"></script>
 </body>
 </html>

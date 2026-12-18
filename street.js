@@ -76,3 +76,16 @@ window.TALKBG={'인천공항':'airport','명동':'myeongdong','홍대':'hongdae'
   };
   const off=window.streetOn;window.streetOn=function(v){if(!v){q=null;cancelAnimationFrame(raf);const m=$('#stmark');if(m)m.style.display='none';tip(null)}off(v)};
 })();
+
+/* Locked region pins on the Korea map */
+(function(){
+  const wm=document.getElementById('s-worldmap');if(!wm)return;
+  let t=0;
+  wm.addEventListener('click',e=>{
+    const b=e.target.closest('.lockpin');if(!b)return;
+    let n=document.getElementById('wm-toast');
+    if(!n){n=document.createElement('div');n.id='wm-toast';wm.appendChild(n)}
+    n.textContent='🔒 This map is not open yet.';n.classList.remove('on');void n.offsetWidth;n.classList.add('on');
+    clearTimeout(t);t=setTimeout(()=>n.classList.remove('on'),2200);
+  });
+})();
