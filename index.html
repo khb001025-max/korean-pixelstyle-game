@@ -980,7 +980,7 @@ const DIALECT=new Set(['jeju','busan']);   // modes whose cards also show the st
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 /* animated sea/clouds/boat on the Korea map (pixel sprites, few frames) */
 (function(){
-  const IW=1086,IH=1448,M=[['cloud',70,90,102],['cloud',760,60,61],['cloud',930,520,70],['wave',40,560,49],['wave',60,830,36],['wave',40,1010,49],['wave',980,720,49],['wave',990,930,48],['wave',560,1260,49],['wave',760,1330,50],['wave',930,1200,49],['wave',480,1390,49],['wave',60,1250,49],['sail',640,1180,73],['motor',880,1060,65]];
+  const IW=1086,IH=1448,M=[['cloud',70,90,102],['cloud',760,60,61],['cloud',930,520,70],['wave',40,560,49],['wave',60,830,36],['wave',40,1010,49],['wave',980,720,49],['wave',990,930,48],['wave',560,1260,49],['wave',760,1330,50],['wave',930,1200,49],['wave',480,1390,49],['wave',60,1250,49]];
   let h='';
   M.forEach((m,i)=>{h+=`<img class="sp ${m[0]}" src="assets/sp-${i}.png" alt="" style="left:${m[1]/IW*100}%;top:${m[2]/IH*100}%;width:${m[3]/864*100}%;animation-delay:-${((i*0.7)%5).toFixed(1)}s">`});
   [["Seoul",455,350,0,"korea"],["Busan",735,875,-.5,"busan"],["Jeju",385,1320,-1,"jeju"]].forEach(p=>{const w=42,ph=w*13/11;h+=`<button class="pinbtn" data-act="ver" data-v="${p[4]}" aria-label="Go to ${p[0]}" style="left:${(p[1]-w/2)/IW*100}%;top:${(p[2]-ph)/IH*100}%;width:${w/IW*100}%"><span class="pinlb">${p[0].toUpperCase()}</span><img class="pinpt" src="assets/redpin.png" alt="" style="animation-delay:${p[3]}s"></button>`});
