@@ -71,3 +71,4 @@
 .route.dense.many .lve{font-size:14px;padding:2px 11px;margin-bottom:3px}
 .st .lve{white-space:normal;overflow:visible;text-overflow:clip;border-radius:18px;line-height:1.2}
 .route.dense .lve,.route.dense.many .lve{white-space:normal;overflow:visible;text-overflow:clip}
+.route.dense.many{padding-left:8px}
