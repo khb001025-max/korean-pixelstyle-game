@@ -147,3 +147,32 @@
 /* learning glyphs use a clean, readable Hangul font (not the pixel font) */
 .hqbig,.hqeq,.hqo,.blk .bs,.blk .bg,.tc,.wsl,.bk span,#bkdet .dg,.mc,.exb,.hqrom.k{font-family:var(--f-hg)!important}
 #lmate.jm,#lmate.jf{width:96px;height:121px}
+
+/* stage 0-7: rule / sort / scene / reveal */
+.hqrule{display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--cream);padding:16px 14px;box-shadow:0 0 0 4px var(--navy);width:340px}
+.hqrule .rl{font-family:var(--f-en);font-size:9px;color:var(--orange-d)}
+.hqrule>*{flex-shrink:0}.hqrule .rw{font-family:var(--f-hg);font-weight:bold;font-size:52px;line-height:1.35;align-items:center;display:flex;gap:2px;color:var(--navy)}
+.hqrule .rw i{font-style:normal;padding:4px 4px;line-height:1.2}
+.hqrule .rw.pr i.chg{background:#cfe8c2;box-shadow:0 0 0 3px #3a9a5a}
+.hqrule .rw.pr{color:#2a6a3a}
+.hqrule .rar{font-size:18px;color:var(--navy)}
+.hqrule .rn{font-size:14px;line-height:1.45;color:#33406a;text-align:center}.hqrule .rn.sm{font-size:12px;color:#6a6a8a}
+.hqsortbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:52px;width:350px}
+.hqchip{border:0;font-family:var(--f-hg);font-weight:bold;font-size:28px;padding:6px 14px;background:#fff3d9;color:var(--navy);box-shadow:0 0 0 3px var(--navy);cursor:pointer}
+.hqchip.sel{background:#ffd27a;transform:translateY(-3px)}
+.hqbuckets{display:grid;gap:10px;width:350px}.hqbuckets.n3{grid-template-columns:repeat(3,1fr)}.hqbuckets.n2{grid-template-columns:1fr 1fr}
+.hqbk{border:0;background:#e6dcf7;color:var(--navy);padding:10px 4px;min-height:120px;box-shadow:0 0 0 3px var(--navy);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--f-hg)}
+.hqbk b{font-size:34px}.hqbk small{font-family:var(--f-en);font-size:10px}
+.hqbk .in{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.hqbk em{font-style:normal;font-size:20px;background:#fff;padding:0 6px}
+.hqbk.shk{animation:hqshk .3s}
+@keyframes hqshk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.hqhint{min-height:20px;font-size:14px;color:#fff;text-shadow:1px 1px 0 var(--navy);text-align:center;max-width:340px}
+.hqscene{width:350px;background:#cfd9ee;padding:14px;box-shadow:0 0 0 4px var(--navy);display:flex;flex-direction:column;gap:12px;align-items:center}
+.hqplace{font-family:var(--f-en);font-size:10px;color:var(--navy)}
+.hqnpc{background:#fff;padding:10px 12px;font-size:16px;font-weight:bold;color:var(--navy);box-shadow:0 0 0 3px var(--navy);text-align:center}
+.hqsigns{display:grid;gap:10px;width:100%;grid-template-columns:1fr}
+.hqsign{border:0;background:#1d6b4a;color:#fff;padding:12px;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--navy);cursor:pointer;font-family:var(--f-hg);display:flex;flex-direction:column;align-items:center}
+.hqsign b{font-size:34px}.hqsign small{font-size:12px;min-height:14px;font-family:var(--f-en)}
+.hqsign.ok{background:#3a9a5a}.hqsign.no{background:#7a6a6a;opacity:.7}.hqsign:disabled{cursor:default}
+.hqrevbox{width:320px;min-height:110px;background:var(--cream);box-shadow:0 0 0 4px var(--navy);padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;justify-content:center}
+.hqrevbox .rvi{font-size:44px}.hqrevbox b{font-size:22px;color:var(--navy)}.hqrevbox span{font-size:14px;color:#33406a}

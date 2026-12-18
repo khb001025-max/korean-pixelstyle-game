@@ -13,7 +13,7 @@ const sy=(c,v,j='')=>String.fromCharCode(0xAC00+(CHO.indexOf(c)*21+JUNG.indexOf(
 function dc(ch){const n=ch.charCodeAt(0)-0xAC00;if(n<0||n>11171)return [ch];const j=n%28,v=((n-j)/28)%21,c=Math.floor(n/588);return j?[CHO[c],JUNG[v],JONG[j]]:[CHO[c],JUNG[v]]}
 const RC={ㄱ:'g',ㄴ:'n',ㄷ:'d',ㄹ:'r',ㅁ:'m',ㅂ:'b',ㅅ:'s',ㅇ:'',ㅈ:'j',ㅊ:'ch',ㅋ:'k',ㅌ:'t',ㅍ:'p',ㅎ:'h',ㄲ:'kk',ㄸ:'tt',ㅃ:'pp',ㅆ:'ss',ㅉ:'jj'};
 const RV={ㅏ:'a',ㅓ:'eo',ㅗ:'o',ㅜ:'u',ㅡ:'eu',ㅣ:'i',ㅑ:'ya',ㅕ:'yeo',ㅛ:'yo',ㅠ:'yu',ㅐ:'ae',ㅒ:'yae',ㅔ:'e',ㅖ:'ye',ㅘ:'wa',ㅙ:'wae',ㅚ:'oe',ㅝ:'wo',ㅞ:'we',ㅟ:'wi',ㅢ:'ui'};
-const RJ={ㄱ:'k',ㄴ:'n',ㄷ:'t',ㄹ:'l',ㅁ:'m',ㅂ:'p',ㅇ:'ng',ㅅ:'t',ㅈ:'t',ㅊ:'t',ㅌ:'t',ㅋ:'k',ㅍ:'p'};
+const RJ={ㄱ:'k',ㄴ:'n',ㄷ:'t',ㄹ:'l',ㅁ:'m',ㅂ:'p',ㅇ:'ng',ㅅ:'t',ㅈ:'t',ㅊ:'t',ㅌ:'t',ㅋ:'k',ㅍ:'p',ㄲ:'k',ㅆ:'t',ㅎ:'t',ㄳ:'k',ㄵ:'n',ㄶ:'n',ㄺ:'k',ㄻ:'m',ㄼ:'l',ㄽ:'l',ㄾ:'l',ㄿ:'p',ㅀ:'l',ㅄ:'p'};
 const RCD={ㄱ:'g / k',ㄷ:'d / t',ㅂ:'b / p',ㄹ:'r / l',ㅇ:'silent / ng'};
 const CNAME={ㄱ:'기역',ㄴ:'니은',ㄷ:'디귿',ㄹ:'리을',ㅁ:'미음',ㅂ:'비읍',ㅅ:'시옷',ㅇ:'이응',ㅈ:'지읒',ㅊ:'치읓',ㅋ:'키읔',ㅌ:'티읕',ㅍ:'피읖',ㅎ:'히읗'};
 const romS=ch=>{const p=dc(ch);return p.length<2?(RC[p[0]]||RV[p[0]]||p[0]):(RC[p[0]]||'')+RV[p[1]]+(p[2]?RJ[p[2]]:'')};
@@ -35,6 +35,9 @@ const W={'나무':['Tree','🌳'],'누구':['Who','❓'],'오이':['Cucumber','�
 '주스':['Juice','🧃'],'치즈':['Cheese','🧀'],'고기':['Meat','🥩'],'나라':['Country','🏳️'],'여기':['Here','📍'],'거기':['There','👉'],'저기':['Over there','👈'],'아버지':['Father','👨'],'다리':['Bridge / leg','🌉'],'토마토':['Tomato','🍅'],'소파':['Sofa','🛋️'],
 '꼬리':['Tail','🦊'],'뿌리':['Root','🌱'],'아빠':['Dad','👨'],'토끼':['Rabbit','🐇'],'가게':['Shop','🏪'],'개':['Dog','🐕'],'해':['Sun','☀️'],'네':['Yes','👍'],'예':['Yes (polite)','🙆'],'사과':['Apple','🍎'],'과자':['Snack','🍪'],'의사':['Doctor','🩺'],'쥐':['Mouse','🐭'],'귀':['Ear','👂'],'회사':['Company','🏢'],'뭐':['What','❔'],'새':['Bird','🐦'],'배':['Pear / Ship','🍐'],
 '안녕':['Hello','👋'],'한국':['Korea','🇰🇷'],'물':['Water','💧'],'밥':['Rice / meal','🍚'],'집':['House','🏠'],'책':['Book','📖'],'문':['Door','🚪'],'산':['Mountain','⛰️'],'강':['River','🏞️'],'꽃':['Flower','🌸'],'옷':['Clothes','👕'],'김치':['Kimchi','🥬'],'서울':['Seoul','🏙️'],'부산':['Busan','🌉'],'택시':['Taxi','🚕'],'호텔':['Hotel','🏨'],'공원':['Park','🌳'],'감자':['Potato','🥔'],'김밥':['Gimbap','🍙'],'불고기':['Bulgogi','🍖'],'비빔밥':['Bibimbap','🍲'],'지하철':['Subway','🚇'],'낮':['Daytime','☀️'],'밭':['Field','🌾']};
+
+/* extra words for the final-consonant stage (meanings checked against the basic Korean dictionary) */
+Object.assign(W,{'밤':['Night / chestnut','🌙'],'방':['Room','🛏️'],'눈':['Eye / snow','👁️'],'공':['Ball','⚽'],'국':['Soup','🍲'],'달':['Moon','🌕'],'밖':['Outside','🚪'],'빛':['Light','💡'],'앞':['Front','⬆️'],'부엌':['Kitchen','🍳'],'닭':['Chicken','🐔']});
 
 /* ---------- lessons ---------- */
 const CB=['ㅇ','ㄴ','ㅁ','ㄱ','ㄷ'],CB2=[...CB,'ㄹ','ㅂ','ㅅ','ㅈ','ㅎ'],CB3=[...CB2,'ㅋ','ㅌ','ㅍ','ㅊ'];
@@ -77,18 +80,26 @@ const STG=[
   {id:'0-6E',title:'ㅝ ㅞ ㅟ ㅢ',nv:['ㅝ','ㅞ','ㅟ','ㅢ'],kc:[...CB3,...CD],kv:[...V10,...VX],nw:2,exC:['ㄱ','ㅇ','ㅈ']},
   {id:'0-6F',title:'Double Trouble Challenge',kc:[...CB3,...CD],kv:[...V10,...VX],chal:20,cover:[...CD,...VX],min:.8}]},
  {id:'0-7',name:'Secret Bottom Block',ic:'안',L:[
-  {id:'0-7A',title:'Bottom ㄴ ㅁ ㅇ',nj:['ㄴ','ㅁ','ㅇ'],kj:['ㄴ','ㅁ','ㅇ'],words:['안녕','산','문','강','공원','감자']},
-  {id:'0-7B',title:'Bottom ㄱ ㅂ',nj:['ㄱ','ㅂ'],kj:['ㄴ','ㅁ','ㅇ','ㄱ','ㅂ'],words:['한국','책','밥','집','김밥']},
-  {id:'0-7C',title:'Bottom ㄹ',nj:['ㄹ'],kj:['ㄴ','ㅁ','ㅇ','ㄱ','ㅂ','ㄹ'],words:['물','서울','호텔','불고기','지하철']},
-  {id:'0-7D',title:'Same Sound: ㅅ ㅈ ㅊ ㅌ',nj:['ㅅ','ㅈ','ㅊ','ㅌ'],kj:['ㄴ','ㅁ','ㅇ','ㄱ','ㅂ','ㄹ','ㅅ','ㅈ','ㅊ','ㅌ'],words:['옷','낮','꽃','밭']},
-  {id:'0-7E',title:'Sounds That Link',custom:'link',kj:[]},
-  {id:'0-7F',title:'Final Review',chal:20,min:.8,kj:['ㄴ','ㅁ','ㅇ','ㄱ','ㅂ','ㄹ','ㅅ','ㅈ','ㅊ','ㅌ'],cover:['ㄴ','ㅁ','ㅇ','ㄱ','ㅂ','ㄹ','ㅅ'].map(x=>'_'+x),words:['한국','서울','부산','김치','비빔밥','택시','공원','꽃']}]}
+  {id:'0-7A',title:'Meet the Bottom Block',nj:['ㄴ','ㅁ','ㅇ'],kj:['ㄴ','ㅁ','ㅇ'],words:['안녕','산','문','강','공','밤','방','눈','공원','감자']},
+  {id:'0-7B',title:'More Bottom Sounds',nj:['ㄱ','ㅂ','ㄹ'],kj:['ㄴ','ㅁ','ㅇ','ㄱ','ㅂ','ㄹ'],words:['한국','책','밥','집','김밥','국','물','달','서울']},
+  {id:'0-7C',title:'The Seven Final Sounds',custom2:'seven'},
+  {id:'0-7D',title:'Same Sound, Different Letters',custom2:'same'},
+  {id:'0-7E',title:'Double Bottom Blocks 1',custom2:'dbl1'},
+  {id:'0-7F',title:'Double Bottom Blocks 2',custom2:'dbl2'},
+  {id:'0-7G',title:'Sounds That Link',custom2:'link'},
+  {id:'0-7H',title:'Sounds That Change Together',custom2:'nasal'},
+  {id:'0-7I',title:'Air and Sound Changes',custom2:'asp'},
+  {id:'0-7J',title:'Stronger Connected Sounds',custom2:'tense'},
+  {id:'0-7K',title:'Read Korea',custom2:'read'},
+  {id:'0-7L',title:'The Hangul Master Challenge',custom2:'master',master:1}]}
 ];
-STG.forEach(s=>s.L.forEach(l=>{l.stage=s;if(l.nj||l.chal&&l.id==='0-7F'||l.custom==='link'){l.kc=l.kc||[...CB3,...CD];l.kv=l.kv||[...V10,...VX]}}));
+STG.forEach(s=>s.L.forEach(l=>{l.stage=s;if(l.custom2){l.kc=[...CB3,...CD];l.kv=[...V10,...VX];l.kj=[...JONG.filter(Boolean)]}if(l.nj){l.kc=l.kc||[...CB3,...CD];l.kv=l.kv||[...V10,...VX]}}));
 const ALLC=[...CB3,...CD],ALLV=[...V10,...VX];
+const AMB=new Set(['ㅐ','ㅔ','ㅒ','ㅖ','ㅙ','ㅚ','ㅞ','ㅟ','ㅢ']); /* vowels whose sound is not a reliable single listening target */
 
 /* ---------- storage ---------- */
 let DB=lsj('kq.hq',null)||{l:{},s:{},f:{},mute:0};
+if(!DB.v2){['0-7C','0-7D','0-7E','0-7F'].forEach(k=>{if(DB.s&&DB.s[k])delete DB.s[k]});DB.v2=1;ls('kq.hq',JSON.stringify(DB))} /* stage 0-7 was rebuilt: old C-F progress is cleared, letter stats are kept */
 const save=()=>ls('kq.hq',JSON.stringify(DB));
 function rec(targets,ok){targets.forEach(t=>{const o=DB.l[t]=DB.l[t]||{seen:1,right:0,wrong:0,streak:0};o.seen=1;if(ok){o.right++;o.streak++}else{o.wrong++;o.streak=0}});save()}
 function seen(t){const o=DB.l[t]=DB.l[t]||{seen:1,right:0,wrong:0,streak:0};o.seen=1;save()}
@@ -163,7 +174,7 @@ function genStd(L,focus){
   (L.nj||[]).forEach(j=>{const ex=Object.keys(W).filter(w=>[...w].some(ch=>dc(ch)[2]===j)).slice(0,3).map(w=>[...w].find(ch=>dc(ch)[2]===j));
     S.push(disc('_'+j,ex,'f'))});
   const ncv=(L.nv||[]);
-  ncv.forEach(v=>{S.push(hearV(v,kv,Math.min(3,kv.length)));const c=pk((L.exC||kc).filter(x=>x!=='ㅇ').concat('ㅇ'));S.push(findV(c,v,kv,Math.min(3,kv.length)))});
+  ncv.forEach(v=>{if(!AMB.has(v))S.push(hearV(v,kv,Math.min(3,kv.length)));const c=pk((L.exC||kc).filter(x=>x!=='ㅇ').concat('ㅇ'));S.push(findV(c,v,kv,Math.min(3,kv.length)))});
   (L.nc||[]).forEach(c=>{const rv=(L.rowV||V6).filter(v=>kv.includes(v));
     S.push(findC(c,pk(rv),kc,3));S.push(hearS(c,pk(rv),kc,rv,3));S.push(findC(c,pk(rv),kc,3))});
   (L.nj||[]).forEach(j=>{const ws=Object.keys(W).filter(w=>[...w].some(ch=>dc(ch)[2]===j));
@@ -254,6 +265,7 @@ function genCustom(L,focus){
 }
 function genLesson(L,focus){
   if(L.tut)return genTutorial();
+  if(L.custom2)return genStage7(L);
   if(L.custom)return genCustom(L,focus);
   if(L.chal)return genChal(L,focus);
   return genStd(L,focus);
@@ -284,11 +296,11 @@ function renderStep(){
   const total=LP.steps.length;$('#hqnum').textContent=`${Math.min(LP.i+1,total)}/${total}`;$('#hqfill').style.width=(LP.i/total*100)+'%';
   hideNext();LP.heard=false;LP.cur=s;msg(s.t==='info'?'':(LP.review?'Quick review!':'Take your time!'));
   $('#hqmsg').textContent=s.prompt||'';
-  ({info:rInfo,disc:rDisc,pick:rPick,memory:rMemory,build:rBuild,free:rBuild,word:rWord})[s.t](s);
+  ({info:rInfo,disc:rDisc,pick:rPick,memory:rMemory,build:rBuild,free:rBuild,word:rWord,rule:rRule,sort:rSort,scene:rScene,reveal:rReveal})[s.t](s);
 }
 function next(){LP.i++;renderStep()}
 function scoreStep(first,targets,tut){
-  if(!LP.cur.retry&&!tut){LP.scored++;if(first)LP.right++}
+  if(!LP.cur.retry&&!tut){LP.scored++;if(first)LP.right++;const k=LP.cur.cat;if(k){const o=LP.cats=LP.cats||{};o[k]=o[k]||[0,0];o[k][1]++;if(first)o[k][0]++}}
   if(targets.length)rec(targets,first);
   if(first){LP.streak++}else{LP.streak=0;targets.forEach(t=>LP.wrongT.add(t))}
   if(first){if(LP.streak>=5)lavSet('shine');else lavSet('ok')}
@@ -422,12 +434,219 @@ function rWord(s){
         done=true;$('#wi')&&($('#wi').textContent=s.icon,$('#wi').classList.remove('off'));msg(`${s.word} = "${s.hint}" - ${s.meaning}`);requeue(s);scoreStep(false,s.targets,false);showNext();$('#hqnext').onclick=next}}}
 }
 
+/* =====================================================================
+   STAGE 0-7: bottom blocks, spelling vs. sound, sound rules, reading practice
+   Pronunciations below follow the Standard Pronunciation Rules (표준 발음법); rare words are for recognition only.
+   ===================================================================== */
+const SAME=[['밖','박','ㄱ'],['부엌','부억','ㄱ'],['옷','옫','ㄷ'],['빛','빋','ㄷ'],['꽃','꼳','ㄷ'],['낮','낟','ㄷ'],['앞','압','ㅂ'],['숲','숩','ㅂ']];
+const DBL1=[['넋','넉'],['앉다','안따'],['여덟','여덜'],['핥다','할따'],['값','갑'],['외곬','외골']];
+const DBL2=[['닭','닥'],['삶','삼'],['읊다','읍따'],['많다','만타'],['싫다','실타']];
+const LINK=[['밥을','바블','The bottom ㅂ moves to the empty ㅇ spot.'],['먹어요','머거요','The bottom ㄱ moves to the empty ㅇ spot.'],['옷이','오시','The bottom ㅅ moves over and sounds like "s" again.'],['꽃을','꼬츨','The bottom ㅊ moves to the empty ㅇ spot.'],['닭을','달글','Both bottom letters show up: ㄹ stays, ㄱ moves.']];
+const NAS=[['국물','궁물','ㄱ turns into ㅇ before ㅁ.'],['먹는','멍는','ㄱ turns into ㅇ before ㄴ.'],['앞문','암문','ㅍ ends up sounding like ㅁ before ㅁ.'],['신라','실라','ㄴ turns into ㄹ before ㄹ.']];
+const ASP=[['놓다','노타','ㅎ + ㄷ blend into ㅌ.'],['입학','이팍','ㅂ + ㅎ blend into ㅍ.'],['같이','가치','ㅌ + 이 sounds like ㅊ.'],['굳이','구지','ㄷ + 이 sounds like ㅈ.']];
+const TEN=[['학교','학꾜','ㄱ after a ㄱ sound gets stronger: ㄲ.'],['국밥','국빱','ㅂ after a ㄱ sound gets stronger: ㅃ.'],['입구','입꾸','ㄱ after a ㅂ sound gets stronger: ㄲ.']];
+const RULE_POOLS={link:LINK,nasal:NAS,asp:ASP,tense:TEN,dbl1:DBL1,dbl2:DBL2};
+/* reading-practice words: [meaning, emoji, sound-if-different] */
+const KW={'입구':['Entrance','🚪','입꾸'],'출구':['Exit','🚶'],'화장실':['Restroom','🚻'],'공항':['Airport','✈️'],'지하철':['Subway','🚇'],'버스':['Bus','🚌'],'약국':['Pharmacy','💊','약꾹'],'한국':['Korea','🇰🇷'],'서울':['Seoul','🏙️'],'부산':['Busan','🌉'],'제주':['Jeju','🌴'],'물':['Water','💧'],'식당':['Restaurant','🍽️','식땅']};
+const SCENES=[
+ {place:'Seoul subway station',npc:'Find the exit!',answer:'출구',opts:['입구','출구','화장실']},
+ {place:'Subway station',npc:'I need the restroom!',answer:'화장실',opts:['출구','화장실','지하철']},
+ {place:'Subway station',npc:'Which sign is the entrance?',answer:'입구',opts:['입구','출구','약국']},
+ {place:'Airport',npc:'I need to find the airport!',answer:'공항',opts:['공항','약국','식당']},
+ {place:'Street',npc:'I feel sick. I need medicine.',answer:'약국',opts:['식당','약국','버스']},
+ {place:'Street',npc:'I am hungry. Where can I eat?',answer:'식당',opts:['식당','공항','약국']},
+ {place:'Convenience store',npc:'I want water.',answer:'물',opts:['물','문','불']},
+ {place:'Bus stop',npc:'Which sign says bus?',answer:'버스',opts:['버스','지하철','출구']},
+ {place:'Train map',npc:'Which sign says Busan?',answer:'부산',opts:['서울','제주','부산']},
+ {place:'Ferry port',npc:'Which sign says Jeju?',answer:'제주',opts:['부산','제주','서울']}
+];
+const brk=p=>'['+p+']';
+function ruleStep(rid,sp,pr,note){return {t:'rule',rid,spell:sp,pron:pr,note:note||'',audio:null,say:sp,targets:[]}}
+function rulePick(rid,sp,pr,pool){
+  const ans=brk(pr),others=pool.filter(x=>x[0]!==sp).map(x=>x[1]);
+  return {t:'pick',prompt:'How is this word pronounced?',big:sp,bigCls:'s',answer:ans,options:opts(ans,[brk(sp),...others.map(brk)],3),optCls:'txt',targets:['rule:'+rid],say:sp,hint:`The spelling is ${sp}. The sound is ${ans}.`,expl:`${sp} is pronounced ${ans}. The spelling stays ${sp}.`};
+}
+function readF(c,v,j){
+  const a=sy(c,v,j),r=romS(a),oj=['ㄴ','ㅁ','ㅇ','ㄱ','ㅂ','ㄹ'].filter(x=>x!==j),ov=V6.filter(x=>x!==v),oc=CB.filter(x=>x!==c);
+  return {t:'pick',prompt:'How do you read this?',big:a,bigCls:'s',answer:r,options:opts(r,[romS(sy(c,pk(ov),j)),romS(sy(pk(oc),v,j)),romS(sy(c,v,pk(oj)))],3),optCls:'txt',targets:[c,v,'_'+j],say:a,audio:a,hint:'Tap LISTEN to hear it.',expl:`${a} = "${r}".`};
+}
+function scenePick(sc){
+  return {t:'scene',place:sc.place,npc:sc.npc,answer:sc.answer,options:sh(sc.opts),targets:letters(sc.answer),hint:`Read each sign slowly: ${sc.opts.map(x=>x+' = '+romOf(x)).join(', ')}.`,expl:`${sc.answer} (${romOf(sc.answer)}) means "${KW[sc.answer][0]}".`};
+}
+function sortStep(prompt,items,buckets,note){return {t:'sort',prompt,items,buckets,note:note||'',targets:items.map(x=>'_'+x.to)}}
+function genStage7(L){
+  const S=[],id=L.custom2;
+  const rules=(key,arr,noteFirst)=>{
+    arr.forEach(r=>S.push(ruleStep(key,r[0],r[1],r[2])));
+    sh(arr).slice(0,Math.min(arr.length,4)).forEach(r=>S.push(rulePick(key,r[0],r[1],arr)));
+  };
+  switch(id){
+  case 'seven':
+    S.push(info({prompt:'The Seven Final Sounds',lines:['At the bottom of a block, Korean has only seven different sounds.','Many different letters share them.'],big:'7',bigCls:'f',btn:'NEXT'}));
+    S.push(info({prompt:'The seven sounds',lines:['ㄱ [k]   ㄴ [n]   ㄷ [t]   ㄹ [l]','ㅁ [m]   ㅂ [p]   ㅇ [ng]','You already know six. Let us meet ㄷ.'],big:'ㄱㄴㄷㄹㅁㅂㅇ',bigCls:'f',btn:'NEXT'}));
+    S.push(disc('_ㄷ',['곧','닫','듣'],'f'));
+    ['산','국','밥','곧','물','밤','방','닫'].forEach(s=>S.push(finalSnd(s)));
+    S.push(hearF('곧'));S.push(hearF('밥'));
+    S.push(sortStep('Sort each word by its last sound.',[{w:'국',to:'ㄱ'},{w:'책',to:'ㄱ'},{w:'곧',to:'ㄷ'},{w:'닫',to:'ㄷ'},{w:'밥',to:'ㅂ'},{w:'집',to:'ㅂ'}],[{id:'ㄱ',sub:'k'},{id:'ㄷ',sub:'t'},{id:'ㅂ',sub:'p'}]));
+    return S;
+  case 'same':
+    S.push(info({prompt:'Same Sound, Different Letters',lines:['More letters can sit at the bottom, but they still make only seven sounds.','Spelling and sound can be different.'],big:'옷',bigCls:'s',btn:'NEXT'}));
+    S.push(info({prompt:'Bottom letter families',lines:['ㄱ ㄲ ㅋ → sound like [k]','ㄷ ㅅ ㅆ ㅈ ㅊ ㅌ → sound like [t]','ㅂ ㅍ → sound like [p]','ㄴ ㄹ ㅁ ㅇ keep their own sound','ㅎ is special: see the "Air and Sound Changes" lesson.'],big:'받침',bigCls:'f',btn:'NEXT'}));
+    [['밖','박'],['옷','옫'],['빛','빋'],['꽃','꼳'],['앞','압']].forEach(r=>S.push(ruleStep('same',r[0],r[1])));
+    S.push(ruleStep('same','있다','읻따','ㅆ at the bottom sounds like [t].'));
+    S.push(sortStep('Which sound family does the bottom letter belong to?',SAME.filter((_,i)=>[0,2,3,6,1,7].includes(i)).map(x=>({w:x[0],to:x[2]})),[{id:'ㄱ',sub:'k'},{id:'ㄷ',sub:'t'},{id:'ㅂ',sub:'p'}]));
+    sh(SAME).slice(0,4).forEach(r=>S.push(rulePick('same',r[0],r[1],SAME.map(x=>[x[0],x[1]]))));
+    return S;
+  case 'dbl1':
+    S.push(info({prompt:'Double Bottom Blocks',lines:['Sometimes the bottom block holds TWO letters.','Usually only one of them is pronounced at the end of a word.','Which one depends on the word, so we learn them by recognizing them.'],big:'값',bigCls:'s',btn:'NEXT'}));
+    S.push(build('ㄱ','ㅏ','ㅄ','full',{prompt:'Build 값. The bottom block has two letters.',trayC:['ㄱ','ㄴ','ㅁ'],trayV:['ㅏ','ㅓ','ㅗ'],trayJ:['ㅄ','ㅂ','ㅅ'],targets:letters('값')}));
+    rules('dbl1',DBL1);
+    S.push(build('ㅇ','ㅏ','ㄵ','full',{prompt:'Build 앉. Two letters at the bottom.',trayC:['ㅇ','ㄴ','ㅁ'],trayV:['ㅏ','ㅓ','ㅗ'],trayJ:['ㄵ','ㄴ','ㅈ'],targets:letters('앉')}));
+    S.push(info({prompt:'Remember',lines:['외곬 is a rare word. Just recognize it.','Do not try to memorize every double bottom.'],big:'ㄳ ㄵ ㄼ ㄽ ㄾ ㅄ',bigCls:'f',btn:'NEXT'}));
+    return S;
+  case 'dbl2':
+    S.push(info({prompt:'More Double Bottom Blocks',lines:['ㄺ ㄻ ㄿ ㄶ ㅀ','Do not assume the first or the second letter always wins.','Check the word.'],big:'닭',bigCls:'s',btn:'NEXT'}));
+    S.push(build('ㄷ','ㅏ','ㄺ','full',{prompt:'Build 닭.',trayC:['ㄷ','ㄱ','ㅁ'],trayV:['ㅏ','ㅓ','ㅗ'],trayJ:['ㄺ','ㄱ','ㄹ'],targets:letters('닭')}));
+    rules('dbl2',DBL2);
+    S.push(ruleStep('dbl2','닭을','달글','With a vowel after it, both letters are heard: ㄹ stays, ㄱ moves. (More in the next lessons.)'));
+    return S;
+  case 'link':
+    S.push(info({prompt:'Sounds That Link',lines:['When a bottom letter is followed by a vowel (an empty ㅇ), the bottom sound moves over to start the next block.','The spelling does NOT change.'],big:'밥을',bigCls:'s',eq:['밥','을','바블'],btn:'NEXT'}));
+    LINK.forEach(r=>S.push(ruleStep('link',r[0],r[1],r[2])));
+    sh(LINK).slice(0,4).forEach(r=>S.push(rulePick('link',r[0],r[1],LINK)));
+    S.push(info({prompt:'Not always the same',lines:['ㅎ at the bottom is usually silent before a vowel: 좋아요 [조아요].','ㅇ at the bottom does not move: 영어 [영어].','These are the exceptions to remember.'],big:'좋아요',bigCls:'s',btn:'NEXT'}));
+    S.push(rulePick('link','좋아요','조아요',[['좋아요','조아요'],['영어','영어'],['밥을','바블']]));
+    return S;
+  case 'nasal':
+    S.push(info({prompt:'Sounds That Change Together',lines:['Some sounds change so that the word is easier to say.','The spelling stays the same. Only the sound changes.'],big:'국물',bigCls:'s',eq:['국','물','궁물'],btn:'NEXT'}));
+    rules('nasal',NAS);
+    return S;
+  case 'asp':
+    S.push(info({prompt:'Air and Sound Changes',lines:['ㅎ can blend with the sound next to it and make a strong "puff" sound.','Some sounds also change before 이.'],big:'놓다',bigCls:'s',eq:['놓','다','노타'],btn:'NEXT'}));
+    rules('asp',ASP);
+    S.push(info({prompt:'Good to know',lines:['These rules depend on the word.','Use them as patterns, not as laws for every letter pair.'],big:'ㅎ',bigCls:'f',btn:'NEXT'}));
+    return S;
+  case 'tense':
+    S.push(info({prompt:'Stronger Connected Sounds',lines:['After certain bottom sounds, the next ㄱ ㄷ ㅂ ㅅ ㅈ gets stronger, like ㄲ ㄸ ㅃ ㅆ ㅉ.','You already know those double letters!'],big:'학교',bigCls:'s',eq:['학','교','학꾜'],btn:'NEXT'}));
+    rules('tense',TEN);
+    S.push(info({prompt:'OPTIONAL RULE BOOK',lines:['More rules exist. Read them later, when you are curious.','ㄴ added: 색연필 [생년필]','의 can sound like [이] in the middle of a word or [에] as "of".','Some double bottoms and compound words have special sounds.'],big:'📖',btn:'NEXT'}));
+    return S;
+  case 'read':{
+    S.push(info({prompt:'Read Korea',lines:['Read the sign first. Then tap to check the meaning.','No pictures first, so you really read.'],big:'입구',bigCls:'s',btn:'START'}));
+    ['출구','입구','화장실','공항','약국','식당','지하철'].forEach(w=>S.push({t:'reveal',word:w,meaning:KW[w][0],icon:KW[w][1],spoken:KW[w][2]||w,targets:[]}));
+    sh(SCENES).slice(0,6).forEach(sc=>S.push(scenePick(sc)));
+    return S;}
+  case 'master':
+    return genMaster();
+  }
+  return S;
+}
+function genMaster(){
+  const S=[info({prompt:'Hangul Master Challenge',lines:['Show what you can read. No timer. No hearts.','Romanization is hidden. Use HINT if you need it.','You will meet syllables you have never seen before.'],big:'★',btn:'START'})];
+  const add=(cat,arr)=>arr.forEach(x=>{x.cat=cat;S.push(x)});
+  const NOA=[...ALLV].filter(v=>!AMB.has(v));
+  /* 1. letters and sounds */
+  const jamo=[];
+  sh(ALLC).slice(0,4).forEach(c=>{const v=pk(V6);jamo.push(Math.random()<.5?findC(c,v,ALLC,4):hearS(c,v,ALLC,V6,4))});
+  sh(ALLV).slice(0,4).forEach(v=>{jamo.push(AMB.has(v)?findV(pk(['ㅇ','ㄱ','ㅎ']),v,ALLV,4):hearV(v,NOA.filter(x=>V10.includes(x)||x===v),4))});
+  add('jamo',jamo);
+  /* 2. building */
+  const bld=[],C=CB3.filter(x=>x!=='ㅇ');
+  for(let i=0;i<2;i++){const c=pk(C),v=pk(V6);bld.push(build(c,v,'','missV',{prompt:`Build ${sy(c,v)}.`,trayV:opts(v,V6,3)}))}
+  for(let i=0;i<2;i++){const c=pk(C),v=pk(V6);bld.push(build(c,v,'','full',{prompt:`Build ${sy(c,v)}.`,trayC:opts(c,CB3,5),trayV:V6}))}
+  for(let i=0;i<2;i++){const c=pk(C),v=pk(V6),j=pk(['ㄴ','ㅁ','ㅇ','ㄱ','ㅂ','ㄹ']);bld.push(build(c,v,j,'full',{prompt:`Build ${sy(c,v,j)}.`,trayC:opts(c,CB3,4),trayV:opts(v,V6,3),trayJ:opts(j,['ㄴ','ㅁ','ㅇ','ㄱ','ㅂ','ㄹ'],3)}))}
+  add('build',bld);
+  /* 3. final consonants */
+  const fin=[],J6=['ㄴ','ㅁ','ㅇ','ㄱ','ㅂ','ㄹ'];
+  sh(J6).slice(0,3).forEach(j=>fin.push(finalSnd(sy(pk(CB),pk(V6),j))));
+  fin.push(hearF(sy(pk(C),pk(V6),pk(J6))));
+  fin.push(sortStep('Sort each word by its last sound.',sh(SAME).slice(0,6).map(x=>({w:x[0],to:x[2]})),[{id:'ㄱ',sub:'k'},{id:'ㄷ',sub:'t'},{id:'ㅂ',sub:'p'}]));
+  fin.push(rulePick('dbl',...pk([['값','갑'],['닭','닥'],['삶','삼']]),[['값','갑'],['닭','닥'],['삶','삼'],['넋','넉']]));
+  add('final',fin);
+  /* 4. sound rules */
+  const rl=[];
+  [LINK,NAS,ASP,TEN].forEach((P,i)=>{const r=pk(P);rl.push(rulePick(['link','nasal','asp','tense'][i],r[0],r[1],P))});
+  const r2=pk(LINK.filter(x=>x!==rl[0]));rl.push(rulePick('link',r2[0],r2[1],LINK));
+  add('rule',rl);
+  /* 5. unseen syllables and real-world reading */
+  const rd=[];
+  for(let i=0;i<3;i++)rd.push(readF(pk(CB3.filter(x=>x!=='ㅇ'&&!['ㅋ','ㅌ','ㅍ','ㅊ'].includes(x))),pk(V6),pk(J6)));
+  sh(SCENES).slice(0,3).forEach(sc=>rd.push(scenePick(sc)));
+  add('read',rd);
+  return S;
+}
+
+/* ---------- new activity renderers ---------- */
+function rRule(s){
+  const A=[...s.spell],B=[...s.pron];
+  const spH=A.map(c=>`<i>${c}</i>`).join('').replace(/<i>/g,'<i>').replace(/<\/i>/g,'</i>');
+  const prH=B.map((c,i)=>`<i class="${A[i]!==c?'chg':''}">${c}</i>`).join('');
+  body().innerHTML=`<div class="hqrule"><div class="rl">SPELLING (what you write)</div><div class="rw sp">${spH}</div><div class="rar">▼</div><div class="rl">SOUND (what you say)</div><div class="rw pr">[${prH}]</div>${s.note?`<div class="rn">${s.note}</div>`:''}<div class="rn sm">The spelling does not change. Only the sound does.</div></div>${listenRow()}`;
+  wireListen(s.say,s);
+  if(canHear())say(s.say);
+  seen('rule:'+s.rid);showNext();$('#hqnext').onclick=next;
+}
+function rSort(s){
+  const items=sh(s.items.slice());let sel=null,mist=0,left=items.length,at=0;
+  body().innerHTML=`<div class="hqsortbar" id="si"></div><div class="hqbuckets n${s.buckets.length}" id="sb"></div><div class="hqrow"><button class="btn small navy" id="b-h">HINT</button></div><div class="hqhint" id="hint"></div>`;
+  const SI=$('#si'),SB=$('#sb');
+  msg('Tap a word, then tap the sound family it belongs to.');
+  s.buckets.forEach(b=>{const d=document.createElement('button');d.className='hqbk';d.dataset.id=b.id;d.innerHTML=`<b>${b.id}</b><small>[${b.sub}]</small><span class="in"></span>`;d.onclick=()=>put(d,b);SB.appendChild(d)});
+  items.forEach(it=>{const c=document.createElement('button');c.className='hqchip';c.textContent=it.w;c.onclick=()=>{$$('.hqchip').forEach(x=>x.classList.remove('sel'));sel={it,c};c.classList.add('sel');say(it.w)};SI.appendChild(c)});
+  $('#b-h').onclick=()=>{$('#hint').textContent='Think about the sound of the LAST block. Tap a word to hear it.'};
+  function put(d,b){
+    if(!sel){msg('Tap a word first.');return}
+    if(sel.it.to===b.id){const t=document.createElement('em');t.textContent=sel.it.w;d.querySelector('.in').appendChild(t);sel.c.remove();sel=null;left--;msg(pk(GOOD));lavSet('ok',true);
+      if(!left){scoreStep(mist===0,s.targets,false);msg('All sorted! '+(s.note||''));showNext();$('#hqnext').onclick=next}}
+    else{mist++;d.classList.remove('shk');void d.offsetWidth;d.classList.add('shk');msg(mist===1?pk(ENC):'Say the word out loud. Which ending sound do you hear?');
+      if(mist>=2)$('#hint').textContent='Hint: '+sel.it.w+' ends with the sound ['+(s.buckets.find(x=>x.id===sel.it.to).sub)+'].'}
+  }
+}
+function rScene(s){
+  let at=0,done=false;
+  body().innerHTML=`<div class="hqscene"><div class="hqplace">📍 ${s.place}</div><div class="hqnpc">${s.npc}</div><div class="hqsigns n${s.options.length}" id="sg"></div></div><div class="hqrow"><button class="btn small navy" id="b-h">HINT</button></div><div class="hqhint" id="hint"></div>`;
+  msg('Read the signs. Which one is right?');
+  const SG=$('#sg');
+  s.options.forEach(o=>{const b=document.createElement('button');b.className='hqsign';b.dataset.v=o;b.innerHTML=`<b>${o}</b><small></small>`;b.onclick=()=>click(b,o);SG.appendChild(b)});
+  $('#b-h').onclick=()=>{$('#hint').textContent=s.hint};
+  function finish(first){done=true;scoreStep(first,s.targets,false);$$('.hqsign').forEach(b=>{b.disabled=true;const k=KW[b.dataset.v];if(k)b.querySelector('small').textContent=k[0];if(b.dataset.v===s.answer)b.classList.add('ok')});showNext();$('#hqnext').onclick=next}
+  function click(b,o){
+    if(done||b.disabled)return;
+    if(o===s.answer){b.classList.add('ok');msg(pk(GOOD)+' '+s.expl);say(o);finish(at===0)}
+    else{at++;b.disabled=true;b.classList.add('no');
+      if(at===1)msg(pk(ENC));
+      else if(at===2){msg('Hint: '+s.hint);$('#hint').textContent=s.hint}
+      else{msg(s.expl);requeue(s);finish(false)}}
+  }
+}
+function rReveal(s){
+  body().innerHTML=`<div class="hqbig s">${s.word}</div><div class="hqrevbox" id="rv"><p>Read it in your head first.</p></div><div class="hqrow"><button class="btn small" id="b-rv">TAP TO CHECK</button></div>`;
+  msg('Try to read this sign.');
+  $('#b-rv').onclick=()=>{
+    $('#rv').innerHTML=`<div class="rvi">${s.icon}</div><b>${s.meaning}</b><span>${s.word} = ${romOf(s.word)}${s.spoken!==s.word?'  ·  sounds like ['+s.spoken+']':''}</span>`;
+    $('#b-rv').outerHTML=listenRow();wireListen(s.spoken,s);say(s.spoken);
+    rec(letters(s.word),true);lavSet('ok');showNext();$('#hqnext').onclick=next;
+  };
+}
+
 /* ---------- lesson end ---------- */
 function stars(acc){return acc>=.95?3:acc>=.8?2:1}
 function finishLesson(){
   hideNext();$('#hqmsg').textContent='';
   const L=LP.L,sc=LP.scored,acc=sc?LP.right/sc:1;
   const st=LP.si!=null&&!LP.review?STG[LP.si]:null;
+  if(L.master&&!LP.review){
+    const WT={jamo:.25,build:.2,final:.2,rule:.15,read:.2},NM={jamo:'Letters & sounds',build:'Syllable building',final:'Final consonants',rule:'Sound rules',read:'Reading real words'};
+    const C=LP.cats||{};let tw=0,sw=0;const rows=[],weak=[];
+    Object.keys(WT).forEach(k=>{const c=C[k];if(!c||!c[1]){return}const p=c[0]/c[1];tw+=WT[k];sw+=WT[k]*p;rows.push(`<p>${NM[k]}: ${Math.round(p*100)}%</p>`);if(p<.7)weak.push(NM[k])});
+    const w=tw?sw/tw:1,pass=w>=.8&&!weak.length;
+    const heard=canHear()?'':'<p>Listening: Not Assessed (no Korean voice on this device)</p>';
+    if(!pass){
+      body().innerHTML=`<div class="hqres"><b>ALMOST A MASTER!</b><div class="hqbig s">${Math.round(w*100)}%</div>${rows.join('')}${heard}<p>You need 80% overall and 70% in every area.${weak.length?'<br>Review: '+weak.join(', '):''}</p><div class="rbs"></div></div>`;
+      addBtn('TRY AGAIN ▶',()=>startLesson(LP.si,LP.li));addBtn('REVIEW WEAK LETTERS',()=>go('hqbook',buildBook),'navy');addBtn('ROADMAP',()=>go('hq',buildHQ),'navy');lavSet('',false);msg('Practice a little more. 괜찮아요!');return}
+    DB.s[L.id]={done:1,stars:stars(w),master:{pct:Math.round(w*100),at:Date.now()}};save();
+    body().innerHTML=`<div class="hqres"><b>YOU COMPLETED HANGUL QUEST!</b><div class="hqbig s">${Math.round(w*100)}%</div><p>Letters discovered: ${Object.keys(DB.l).filter(k=>DB.l[k].seen).length}</p>${rows.join('')}${heard}<p>This course trains reading. It does not test your speaking or pronunciation.</p><div class="rbs"></div></div>`;
+    addBtn('REVIEW WEAK LETTERS',()=>go('hqbook',buildBook),'navy');addBtn('TRY KOREAN QUEST ▶',()=>startPath('beginner'));addBtn('ROADMAP',()=>go('hq',buildHQ),'navy');lavSet('shine');msg('You can read Hangul now! 정말 잘했어요!');return}
   if(L.min&&acc<L.min&&!LP.review){
     body().innerHTML=`<div class="hqres"><b>ALMOST THERE!</b><div class="hqbig s">${LP.right}/${sc}</div><p>You need ${Math.round(L.min*100)}% on the first try.<br>Let's practice the tricky ones.</p><div class="rbs"></div></div>`;
     const fo=[...LP.wrongT].map(x=>x);
@@ -444,7 +663,7 @@ function finishLesson(){
   if(nextL)addBtn('NEXT LESSON ▶',()=>startLesson(LP.si,LP.li+1));
   else if(nextS)addBtn(`STAGE ${nextS.id} ▶`,()=>startLesson(LP.si+1,0));
   else if(last)addBtn('TRY KOREAN QUEST ▶',()=>startPath('beginner'));
-  if(L.id==='0-7F'||(last&&cleared))msg('You can read Hangul now! 정말 잘했어요!');
+  if(L.master||(last&&cleared))msg('You can read Hangul now! 정말 잘했어요!');
   addBtn('ROADMAP',()=>go('hq',buildHQ),'navy');lavSet('shine');
 }
 function addBtn(t,fn,cls){const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.textContent=t;b.onclick=fn;$('.rbs').appendChild(b)}
