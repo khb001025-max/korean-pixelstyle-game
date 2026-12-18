@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <link rel="stylesheet" href="hangul.css?v=1">
 <link rel="stylesheet" href="maker.css?v=2">
-<link rel="stylesheet" href="street.css?v=9">
+<link rel="stylesheet" href="street.css?v=11">
 <style>
 :root{
   --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
@@ -828,6 +828,7 @@ const NPC={
   vendor:{h:'#6a4a2a',s:'#efb98a',e:'#0b1e4a',c:'#e8552b',p:'#3b3f4a'},
   guard:{h:'#1f1a16',s:'#f4c9a0',e:'#0b1e4a',c:'#9b59d0',p:'#2b2b4a'},
   barista:{h:'#5a3a22',s:'#f4c9a0',e:'#0b1e4a',c:'#4c9a3a',p:'#3b3f4a'},
+  cafe:{h:'#2b2630',s:'#f4c9a0',e:'#0b1e4a',c:'#3a3a44',p:'#3b4a7a'},
   driver:{h:'#2b2b2b',s:'#e8b88a',e:'#0b1e4a',c:'#ffb02e',p:'#2b3a6a'},
   ranger:{h:'#3a2a1a',s:'#f1c093',e:'#0b1e4a',c:'#2f6b3a',p:'#5a4a2a'}
 };
@@ -870,7 +871,7 @@ const ROUTES={
     [C('다시 말해 주세요','dasi malhae juseyo','Please say it again.',1),C('이름이 뭐예요?','ireumi mwoyeyo','What is your name?'),C('고맙습니다','gomapseumnida','Thank you.')])],
    [W('궁궐','gunggwol','palace'),W('입장권','ipjanggwon','admission ticket',['entrance ticket','ticket']),W('한복','hanbok','hanbok'),W('직진','jikjin','straight ahead',['go straight','straight']),
     W('오른쪽','oreunjjok','right'),W('왼쪽','oenjjok','left'),W('앞','ap','front'),W('근처','geuncheo','nearby',['near']),W('안내','annae','guide',['information','guidance']),W('줄','jul','line',['queue'])]),
-  ST('이태원','Itaewon','Order at a cafe','barista',[
+  ST('이태원','Itaewon','Order at a cafe','cafe',[
    TURN('Which drink would you like?','어떤 음료 드릴까요?','eotteon eumnyo deurilkkayo?','Order one iced americano.',
     [C('아이스 아메리카노 한 잔 주세요','aiseu amerikano han jan juseyo','One iced americano, please.',1),C('따뜻한 아메리카노 한 잔 주세요','ttatteutan amerikano han jan juseyo','One hot americano, please.'),C('아이스 라떼 한 잔 주세요','aiseu latte han jan juseyo','One iced latte, please.')]),
    TURN('For here or to go?','여기서 드시겠어요, 가져가시겠어요?','yeogiseo deusigesseoyo, gajyeogasigesseoyo?','Say to go.',
@@ -1451,13 +1452,20 @@ function startTalk(li){
   T={li,st,i:0,mistakes:0,answered:false};
   go('talk',()=>{
     $('#talkst').textContent=`STOP ${li+1} · ${st.ko}`;
-    $('#npcimg').src='assets/npc-'+st.npc+'.png?v=4';
+    $('#npcimg').dataset.base='';$('#npcimg').src='assets/npc-'+st.npc+'.png?v=4';
     $('#s-talk').dataset.bg=(window.TALKBG||{})[st.ko]||'';$('#s-talk').classList.toggle('street',!!st.scene);window.streetOn&&window.streetOn(!!st.scene);
     renderTurn();
   });
 }
+function npcHappy(on){
+  const im=$('#npcimg'),av=$('#npcav');if(!im)return;
+  if(!im.dataset.base)im.dataset.base=im.getAttribute('src');
+  const base=im.dataset.base,sm=base.replace(/\.png/,'-smile.png');
+  if(on){av.classList.remove('happy');void av.offsetWidth;av.classList.add('happy');const t=new Image();t.onload=()=>{if(T&&T.answered)im.src=sm};t.src=sm}
+  else{av.classList.remove('happy');im.src=base}
+}
 function renderTurn(){
-  const t=T.st.turns[T.i];T.answered=false;
+  const t=T.st.turns[T.i];T.answered=false;npcHappy(false);
   $('#talkprog').textContent=`${T.i+1}/${T.st.turns.length}`;
   const b=$('#bubble');b.querySelector('.en').textContent=t.npc.en;b.querySelector('.ko').textContent=t.npc.ko;b.querySelector('.rm').textContent=t.npc.r;
   $('#goal span').textContent=t.goal;$('#talkfb').textContent='';$('#talknext').style.display='none';
@@ -1472,7 +1480,7 @@ function pickChoice(bt,c,t){
   bt.classList.add('show');
   if(c.ok){
     T.answered=true;bt.classList.add('ok');$$('#choices .ch').forEach(x=>{x.disabled=true;x.classList.add('show')});
-    $('#talkfb').textContent=`✔ ${c.en}`;speak(c.k);
+    $('#talkfb').textContent=`✔ ${c.en}`;speak(c.k);npcHappy(true);
     const last=T.i>=T.st.turns.length-1,nx=$('#talknext');nx.textContent=last?(T.st.scene?'FIND THE WAY ▶':'WORD RUSH ▶'):'NEXT ▶';nx.style.display='';
     if(last)$('#talkfb').textContent+=`  ·  ${'★'.repeat(Math.max(1,3-T.mistakes))}${'☆'.repeat(Math.min(2,T.mistakes))}`;
   }else{
@@ -1601,6 +1609,6 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 </script>
 <script src="hangul.js?v=1"></script>
 <script src="maker.js?v=7"></script>
-<script src="street.js?v=8"></script>
+<script src="street.js?v=9"></script>
 </body>
 </html>
