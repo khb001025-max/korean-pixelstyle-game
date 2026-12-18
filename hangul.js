@@ -903,7 +903,7 @@ function buildHQ(){
     b.innerHTML=`<div class="si">${s.ic}</div><div class="sx"><b>${s.id} ${s.name.toUpperCase()}</b><em>${st}</em><div class="pg"><i style="width:${d/s.L.length*100}%"></i></div><small>${d}/${s.L.length} lessons · ★ ${star}/${s.L.length*3}</small></div>${st==='LOCKED'?'<div class="lk">LOCK</div>':st==='CLEARED'?'<div class="ck">✔</div>':'<div class="ar">▶</div>'}`;
     b.onclick=()=>{if(st==='LOCKED'){lavMsg(`Clear stage ${CS[i-1].id} first!`);b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');return}openStage(i)};
     M.appendChild(b)});
-  const E=CS===ES;const hh=$('#s-hq .hqhead');hh.querySelector('h1').textContent=E?'ELEMENTARY':'HANGUL QUEST';hh.querySelector('.h2').textContent=E?'초급 · A1–A2 · build sentences':'한글 퀘스트 · learn to read Korean';$('#hqbookbtn').style.display=E?'none':'';
+  const E=CS===ES;M.classList.toggle('el',E);const hh=$('#s-hq .hqhead');hh.querySelector('h1').textContent=E?'ELEMENTARY':'HANGUL QUEST';hh.querySelector('.h2').textContent=E?'초급 · A1–A2 · build sentences':'한글 퀘스트 · learn to read Korean';$('#hqbookbtn').style.display=E?'none':'';
   if(E){$('#hqsum').textContent=`${ES.reduce((a,s)=>a+s.L.filter(l=>lessonDone(l.id)).length,0)} / ${ES.reduce((a,s)=>a+s.L.length,0)} lessons`;return}
   const nd=dueJamo().length,rb=document.createElement('button');rb.className='hqst';rb.innerHTML='<div class="si">↻</div><div class="sx"><b>DAILY REVIEW</b><em>'+(nd?nd+' LETTERS DUE':'ALL CAUGHT UP')+'</em><small>Weak letters first, then everything you learned</small></div><div class="ar">▶</div>';rb.onclick=startReview;M.appendChild(rb);
   $('#hqsum').textContent=`${basicCount()} / 24 basic letters`;

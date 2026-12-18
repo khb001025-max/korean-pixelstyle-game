@@ -190,3 +190,4 @@
 .hqtray{width:350px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:56px}
 .hqchip.k{font-family:var(--f-hg);font-size:22px;padding:8px 12px}
 .hqchip.good{background:#8fe3a6}.hqchip.bad{background:#e8b8b8}
+#hqmap.el .hqst .si{width:78px;font-size:20px;white-space:nowrap;text-align:center;letter-spacing:0}
