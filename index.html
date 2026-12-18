@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="hangul.css?v=1">
 <link rel="stylesheet" href="maker.css?v=2">
 <link rel="stylesheet" href="street.css?v=17">
+<link rel="stylesheet" href="home.css?v=1">
 <style>
 :root{
   --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
@@ -1228,7 +1229,7 @@ function proNext(){
 }
 function proEnd(){
   if(!PRO)return;PRO.timers.forEach(clearTimeout);clearInterval(PRO.typing);PRO=null;
-  go('skill',buildSkill);
+  ls('kq.made','1');go('home',homeEnter);
 }
 function selBack(){pathIds().length===1?go('skill',buildSkill):go('mode',buildModes)}
 function buildSkill(){
@@ -1612,11 +1613,11 @@ function showReview(){
 })();
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='start')go('make',mkStart);
+  if(a==='start'){(ls('kq.made')||ls('kq.look'))?go('home',homeEnter):go('make',mkStart)}
   else if(a==='pickhero'){ls('kq.hero',b.dataset.h);go('pro',proStart)}
   else if(a==='prnext')proNext();
   else if(a==='prskip')proEnd();
-  else if(a==='skillback')go('char')
+  else if(a==='skillback')go('home',homeEnter)
   else if(a==='lvtest')startTest()
   else if(a==='hgback')go('skill',buildSkill)
   else if(a==='lrnprev'){if(HI>0){HI--;renderLearn()}}
@@ -1624,13 +1625,13 @@ document.addEventListener('click',e=>{
   else if(a==='lrnlisten')speak(HS.items[HI].k)
   else if(a==='lrnback')go('hangul',buildHangul)
   else if(a==='qquit')Q&&Q.test?go('skill',buildSkill):go('hangul',buildHangul)
-  else if(a==='charback'||a==='mkback')go('title');
+  else if(a==='charback'||a==='mkback'){const r=window.mkReturn;window.mkReturn=null;go(r?'settings':'title')}
   else if(a==='mkdone')mkDone();
   else if(a==='mkrand')mkRandom();
-  else if(a==='ver'){const v=b.dataset.v;go('title',()=>setVer(v))}
+  else if(a==='ver'){const v=b.dataset.v;go('home',()=>{setVer(v);homeEnter()})}
   else if(a==='back'){screen==='mode'?go('skill',buildSkill):selBack()}
   else if(a==='worldmap')go('worldmap');
-  else if(a==='worldback')go('title');
+  else if(a==='worldback')go('home',homeEnter);
   else if(a==='quit')quit();
   else if(a==='enter'){trySubmit(true);inp.focus({preventScroll:true})}
   else if(a==='retry')startGame(G.li);
@@ -1640,13 +1641,13 @@ document.addEventListener('click',e=>{
   else if(a==='listen'&&T)speak(T.st.turns[T.i].npc.ko);
   else if(a==='review')showReview();
   else if(a==='reviewclose')$('#reviewbox').classList.remove('on');
-  else if(a==='home')go('title');
+  else if(a==='home')go('home',homeEnter);
 });
 document.addEventListener('keydown',e=>{
-  if(screen==='title'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('char')}
+  if(screen==='title'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();document.getElementById('startbtn').click()}
   else if(e.key==='Escape'){
     if($('#reviewbox').classList.contains('on'))$('#reviewbox').classList.remove('on');
-    else if(screen==='worldmap'||screen==='char'||screen==='make')go('title');else if(screen==='mode'||screen==='hangul'||screen==='hq')go('skill',buildSkill);else if(screen==='hql'||screen==='hqbook')go('hq',window.buildHQ);else if(screen==='skill')go('make',mkStart);else if(screen==='pro'){PRO&&(PRO.timers.forEach(clearTimeout),clearInterval(PRO.typing),PRO=null);go('make',mkStart)}else if(screen==='learn')go('hangul',buildHangul);else if(screen==='quiz')Q&&Q.test?go('skill',buildSkill):go('hangul',buildHangul);else if(screen==='level'||screen==='map')selBack();else if(screen==='play')quit();
+    else if(screen==='worldmap')go('home',homeEnter);else if(screen==='bag'||screen==='settings')go('home',homeEnter);else if(screen==='char'||screen==='make'){const r=window.mkReturn;window.mkReturn=null;go(r?'settings':'title')}else if(screen==='mode'||screen==='hangul'||screen==='hq')go('skill',buildSkill);else if(screen==='hql'||screen==='hqbook')go('hq',window.buildHQ);else if(screen==='skill')go('home',homeEnter);else if(screen==='pro'){PRO&&(PRO.timers.forEach(clearTimeout),clearInterval(PRO.typing),PRO=null);go('make',mkStart)}else if(screen==='learn')go('hangul',buildHangul);else if(screen==='quiz')Q&&Q.test?go('skill',buildSkill):go('hangul',buildHangul);else if(screen==='level'||screen==='map')selBack();else if(screen==='play')quit();
     else if(screen==='talk')go('map',buildMap);
     else if(screen==='result')toLevels();
   }
@@ -1656,8 +1657,9 @@ buildStart();setVer(ver);
 window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 </script>
 <script src="hangul.js?v=1"></script>
-<script src="maker.js?v=7"></script>
+<script src="maker.js?v=8"></script>
 <script src="street.js?v=10"></script>
 <script src="opts-part.js?v=2"></script>
+<script src="home.js?v=3"></script>
 </body>
 </html>

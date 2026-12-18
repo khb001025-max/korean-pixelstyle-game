@@ -92,7 +92,9 @@
   window.mkDone=async function(){
     localStorage.setItem('kq.look',JSON.stringify(look));
     const b=document.getElementById('mk-done');b.textContent='...';await apply();b.textContent='DONE ▶';
-    go('pro',proStart);
+    localStorage.setItem('kq.made','1');
+    const back=window.mkReturn;window.mkReturn=null;
+    if(back)go('home',homeEnter);else go('pro',proStart);
   };
   window.mkRandom=function(){look={h:Math.floor(Math.random()*HAIR.length),s:Math.floor(Math.random()*SKIN.length),o:Math.floor(Math.random()*OUT.length)};mkStart()};
   if(!isDef(look))apply();
