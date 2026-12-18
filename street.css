@@ -72,3 +72,14 @@
 .st .lve{white-space:normal;overflow:visible;text-overflow:clip;border-radius:18px;line-height:1.2}
 .route.dense .lve,.route.dense.many .lve{white-space:normal;overflow:visible;text-overflow:clip}
 .route.dense.many{padding-left:8px}
+
+/* mission map: station icon on the left of each card */
+.st .card-i{gap:12px}
+.st .card-i .mt{flex:1;min-width:0}
+.sic{flex:none;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#fff9e8,#ffe3b0);box-shadow:0 0 0 2px #0b1e4a;border-radius:10px}
+.sic img{width:32px;height:32px;image-rendering:pixelated;display:block}
+.st .card-i.locked .sic{background:linear-gradient(#eef0f6,#cfd5e2)}
+.route.dense.many .sic{width:40px;height:40px}.route.dense.many .sic img{width:28px;height:28px}
+.route.dense .sic{width:40px;height:40px;border-radius:8px}.route.dense .sic img{width:32px;height:32px}
+.route.dense .st .card-i{gap:10px}.route.dense .st .lve{font-size:15px}
+.route.dense.many .sic{width:38px;height:38px}.route.dense.many .sic img{width:32px;height:32px}

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <link rel="stylesheet" href="hangul.css?v=97">
 <link rel="stylesheet" href="maker.css?v=2">
-<link rel="stylesheet" href="street.css?v=23">
+<link rel="stylesheet" href="street.css?v=25">
 <link rel="stylesheet" href="home.css?v=10">
 <style>
 :root{
@@ -1553,7 +1553,7 @@ function buildMap(){
     row.innerHTML=`<div class="node ${cleared?'done':open?'':'lock'}">${cleared?(g||'✓'):i+1}</div>`;
     const b=document.createElement('button');b.className='card-i'+(open?'':' locked');b.style.animationDelay=i*100+'ms';
     b.setAttribute('aria-label',`${lv.place} ${lv.en}`+(open?'':' locked'));
-    b.innerHTML=`<div class="mt"><div class="lve">${esc(lv.en)}</div><div class="lvn">${esc(lv.name)} · ${esc(lv.place)}</div></div>${open?'<div class="arrow">▶</div>':'<div class="lock">LOCK</div>'}`;
+    b.innerHTML=`<div class="sic"><img src="${window.stationIcon?stationIcon(lv.name):''}" alt=""></div><div class="mt"><div class="lve">${esc(lv.en)}</div><div class="lvn">${esc(lv.name)} · ${esc(lv.place)}</div></div>${open?'<div class="arrow">▶</div>':'<div class="lock">LOCK</div>'}`;
     b.onclick=()=>{if(open)startTalk(i)};row.appendChild(b);R.appendChild(row)});
   $('#mapsub').textContent=m.routeTitle;
   $('#stampc').textContent=`PASSPORT STAMPS ${done}/${m.levels.length}`;
@@ -1720,6 +1720,7 @@ document.addEventListener('keydown',e=>{
 buildStart();setVer(ver);
 window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 </script>
+<script src="stationicons.js?v=1"></script>
 <script src="elem-data.js?v=1"></script>
 <script src="hangul.js?v=6"></script>
 <script src="maker.js?v=8"></script>
