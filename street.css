@@ -52,3 +52,12 @@
 .route.dense.many .card-i{padding:3px 10px}
 .route.dense.many .st{gap:10px}
 .route.dense.many::before{display:none}
+
+/* roomier + visible scrollbar for the 13-stop route */
+.route.dense.many{gap:14px;margin-top:12px;max-height:640px;overflow-y:scroll;padding:4px 8px 4px 0;scrollbar-width:auto;scrollbar-color:#ff7a00 rgba(11,30,74,.55)}
+.route.dense.many::-webkit-scrollbar{width:12px}
+.route.dense.many::-webkit-scrollbar-track{background:rgba(11,30,74,.55);border-radius:8px}
+.route.dense.many::-webkit-scrollbar-thumb{background:#ff7a00;border-radius:8px;box-shadow:inset 0 0 0 2px #fff7e0}
+.route.dense.many .node{width:36px;height:36px;font-size:13px}
+.route.dense.many .card-i{padding:8px 12px}
+.route.dense.many .st{gap:12px}
