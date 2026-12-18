@@ -101,8 +101,33 @@ const AMB=new Set(['ㅐ','ㅔ','ㅒ','ㅖ','ㅙ','ㅚ','ㅞ','ㅟ','ㅢ']); /* v
 let DB=lsj('kq.hq',null)||{l:{},s:{},f:{},mute:0};
 if(!DB.v2){['0-7C','0-7D','0-7E','0-7F'].forEach(k=>{if(DB.s&&DB.s[k])delete DB.s[k]});DB.v2=1;ls('kq.hq',JSON.stringify(DB))} /* stage 0-7 was rebuilt: old C-F progress is cleared, letter stats are kept */
 const save=()=>ls('kq.hq',JSON.stringify(DB));
-function rec(targets,ok){targets.forEach(t=>{const o=DB.l[t]=DB.l[t]||{seen:1,right:0,wrong:0,streak:0};o.seen=1;if(ok){o.right++;o.streak++}else{o.wrong++;o.streak=0}});save()}
-function seen(t){const o=DB.l[t]=DB.l[t]||{seen:1,right:0,wrong:0,streak:0};o.seen=1;save()}
+const DAY=864e5,GAP=[0,1,3,7,14];
+function rec(targets,ok){const now=Date.now();targets.forEach(t=>{const o=DB.l[t]=DB.l[t]||{seen:1,right:0,wrong:0,streak:0};o.seen=1;o.box=o.box||0;if(ok){o.right++;o.streak++;if(o.due==null||o.due<=now){o.box=Math.min(o.box+1,GAP.length-1);o.due=now+GAP[o.box]*DAY}}else{o.wrong++;o.streak=0;o.box=0;o.due=now}});save()}
+function seen(t){const o=DB.l[t]=DB.l[t]||{seen:1,right:0,wrong:0,streak:0};o.seen=1;if(o.due==null){o.box=0;o.due=Date.now()}save()}
+/* ---------- review schedule & confusion log ---------- */
+function noteConf(s,o){try{
+  const a=String(s.answer),b=String(o);if(a===b||a.length>4||b.length>4)return;
+  const kind=(s.audio||(s.say&&s.big==null))?'sound':'shape';
+  DB.cf=DB.cf||{};const k=kind+':'+a+'|'+b;DB.cf[k]=(DB.cf[k]||0)+1;save()}catch(e){}}
+const isJamo=x=>x&&x.length===1&&/[ㄱ-ㅣ]/.test(x);
+function learnedJamo(){return Object.keys(DB.l).filter(k=>isJamo(k)&&DB.l[k].seen)}
+function dueJamo(){const now=Date.now();return learnedJamo().filter(k=>DB.l[k].due!=null&&DB.l[k].due<=now).sort((a,b)=>(DB.l[b].wrong-DB.l[a].wrong))}
+function confTop(n){const c=DB.cf||{};return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n||3)}
+function confOf(ch){const out=[];Object.entries(DB.cf||{}).forEach(([k,n])=>{const m=k.split(':'),p=m[1].split('|');
+  const has=x=>[...x].some(c=>c===ch||(dc(c)||[]).includes(ch));if(has(p[0])||has(p[1]))out.push([m[0],p[0],p[1],n])});return out.sort((a,b)=>b[3]-a[3]).slice(0,3)}
+function startReview(){
+  const due=dueJamo(),lj=learnedJamo();
+  if(!lj.length){lavMsg('Learn some letters first!');return}
+  const cf=confTop(3).flatMap(([k])=>k.split(':')[1].split('|').flatMap(x=>[...x].flatMap(c=>dc(c)||[]))).filter(isJamo);
+  const focus=[...new Set([...cf,...due])].filter(c=>lj.includes(c));
+  const rest=sh(lj.filter(c=>!focus.includes(c)));
+  const cover=[...focus,...rest].slice(0,12);
+  if(!due.length&&!cf.length){lavMsg('Nothing is due today. Come back tomorrow!');return}
+  const kc=ALLC.filter(c=>lj.includes(c)),kv=ALLV.filter(v=>lj.includes(v));
+  startLesson(null,null,focus,{id:'REVIEW',title:'Daily Review',chal:Math.max(8,Math.min(cover.length,12)),cover,kc:kc.length>1?kc:CB,kv:kv.length>2?kv:V6});
+}
+const dueLabel=ch=>{const o=DB.l[ch];if(!o||o.due==null)return '';const d=Math.ceil((o.due-Date.now())/DAY);return d<=0?'Review: due today':`Next review: in ${d} day${d>1?'s':''}`};
+
 function lstate(ch){const o=DB.l[ch];if(!o||!o.seen)return 'LOCKED';const n=o.right+o.wrong,acc=n?o.right/n:1;
   if(o.wrong>=3&&acc<.6)return 'NEEDS REVIEW';if(o.right>=8&&acc>=.85&&o.streak>=3)return 'MASTERED';if(o.right>=3)return 'PRACTICED';return 'DISCOVERED'}
 const lessonDone=id=>!!(DB.s[id]&&DB.s[id].done);
@@ -155,6 +180,7 @@ function genTutorial(){
    info({prompt:'Welcome to Hangul!',lines:["You don't need to know any Korean to start.","Let's learn your first Korean letters together!"],big:'한글',btn:"LET'S BEGIN"}),
    info({prompt:'Meet a Korean Letter',lines:['This is a Korean vowel.','Tap the sound button to hear it.'],big:'ㅏ',bigCls:'v',audio:'아',needListen:1,disc:'ㅏ'}),
    {t:'pick',prompt:'Find the matching letter!',big:'ㅏ',bigCls:'v',answer:'ㅏ',options:sh(['ㅗ','ㅏ','ㅜ']),targets:[],hint:'Look at the shape: a long line with a short line on the right.',expl:'The matching letter is ㅏ.',tut:1},
+   info({prompt:'The silent circle',lines:['ㅇ at the start of a block is silent.','It just fills the first spot, so the vowel can stand alone.'],big:'ㅇ',bigCls:'c',audio:'아',disc:'ㅇ'}),
    info({prompt:'Build Your First Syllable',lines:['Korean letters fit together into syllable blocks.','When ㅇ comes first, it is silent.'],eq:['ㅇ','ㅏ','아']}),
    build('ㅇ','ㅏ','','auto',{prompt:'Choose ㅏ and make 아!',trayV:sh(['ㅏ','ㅗ','ㅜ']),tut:1})
   ];
@@ -263,7 +289,8 @@ function genCustom(L,focus){
   }
   return S;
 }
-function genLesson(L,focus){
+function genLesson(L,focus){return withExtras(L,genLesson0(L,focus))}
+function genLesson0(L,focus){
   if(L.tut)return genTutorial();
   if(L.custom2)return genStage7(L);
   if(L.custom)return genCustom(L,focus);
@@ -296,7 +323,7 @@ function renderStep(){
   const total=LP.steps.length;$('#hqnum').textContent=`${Math.min(LP.i+1,total)}/${total}`;$('#hqfill').style.width=(LP.i/total*100)+'%';
   hideNext();LP.heard=false;LP.cur=s;msg(s.t==='info'?'':(LP.review?'Quick review!':'Take your time!'));
   $('#hqmsg').textContent=s.prompt||'';
-  ({info:rInfo,disc:rDisc,pick:rPick,memory:rMemory,build:rBuild,free:rBuild,word:rWord,rule:rRule,sort:rSort,scene:rScene,reveal:rReveal})[s.t](s);
+  ({info:rInfo,disc:rDisc,pick:rPick,memory:rMemory,build:rBuild,free:rBuild,word:rWord,rule:rRule,sort:rSort,scene:rScene,reveal:rReveal,trace:rTrace,split:rSplit,fuse:rFuse,air:rAir})[s.t](s);
 }
 function next(){LP.i++;renderStep()}
 function scoreStep(first,targets,tut){
@@ -354,7 +381,7 @@ function rPick(s){
   function click(b,o){
     if(done||b.disabled)return;
     if(o===s.answer){b.classList.add('ok');msg(pk(GOOD)+(s.expl?' '+s.expl:''));if(s.say||s.audio)say(s.say||s.audio);finish(at===0)}
-    else{at++;b.disabled=true;b.classList.add('no');
+    else{at++;b.disabled=true;b.classList.add('no');noteConf(s,o);
       if(at===1)msg(pk(ENC));
       else if(at===2){msg('Here is a hint: '+(s.hint||'Listen once more.'));$('#hint').textContent=s.hint||'';if(s.audio||s.say)say(s.audio||s.say)}
       else{msg(s.expl||'This one is '+s.answer);requeue(s);finish(false)}}
@@ -609,11 +636,11 @@ function rScene(s){
   const SG=$('#sg');
   s.options.forEach(o=>{const b=document.createElement('button');b.className='hqsign';b.dataset.v=o;b.innerHTML=`<b>${o}</b><small></small>`;b.onclick=()=>click(b,o);SG.appendChild(b)});
   $('#b-h').onclick=()=>{$('#hint').textContent=s.hint};
-  function finish(first){done=true;scoreStep(first,s.targets,false);$$('.hqsign').forEach(b=>{b.disabled=true;const k=KW[b.dataset.v];if(k)b.querySelector('small').textContent=k[0];if(b.dataset.v===s.answer)b.classList.add('ok')});showNext();$('#hqnext').onclick=next}
+  function finish(first){done=true;scoreStep(first,s.targets,false);$$('.hqsign').forEach(b=>{b.disabled=true;const k=meaningOf(b.dataset.v);if(k)b.querySelector('small').textContent=k;if(b.dataset.v===s.answer)b.classList.add('ok')});showNext();$('#hqnext').onclick=next}
   function click(b,o){
     if(done||b.disabled)return;
     if(o===s.answer){b.classList.add('ok');msg(pk(GOOD)+' '+s.expl);say(o);finish(at===0)}
-    else{at++;b.disabled=true;b.classList.add('no');
+    else{at++;b.disabled=true;b.classList.add('no');noteConf(s,o);
       if(at===1)msg(pk(ENC));
       else if(at===2){msg('Hint: '+s.hint);$('#hint').textContent=s.hint}
       else{msg(s.expl);requeue(s);finish(false)}}
@@ -627,6 +654,130 @@ function rReveal(s){
     $('#b-rv').outerHTML=listenRow();wireListen(s.spoken,s);say(s.spoken);
     rec(letters(s.word),true);lavSet('ok');showNext();$('#hqnext').onclick=next;
   };
+}
+
+/* =====================================================================
+   New activities for stages 0-0..0-6: trace, split (X-ray), fuse, air, market scene
+   ===================================================================== */
+/* Stroke guides on a 100x100 box. Only letters whose order is standard are included; each stroke is a polyline, start to end. */
+const STROKES={
+ 'ㅏ':[[[40,12],[40,88]],[[40,50],[72,50]]],
+ 'ㅓ':[[[60,12],[60,88]],[[28,50],[60,50]]],
+ 'ㅗ':[[[50,25],[50,58]],[[18,62],[82,62]]],
+ 'ㅜ':[[[18,40],[82,40]],[[50,40],[50,78]]],
+ 'ㅡ':[[[15,50],[85,50]]],
+ 'ㅣ':[[[50,12],[50,88]]],
+ 'ㄱ':[[[22,25],[78,25],[78,80]]],
+ 'ㄴ':[[[25,15],[25,75],[80,75]]],
+ 'ㅇ':[[[50,18],[80,32],[84,58],[66,80],[40,82],[18,62],[18,36],[34,20],[50,18]]],
+ 'ㅁ':[[[25,25],[25,75]],[[25,25],[75,25],[75,75]],[[25,75],[75,75]]]
+};
+const traceStep=ch=>({t:'trace',ch,prompt:'Trace the letter in order',targets:[],strokes:STROKES[ch]});
+function rTrace(s){
+  const SZ=260,K=SZ/100;let at=0,drawing=null,pts=[];
+  body().innerHTML=`<div class="hqtrace"><canvas id="tc" width="${SZ}" height="${SZ}"></canvas></div><div class="hqrow"><button class="btn small navy" id="b-show">SHOW ME</button><button class="btn small navy" id="b-skip">SKIP</button></div><div class="hqhint">Start at the big dot and follow the arrow. Writing practice only: it is not graded.</div>`;
+  const cv=$('#tc'),g=cv.getContext('2d');cv.style.touchAction='none';
+  const P=p=>[p[0]*K,p[1]*K];
+  function draw(anim){
+    g.clearRect(0,0,SZ,SZ);g.lineCap='round';g.lineJoin='round';
+    s.strokes.forEach((st,i)=>{g.beginPath();st.forEach((p,j)=>{const q=P(p);j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});
+      g.setLineDash(i<at?[]:[2,12]);g.lineWidth=i<at?16:8;g.strokeStyle=i<at?'#1d3a6a':(i===at?'#e8892a':'#b9c3d8');g.stroke()});
+    g.setLineDash([]);
+    if(at<s.strokes.length){const st=s.strokes[at],a=P(st[0]),b=P(st[st.length-1]);
+      g.fillStyle='#e8892a';g.beginPath();g.arc(a[0],a[1],13,0,7);g.fill();g.fillStyle='#fff';g.font='bold 16px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(at+1),a[0],a[1]);
+      g.fillStyle='#33406a';g.font='bold 20px sans-serif';g.fillText('➤',b[0],b[1])}
+    if(drawing&&pts.length>1){g.beginPath();pts.forEach((p,j)=>j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.strokeStyle='#2f7ad0';g.lineWidth=12;g.stroke()}
+  }
+  const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*SZ/r.width,(e.clientY-r.top)*SZ/r.height]};
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  function ok(){const st=s.strokes[at],a=P(st[0]),b=P(st[st.length-1]);
+    return pts.length>2&&dist(pts[0],a)<46&&dist(pts[pts.length-1],b)<56}
+  cv.onpointerdown=e=>{if(at>=s.strokes.length)return;drawing=true;pts=[pos(e)];cv.setPointerCapture(e.pointerId);draw()};
+  cv.onpointermove=e=>{if(!drawing)return;pts.push(pos(e));draw()};
+  cv.onpointerup=()=>{if(!drawing)return;drawing=false;
+    if(ok()){at++;msg(at>=s.strokes.length?pk(GOOD):'Good! Next stroke.');pts=[];draw();
+      if(at>=s.strokes.length){seen(s.ch);lavSet('ok');showNext();$('#hqnext').onclick=next}}
+    else{pts=[];msg('Start at the big dot and follow the arrow.');draw()}};
+  $('#b-show').onclick=()=>{if(at>=s.strokes.length)return;const st=s.strokes[at];let t=0;const iv=setInterval(()=>{t+=.06;draw();
+      const n=st.length-1,f=Math.min(t,1)*n,i=Math.min(Math.floor(f),n-1),a=P(st[i]),b=P(st[i+1]),r=f-i,x=a[0]+(b[0]-a[0])*r,y=a[1]+(b[1]-a[1])*r;
+      g.fillStyle='#2f7ad0';g.beginPath();g.arc(x,y,10,0,7);g.fill();if(t>1.15){clearInterval(iv);draw()}},30)};
+  $('#b-skip').onclick=()=>{at=s.strokes.length;draw();showNext();$('#hqnext').onclick=next};
+  draw();showNext();hideNext();
+}
+function splitStep(c,v,j){const a=sy(c,v,j||'');return {t:'split',syl:a,c,v,prompt:'Letter X-Ray',optC:opts(c,[...CB3.filter(x=>x!==c)],3),optV:opts(v,V6.filter(x=>x!==v),3),targets:[c,v],hint:`Look at the left or top part for the consonant. ${a} = ${romS(a)}.`}}
+function rSplit(s){
+  body().innerHTML=`<div class="hqbig s">${s.syl}</div><div class="hqrule" style="gap:8px;padding:10px"><div class="rl">FIRST LETTER (consonant)</div><div class="hqopts n3" id="oc"></div><div class="rl">SECOND LETTER (vowel)</div><div class="hqopts n3" id="ov"></div></div><div class="hqrow"><button class="btn small navy" id="b-h">HINT</button></div><div class="hqhint" id="hint"></div>`;
+  msg('Split the block into its letters.');
+  let mist=0,gotC=false,gotV=false;
+  const mk=(el,list,ans,isC)=>list.forEach(o=>{const b=document.createElement('button');b.className='hqo t-'+(isC?'c':'v');b.textContent=o;
+    b.onclick=()=>{if(b.disabled)return;if(o===ans){b.classList.add('ok');[...el.children].forEach(x=>x.disabled=true);isC?gotC=true:gotV=true;say(s.syl);
+        if(gotC&&gotV){scoreStep(mist===0,s.targets,false);msg(pk(GOOD)+` ${s.syl} = ${s.c} + ${s.v}`);showNext();$('#hqnext').onclick=next}}
+      else{mist++;b.disabled=true;b.classList.add('no');msg(mist===1?pk(ENC):'Hint: '+s.hint);if(mist>1)$('#hint').textContent=s.hint}};el.appendChild(b)});
+  mk($('#oc'),s.optC,s.c,true);mk($('#ov'),s.optV,s.v,false);
+  $('#b-h').onclick=()=>{$('#hint').textContent=s.hint;say(s.syl)};
+}
+function fuseStep(parts,result,tray,after,note){return {t:'fuse',parts,result,tray:sh(tray),after:after||[],note:note||'',prompt:'Fusion Lab',targets:[result]}}
+function rFuse(s){
+  body().innerHTML=`<div class="hqeq" id="fq"><span class="t-c" id="f0">?</span><b>+</b><span class="t-c" id="f1">?</span><b>=</b><span id="fr">?</span></div><div class="hqopts n4" id="ft"></div><div class="hqlines"><p>${s.note}</p></div><div id="fa"></div>`;
+  msg(`Make ${s.result}. Tap two letters.`);
+  let sel=[],mist=0,done=false;
+  s.tray.forEach(o=>{const b=document.createElement('button');b.className='hqo sm t-'+typ(o);b.style.fontSize='34px';b.textContent=o;
+    b.onclick=()=>{if(done)return;sel.push(o);$('#f'+(sel.length-1)).textContent=o;
+      if(sel.length===2){
+        if(sel[0]===s.parts[0]&&sel[1]===s.parts[1]){done=true;$('#fr').textContent=s.result;$('#fr').style.background='#cfe8c2';scoreStep(mist===0,s.targets,false);seen(s.result);
+          msg(pk(GOOD)+` ${s.parts[0]} + ${s.parts[1]} = ${s.result}`);
+          $('#fa').innerHTML=`<div class="hqex">${s.after.map(x=>`<button class="exb" data-t="${x}"><span>${x}</span><small>${romS(x)}</small></button>`).join('')}</div>`;
+          $$('.exb').forEach(e=>e.onclick=()=>say(e.dataset.t));lavSet('shine');showNext();$('#hqnext').onclick=next}
+        else{mist++;msg(mist===1?'Not quite. Try again!':`Hint: it is ${s.parts[0]} and ${s.parts[1]}.`);setTimeout(()=>{sel=[];$('#f0').textContent='?';$('#f1').textContent='?'},600)}}};
+    $('#ft').appendChild(b)});
+}
+function airStep(pairs){return {t:'air',pairs,prompt:'Air Power',targets:[]}}
+function rAir(s){
+  body().innerHTML=`<div class="hqair"><div class="hqpaper" id="pp"></div><div class="hqmouth">👄</div></div><div class="hqopts n4" id="ao"></div><div class="hqlines"><p>Some Korean sounds push out a strong puff of air. Tap to compare. This is a visual demo only, not a pronunciation test.</p></div>`;
+  msg('Watch the paper move!');let n=0;const seenB=new Set();
+  s.pairs.forEach(p=>p.forEach((o,k)=>{const b=document.createElement('button');b.className='hqo t-s';b.style.fontSize='34px';b.textContent=o;
+    b.onclick=()=>{const pp=$('#pp');pp.style.transform=`rotate(${k?-62:-12}deg)`;setTimeout(()=>pp.style.transform='rotate(0)',700);say(o);seenB.add(o);
+      msg(k?`${o}: a big puff of air!`:`${o}: only a little air.`);
+      if(seenB.size>=s.pairs.length*2){showNext();$('#hqnext').onclick=next}};$('#ao').appendChild(b)}));
+  hideNext();
+}
+function marketScene(word,pool){
+  const o=sh([word,...sh(pool.filter(x=>x!==word)).slice(0,2)]);
+  return {t:'scene',place:'Korean market',npc:`Can you find ${word}?`,answer:word,options:o,targets:letters(word),hint:`Read each sign slowly: ${o.map(x=>x+' = '+romOf(x)).join(', ')}.`,expl:`${word} (${romOf(word)}) means "${W[word][0]}".`}}
+const meaningOf=w=>(KW[w]||W[w]||[''])[0];
+function revealW(w){return {t:'reveal',word:w,meaning:W[w][0],icon:W[w][1],spoken:w,targets:letters(w)}}
+Object.entries({'가수':['Singer','🎤'],'구두':['Dress shoes','👞'],'도로':['Road','🛣️']}).forEach(([k,v])=>{if(!W[k])W[k]=v});
+
+/* extra steps per lesson: [position, steps]. 'early' goes after the discovery cards, 'end' goes last. */
+function extrasFor(L){
+  const E=[],id=L.id,tr=a=>a.filter(c=>STROKES[c]).map(traceStep);
+  const sp=(arr)=>arr.map(a=>splitStep(...a));
+  switch(id){
+  case '0-1A':E.push(['early',tr(['ㅏ','ㅜ','ㅣ'])]);break;
+  case '0-1B':E.push(['early',tr(['ㅓ','ㅗ','ㅡ'])]);break;
+  case '0-2A':E.push(['early',tr(['ㄴ','ㅁ'])]);E.push(['end',sp([['ㄴ','ㅏ'],['ㅁ','ㅜ']])]);break;
+  case '0-2B':E.push(['early',tr(['ㄱ'])]);E.push(['end',sp([['ㄱ','ㅜ'],['ㄷ','ㅗ']])]);break;
+  case '0-2C':E.push(['end',sp([['ㄴ','ㅗ'],['ㅁ','ㅏ'],['ㄱ','ㅣ']])]);break;
+  case '0-3D':E.push(['end',sp([['ㄱ','ㅏ'],['ㄴ','ㅜ'],['ㅁ','ㅓ']])]);break;
+  case '0-3F':E.push(['end',sp([['ㄷ','ㅏ'],['ㅁ','ㅗ']])]);break;
+  case '0-4C':E.push(['early',[airStep([['가','카'],['다','타'],['바','파'],['자','차']])]]);break;
+  case '0-4D':E.push(['end',[info({prompt:'Letter Puzzle',lines:['ㅏ plus one more short line = ㅑ.','ㅓ plus one more short line = ㅕ.'],big:'ㅑ',bigCls:'v',eq:['ㅏ','+ line','ㅑ']})]]);break;
+  case '0-4E':E.push(['end',[info({prompt:'Letter Puzzle',lines:['ㅗ plus one more short line = ㅛ.','ㅜ plus one more short line = ㅠ.','Not every Hangul letter follows a pattern like this.'],big:'ㅛ',bigCls:'v',eq:['ㅗ','+ line','ㅛ']})]]);break;
+  case '0-5A':E.push(['early',[marketScene('우유',['우유','두부','치즈','고기','커피'])]]);E.push(['end',['커피','바나나','두부'].filter(w=>W[w]).map(revealW)]);break;
+  case '0-5B':E.push(['early',['버스','기차','지도'].filter(w=>W[w]).slice(0,2).map(revealW)]);break;
+  case '0-5C':E.push(['early',['아기','아이','나라'].filter(w=>W[w]).slice(0,2).map(revealW)]);break;
+  case '0-6A':E.push(['early',[info({prompt:'Strong consonants',lines:['ㄲ ㄸ are not "double" sounds. They are tight, strong sounds with no puff of air.','Compare: 가 / 까 / 카'],big:'ㄲ',bigCls:'c'}),fuseStep(['ㄱ','ㄱ'],'ㄲ',['ㄱ','ㄷ','ㄴ'],['까','끼','꼬'],'Two ㄱ make ㄲ.'),fuseStep(['ㄷ','ㄷ'],'ㄸ',['ㄱ','ㄷ','ㅂ'],['따','띠','또'],'Two ㄷ make ㄸ.')]]);break;
+  case '0-6B':E.push(['early',[fuseStep(['ㅂ','ㅂ'],'ㅃ',['ㅂ','ㅅ','ㅈ'],['빠','뼈','뿌'],'Two ㅂ make ㅃ.'),fuseStep(['ㅅ','ㅅ'],'ㅆ',['ㅅ','ㅈ','ㅂ'],['싸','씨','쏘'],'Two ㅅ make ㅆ.'),fuseStep(['ㅈ','ㅈ'],'ㅉ',['ㅈ','ㅊ','ㅅ'],['짜','찌','쪼'],'Two ㅈ make ㅉ.')]]);break;
+  case '0-6D':E.push(['early',[fuseStep(['ㅗ','ㅏ'],'ㅘ',['ㅗ','ㅏ','ㅜ','ㅓ'],['와','과','화'],'ㅗ + ㅏ glide together.'),fuseStep(['ㅗ','ㅐ'],'ㅙ',['ㅗ','ㅐ','ㅏ','ㅜ'],['왜','괘'],'ㅗ + ㅐ.'),fuseStep(['ㅗ','ㅣ'],'ㅚ',['ㅗ','ㅣ','ㅏ','ㅡ'],['외','괴'],'ㅗ + ㅣ.')]]);break;
+  case '0-6E':E.push(['early',[fuseStep(['ㅜ','ㅓ'],'ㅝ',['ㅜ','ㅓ','ㅗ','ㅏ'],['워','뭐'],'ㅜ + ㅓ.'),fuseStep(['ㅜ','ㅔ'],'ㅞ',['ㅜ','ㅔ','ㅗ','ㅓ'],['웨','궤'],'ㅜ + ㅔ.'),fuseStep(['ㅜ','ㅣ'],'ㅟ',['ㅜ','ㅣ','ㅡ','ㅗ'],['위','귀'],'ㅜ + ㅣ.'),fuseStep(['ㅡ','ㅣ'],'ㅢ',['ㅡ','ㅣ','ㅜ','ㅗ'],['의','희'],'ㅡ + ㅣ. Its sound changes with position, so we only learn to recognize it here.')]]);break;
+  }
+  return E;
+}
+function withExtras(L,S){
+  if(L.chal||L.tut)return S;
+  extrasFor(L).forEach(([pos,list])=>{if(!list.length)return;
+    if(pos==='early'){let i=0;while(i<S.length&&(S[i].t==='disc'||S[i].t==='info'))i++;S.splice(i,0,...list)}else S.push(...list)});
+  return S;
 }
 
 /* ---------- lesson end ---------- */
@@ -677,6 +828,7 @@ function buildHQ(){
     b.innerHTML=`<div class="si">${s.ic}</div><div class="sx"><b>${s.id} ${s.name.toUpperCase()}</b><em>${st}</em><div class="pg"><i style="width:${d/s.L.length*100}%"></i></div><small>${d}/${s.L.length} lessons · ★ ${star}/${s.L.length*3}</small></div>${st==='LOCKED'?'<div class="lk">LOCK</div>':st==='CLEARED'?'<div class="ck">✔</div>':'<div class="ar">▶</div>'}`;
     b.onclick=()=>{if(st==='LOCKED'){lavMsg(`Clear stage ${STG[i-1].id} first!`);b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');return}openStage(i)};
     M.appendChild(b)});
+  const nd=dueJamo().length,rb=document.createElement('button');rb.className='hqst';rb.innerHTML='<div class="si">↻</div><div class="sx"><b>DAILY REVIEW</b><em>'+(nd?nd+' LETTERS DUE':'ALL CAUGHT UP')+'</em><small>Weak letters first, then everything you learned</small></div><div class="ar">▶</div>';rb.onclick=startReview;M.appendChild(rb);
   $('#hqsum').textContent=`${basicCount()} / 24 basic letters`;
 }
 const lavMsg=t=>{const e=$('#hqtoast');e.textContent=t;e.classList.add('on');clearTimeout(lavMsg.t);lavMsg.t=setTimeout(()=>e.classList.remove('on'),1800)};
@@ -697,7 +849,7 @@ function detail(ch){
   const st=lstate(ch),o=DB.l[ch]||{right:0,wrong:0},n=o.right+o.wrong,d=$('#bkdet');
   if(st==='LOCKED'){d.innerHTML=`<b>LOCKED</b><p>Learn this letter in HANGUL QUEST to unlock it.</p>`;d.classList.add('on');return}
   const ex=typ(ch)==='c'?sy(ch,'ㅏ'):sy('ㅇ',ch);
-  d.innerHTML=`<div class="dg t-${typ(ch)}">${ch}</div><div class="dx"><b>${CNAME[ch]||ch}</b><span>${typ(ch)==='c'?(RCD[ch]||RC[ch]):RV[ch]} · ${ex}</span><span>${st} · ${n?Math.round(o.right/n*100)+'% correct':'no quiz yet'}</span><div class="rbs2"><button class="btn small navy" id="bkl">♪ LISTEN</button><button class="btn small" id="bkr">REVIEW</button></div></div>`;
+  d.innerHTML=`<div class="dg t-${typ(ch)}">${ch}</div><div class="dx"><b>${CNAME[ch]||ch}</b><span>${typ(ch)==='c'?(RCD[ch]||RC[ch]):RV[ch]} · ${ex}</span><span>${st} · ${n?Math.round(o.right/n*100)+'% correct':'no quiz yet'}</span><span>${dueLabel(ch)}</span>${confOf(ch).map(c=>'<span>Often mixed up: '+(c[0]==='sound'?'(sound) ':'(shape) ')+c[1]+' / '+c[2]+'</span>').join('')}<div class="rbs2"><button class="btn small navy" id="bkl">♪ LISTEN</button><button class="btn small" id="bkr">REVIEW</button></div></div>`;
   d.classList.add('on');$('#bkl').onclick=()=>{if(!canHear()){lavMsg('Korean voice not available.');return}say(ex)};
   $('#bkr').onclick=()=>{const kc=ALLC.filter(c=>DB.l[c]&&DB.l[c].seen),kv=ALLV.filter(v=>DB.l[v]&&DB.l[v].seen);
     startLesson(null,null,[ch],{id:'REVIEW',title:'Review '+ch,chal:8,cover:[ch],kc:kc.length>1?kc:CB,kv:kv.length>2?kv:V6})}
@@ -710,6 +862,6 @@ function init(){
   on('#hqlback',()=>{speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();go('hq',buildHQ)});
   on('#hqsnd',()=>{DB.mute=DB.mute?0:1;save();$('#hqsnd').textContent=DB.mute?'SOUND OFF':'SOUND ON'});
 }
-window.buildHQ=buildHQ;window.buildBook=buildBook;window.__hq={STG,get LP(){return LP},DB:()=>DB,genLesson,startLesson,sy,dc,letters,W,rec,lstate};
+window.buildHQ=buildHQ;window.buildBook=buildBook;window.__hq={startReview,dueJamo,confTop,STG,get LP(){return LP},DB:()=>DB,genLesson,startLesson,sy,dc,letters,W,rec,lstate};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
