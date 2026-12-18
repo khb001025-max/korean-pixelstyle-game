@@ -63,3 +63,11 @@
 .route.dense.many .st{gap:12px}
 .route.dense.many{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .route.dense.many .card-i{touch-action:pan-y}
+
+/* mission titles: bolder, slightly bigger, on a pill behind the text */
+.st .lve{display:inline-block;max-width:100%;box-sizing:border-box;font-weight:900;font-size:17px;color:#0b1e4a;background:linear-gradient(#ffe9bf,#ffd28a);border-radius:999px;padding:4px 14px;margin:0 0 5px;box-shadow:0 0 0 2px #0b1e4a,0 2px 0 2px #0b1e4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .card-i.locked .lve{background:linear-gradient(#e6e9f2,#c9cfdd);color:#3a4666;box-shadow:0 0 0 2px #56627f,0 2px 0 2px #56627f}
+.route.dense .lve{font-size:15px;padding:3px 12px;margin-bottom:4px}
+.route.dense.many .lve{font-size:14px;padding:2px 11px;margin-bottom:3px}
+.st .lve{white-space:normal;overflow:visible;text-overflow:clip;border-radius:18px;line-height:1.2}
+.route.dense .lve,.route.dense.many .lve{white-space:normal;overflow:visible;text-overflow:clip}
