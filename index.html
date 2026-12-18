@@ -891,6 +891,15 @@ const ROUTES={
     [C('사진 찍기 좋은 곳이 어디예요?','sajin jjikgi joeun gosi eodiyeyo','Where is a good place to take photos?',1),C('화장실이 어디예요?','hwajangsiri eodiyeyo','Where is the bathroom?'),C('맛있는 곳이 어디예요?','masinneun gosi eodiyeyo','Where is a tasty place?')])],
    [W('한옥','hanok','hanok',['traditional korean house']),W('골목','golmok','alley',['lane']),W('마을','maeul','village',['town']),W('조용히','joyonghi','quietly',['silently']),W('지붕','jibung','roof'),
     W('문','mun','door',['gate']),W('전통','jeontong','tradition',['traditional']),W('차','cha','tea'),W('예쁘다','yeppeuda','pretty',['beautiful']),W('구경하다','gugyeonghada','look around',['sightsee','browse'])]),
+  Object.assign(ST('주택가','Residential Street','Ask a passerby for directions','vendor',[
+   TURN('Hello! Can I help you?','안녕하세요! 도와 드릴까요?','annyeonghaseyo! dowa deurilkkayo?','Ask where the subway station is.',
+    [C('저기요, 지하철역이 어디예요?','jeogiyo, jihacheolyeogi eodiyeyo','Excuse me, where is the subway station?',1),C('저기요, 약국이 어디예요?','jeogiyo, yakgugi eodiyeyo','Excuse me, where is the pharmacy?'),C('저기요, 이름이 뭐예요?','jeogiyo, ireumi mwoyeyo','Excuse me, what is your name?')]),
+   TURN('Go straight, then turn right at the convenience store.','직진하다가 편의점에서 오른쪽으로 가세요.','jikjinhadaga pyeonuijeomeseo oreunjjogeuro gaseyo.','Ask if it is far.',
+    [C('멀어요?','meoreoyo','Is it far?',1),C('비싸요?','bissayo','Is it expensive?'),C('맛있어요?','masisseoyo','Is it delicious?')]),
+   TURN('No, it is about five minutes on foot.','아니요, 걸어서 오 분쯤 걸려요.','aniyo, georeoseo o bun jjeum geollyeoyo.','Say thank you.',
+    [C('감사합니다','gamsahamnida','Thank you.',1),C('처음 뵙겠습니다','cheoeum boepgetseumnida','Nice to meet you (first time).'),C('맛있어요','masisseoyo','It is delicious.')])],
+   [W('길','gil','road',['street','way']),W('주택가','jutaekga','residential area',['residential street','neighborhood']),W('편의점','pyeonuijeom','convenience store',['convenience shop']),W('약국','yakguk','pharmacy',['drugstore']),
+    W('미용실','miyongsil','hair salon',['salon','beauty salon']),W('가깝다','gakkapda','near',['close']),W('멀다','meolda','far'),W('오른쪽','oreunjjok','right'),W('왼쪽','oenjjok','left'),W('지하철역','jihacheolyeok','subway station',['metro station','station'])]),{scene:'street'}),
   ST('광장시장','Gwangjang Market','Order street food and pay','cook',[
    TURN('What can I get you?','뭐 드릴까요?','mwo deurilkkayo?','Order two rolls of gimbap.',
     [C('김밥 두 줄 주세요','gimbap du jul juseyo','Two rolls of gimbap, please.',1),C('김밥 한 줄 주세요','gimbap han jul juseyo','One roll of gimbap, please.'),C('김밥 세 줄 주세요','gimbap se jul juseyo','Three rolls of gimbap, please.')]),
@@ -944,16 +953,7 @@ const ROUTES={
    TURN('Enjoy! Do you need a picnic mat?','맛있게 드세요! 돗자리 필요하세요?','masitge deuseyo! dotjari piryohaseyo?','Say no thanks, you already have one.',
     [C('아니요, 있어요. 감사합니다','aniyo, isseoyo. gamsahamnida','No, I have one. Thank you.',1),C('네, 두 개 주세요','ne, du gae juseyo','Yes, two please.'),C('아니요, 없어요','aniyo, eopseoyo','No, I do not have one.')])],
    [W('한강','hangang','Han River'),W('공원','gongwon','park'),W('강','gang','river'),W('벤치','benchi','bench'),W('돗자리','dotjari','picnic mat',['mat','picnic blanket']),
-    W('치킨','chikin','fried chicken',['chicken']),W('맥주','maekju','beer'),W('배달','baedal','delivery'),W('자전거','jajeongeo','bicycle',['bike']),W('노을','noeul','sunset',['evening glow'])]),
-  Object.assign(ST('주택가','Residential Street','Ask a passerby for directions','vendor',[
-   TURN('Hello! Can I help you?','안녕하세요! 도와 드릴까요?','annyeonghaseyo! dowa deurilkkayo?','Ask where the subway station is.',
-    [C('저기요, 지하철역이 어디예요?','jeogiyo, jihacheolyeogi eodiyeyo','Excuse me, where is the subway station?',1),C('저기요, 약국이 어디예요?','jeogiyo, yakgugi eodiyeyo','Excuse me, where is the pharmacy?'),C('저기요, 이름이 뭐예요?','jeogiyo, ireumi mwoyeyo','Excuse me, what is your name?')]),
-   TURN('Go straight, then turn right at the convenience store.','직진하다가 편의점에서 오른쪽으로 가세요.','jikjinhadaga pyeonuijeomeseo oreunjjogeuro gaseyo.','Ask if it is far.',
-    [C('멀어요?','meoreoyo','Is it far?',1),C('비싸요?','bissayo','Is it expensive?'),C('맛있어요?','masisseoyo','Is it delicious?')]),
-   TURN('No, it is about five minutes on foot.','아니요, 걸어서 오 분쯤 걸려요.','aniyo, georeoseo o bun jjeum geollyeoyo.','Say thank you.',
-    [C('감사합니다','gamsahamnida','Thank you.',1),C('처음 뵙겠습니다','cheoeum boepgetseumnida','Nice to meet you (first time).'),C('맛있어요','masisseoyo','It is delicious.')])],
-   [W('길','gil','road',['street','way']),W('주택가','jutaekga','residential area',['residential street','neighborhood']),W('편의점','pyeonuijeom','convenience store',['convenience shop']),W('약국','yakguk','pharmacy',['drugstore']),
-    W('미용실','miyongsil','hair salon',['salon','beauty salon']),W('가깝다','gakkapda','near',['close']),W('멀다','meolda','far'),W('오른쪽','oreunjjok','right'),W('왼쪽','oenjjok','left'),W('지하철역','jihacheolyeok','subway station',['metro station','station'])]),{scene:'street'})
+    W('치킨','chikin','fried chicken',['chicken']),W('맥주','maekju','beer'),W('배달','baedal','delivery'),W('자전거','jajeongeo','bicycle',['bike']),W('노을','noeul','sunset',['evening glow'])])
  ]},
  jeju:{title:'JEJU · 제주',stations:[
   ST('제주공항','Jeju Airport','Rent a car and ask for a taxi','driver',[
