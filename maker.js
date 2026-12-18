@@ -11,24 +11,42 @@
   function toRgb(h,s,l){const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;let r=0,g=0,b=0;
     if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c,x];else if(h<240)[r,g,b]=[0,x,c];else if(h<300)[r,g,b]=[x,0,c];else[r,g,b]=[c,0,x];
     return[(r+m)*255,(g+m)*255,(b+m)*255]}
+  /* classify pixels (skin / hair / hair highlight / hair outline / outfit), then recolor each class */
   function tf(d,g,L,W,Hh){
-    const isSkin=(x,y)=>{if(x<0||y<0||x>=W||y>=Hh)return false;const j=(y*W+x)*4;if(d0[j+3]<8)return false;const [h,s,l]=toHsl(d0[j]/255,d0[j+1]/255,d0[j+2]/255);return l>.62&&s>.3&&(h<=42||h>=345)};
-    const d0=g==='m'?Uint8ClampedArray.from(d):d;
-    const H=HAIR[L.h],S=SKIN[L.s],O=OUT[L.o];
-    const feat=(x,y)=>{let n=0;[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,2]].forEach(([a,b])=>{if(isSkin(x+a,y+b))n++});return n>=3};
-    for(let i=0;i<d.length;i+=4){
-      if(d[i+3]<8)continue;
-      const [h,s,l]=toHsl(d[i]/255,d[i+1]/255,d[i+2]/255);let out=null;
-      if(l>.62&&l<.96&&s>.35&&(h<=42||h>=345)){ if(S.dl||S.ds)out=toRgb(h,clamp(s+(S.ds||0)),clamp(l+S.dl)) }
-      else if(g==='m'&&H.h!==undefined&&s<.12&&l>.115&&l<.3&&((i/4/W)|0)<Hh*.5&&!feat((i/4)%W|0,(i/4/W)|0)){ out=toRgb(H.h,H.s,clamp(H.l+(l-.2)*.9)) }
-      else if(H.h!==undefined&&l>.06&&l<.44&&s>.06&&s<.36&&(h<=48||h>=335)){ out=toRgb(H.h,H.s,clamp(H.l+(l-.2)*.9)) }
-      else if(O.h!==undefined){
-        if(g==='m'&&s>=.12&&h>=190&&h<=250&&l<.55&&l>.15)out=toRgb(O.h,Math.max(s,.4),l);
-        else if(g==='f'&&l>.82&&s<.3)out=toRgb(O.h,.5,clamp(l*.97));
-        else if(g==='f'&&h>=190&&h<=245&&s>.08&&l>.45&&l<.9)out=toRgb(O.h,Math.max(s,.35),l);
-      }
-      if(out){d[i]=out[0];d[i+1]=out[1];d[i+2]=out[2]}
+    const H=HAIR[L.h],S=SKIN[L.s],O=OUT[L.o],N=W*Hh;
+    const hh=new Float32Array(N),ss=new Float32Array(N),ll=new Float32Array(N),cls=new Uint8Array(N),op=new Uint8Array(N);
+    for(let p=0;p<N;p++){const i=p*4;if(d[i+3]<8)continue;op[p]=1;const v=toHsl(d[i]/255,d[i+1]/255,d[i+2]/255);hh[p]=v[0];ss[p]=v[1];ll[p]=v[2]}
+    /* 1 skin  2 hair  3 outfit  4 male neutral hair (needs check)  */
+    for(let p=0;p<N;p++){if(!op[p])continue;const h=hh[p],s=ss[p],l=ll[p],y=(p/W)|0;
+      if(l>.5&&l<.96&&s>.35&&(h<=42||h>=345))cls[p]=1;
+      else if(l>.06&&l<.44&&s>.06&&s<.36&&(h<=48||h>=335))cls[p]=2;
+      else if(g==='m'&&s<.12&&l>.115&&l<.3&&y<Hh*.5)cls[p]=4;
+      else if(g==='m'&&s>=.12&&h>=190&&h<=250&&l<.55&&l>.15)cls[p]=3;
+      else if(g==='f'&&l>.82&&s<.3)cls[p]=3;
+      else if(g==='f'&&h>=190&&h<=245&&s>.08&&l>.45&&l<.9)cls[p]=3;
     }
+    const cnt=(p,c,r)=>{const x=p%W,y=(p/W)|0;let n=0;for(let dy=-r;dy<=r;dy++){const yy=y+dy;if(yy<0||yy>=Hh)continue;for(let dx=-r;dx<=r;dx++){const xx=x+dx;if(xx<0||xx>=W)continue;if(cls[yy*W+xx]===c)n++}}return n};
+    /* male neutral hair: keep only the big connected region (eyes and shoes are small separate blobs) */
+    {const lab=new Int32Array(N),sizes=[0];let n=0;
+      for(let p0=0;p0<N;p0++){if(cls[p0]!==4||lab[p0])continue;n++;let sz=0;const st=[p0];lab[p0]=n;
+        while(st.length){const p=st.pop();sz++;const x=p%W,y=(p/W)|0;
+          for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=Hh)continue;const q=yy*W+xx;if(cls[q]===4&&!lab[q]){lab[q]=n;st.push(q)}}}
+        sizes[n]=sz}
+      const big=Math.max(0,...sizes);
+      for(let p=0;p<N;p++){if(cls[p]===4)cls[p]=sizes[lab[p]]>=big*.25?2:0}}
+    /* hair highlights (lighter strands) + hair outline (dark edge next to hair) */
+    const extra=new Uint8Array(N);
+    if(H.h!==undefined){
+      for(let p=0;p<N;p++){if(!op[p]||cls[p])continue;const l=ll[p],s=ss[p],h=hh[p],y=(p/W)|0;
+        if(l>.3&&l<.78&&s<.42&&(h<=48||h>=335||s<.1)&&y<Hh*.7&&cnt(p,2,2)>=5)extra[p]=2;
+        else if(l<.14){const nh=cnt(p,2,2);if(nh>=3&&nh>=cnt(p,1,2))extra[p]=5}}
+    }
+    for(let p=0;p<N;p++){const c=cls[p]||extra[p];if(!c)continue;const i=p*4,h=hh[p],s=ss[p],l=ll[p];let o=null;
+      if(c===1){if(S.dl||S.ds)o=toRgb(h,clamp(s+(S.ds||0)),clamp(l+S.dl))}
+      else if(c===2){if(H.h!==undefined)o=toRgb(H.h,H.s,clamp(H.l+(l-.2)*.75,.02,.92))}
+      else if(c===5){o=toRgb(H.h,Math.min(H.s,.55),clamp(H.l*.38,.03,.3))}
+      else if(c===3&&O.h!==undefined){o=g==='m'?toRgb(O.h,Math.max(s,.4),l):(l>.82&&s<.3?toRgb(O.h,.5,clamp(l*.97)):toRgb(O.h,Math.max(s,.35),l))}
+      if(o){d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2]}}
   }
   const cache=new Map(),key=v=>{const m=/assets\/((?:hero|emo)-[a-z0-9-]+)\.png/.exec(String(v));return m?m[1]:null};
   const desc=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
