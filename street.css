@@ -33,3 +33,11 @@
 .route.dense .card-i{padding:6px 10px}
 .route.dense .lve{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .route.dense .lvn{font-size:11px}
+/* multiple-choice answers for the word game */
+#opts{width:100%;display:flex;flex-direction:column;gap:8px;padding:10px 14px 22px;background:#0b1e4a}
+#opts .opt{display:flex;align-items:center;gap:12px;height:50px;padding:0 14px;background:#fff7e0;color:var(--navy);border:0;font-family:var(--f-sans);font-weight:800;font-size:18px;text-align:left;cursor:pointer;box-shadow:0 0 0 3px var(--navy),0 5px 0 3px var(--navy)}
+#opts .opt i{flex:none;font-style:normal;font-family:var(--f-en);font-size:11px;background:var(--navy);color:#ffd35c;width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+#opts .opt:active{transform:translateY(3px)}
+#opts .opt.bad{background:#f4b9bf;color:#8a2331;opacity:.7;text-decoration:line-through}
+#field .card.tgt{outline:3px solid #ffd35c;outline-offset:3px}
+#info{min-height:56px}

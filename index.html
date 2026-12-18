@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <link rel="stylesheet" href="hangul.css?v=1">
 <link rel="stylesheet" href="maker.css?v=2">
-<link rel="stylesheet" href="street.css?v=15">
+<link rel="stylesheet" href="street.css?v=16">
 <style>
 :root{
   --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
@@ -571,8 +571,9 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
     </div>
     <div id="hud2"><div id="hearts"></div><div id="slowb">SLOW 8s</div><div id="wordc">WORD 0/20</div></div>
     <div id="field"><div id="mate" aria-hidden="true"><img id="mimg" src="assets/emo-0.png?v=1" alt=""><img id="mtw" src="assets/emo-6b.png?v=1" alt=""><img id="msl" src="assets/emo-6s1.png?v=1" alt=""><img id="msr" src="assets/emo-6s0.png?v=1" alt=""></div><div id="combo"></div><div id="center"></div><div id="danger"></div></div>
-    <div id="info" class="empty">Type the English meaning · 영어 뜻을 입력하세요</div>
-    <div id="inrow">
+    <div id="info" class="empty">Pick the meaning · 알맞은 뜻을 고르세요</div>
+    <div id="opts"></div>
+    <div id="inrow" style="display:none">
       <input id="ans" type="text" aria-label="Type the English meaning" placeholder="English meaning…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
       <button class="btn" id="enter" data-act="enter" aria-label="Submit answer">ENTER</button>
     </div>
@@ -1347,8 +1348,8 @@ function startGame(li){
        live(){return this.cards.filter(c=>c.state==='live')}};
     const lb=$('#lvb');lb.style.background=lv.color;lb.textContent=`${lv.badge[0]} ${lv.badge[1]}`;
     $('#combo').className='';$('#combo').textContent='';mateSet('');
-    $('#info').className='empty';$('#info').textContent='Type the English meaning · 영어 뜻을 입력하세요';
-    inp.value='';setHearts();hud();
+    $('#info').className='empty';$('#info').textContent='Pick the meaning · 알맞은 뜻을 고르세요';
+    inp.value='';setHearts();hud();$('#opts').innerHTML='';
     const plays=lsj('kq.plays',{});plays[`${curMode}.${li}`]=(plays[`${curMode}.${li}`]||0)+1;ls('kq.plays',JSON.stringify(plays));
     cancelAnimationFrame(G.raf);G.t0=0;G.raf=requestAnimationFrame(tick);
   });
@@ -1398,7 +1399,7 @@ function tick(ts){
       if(c.p>=1){c.y=FH-c.ch-DANGER_H-2;c.pos.style.transform=`translate(${c.x}px,${c.y}px)`;miss(c);if(G.over)break;continue}
       c.y=-c.ch+c.p*(FH-DANGER_H-2);c.pos.style.transform=`translate(${c.x}px,${c.y}px)`;
     }
-    hud();
+    hud();if(window.curTarget&&curTarget()!==G.tgt)refreshOpts();
   }
   G.raf=requestAnimationFrame(tick);
 }
@@ -1419,12 +1420,12 @@ function miss(c){
   c.state='dying';G.lives--;G.combo=0;G.handled++;$('#combo').className='';addReview(c.w.k,c.w.r,c.w.m);
   c.el.classList.add('miss');c.el.insertAdjacentHTML('beforeend',`<div class="ans">${esc(c.w.m)}</div>`);
   field.classList.remove('shake');void field.offsetWidth;field.classList.add('shake');
-  mateSet('bad');info(c.w);setHearts();retire(c,1000);afterHandle();
+  mateSet('bad');info(c.w);setHearts();retire(c,1000);afterHandle();window.refreshOpts&&refreshOpts();
 }
-function correct(c){
+function correct(c,mult){mult=mult||1;
   c.state='dying';G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);G.correct++;G.handled++;
   const chars=c.w.k.replace(/[^가-힣]/g,'').length;
-  let pts=100+chars*10+(G.combo-1)*10;if(c.glow)pts*=2;G.score+=pts;
+  let pts=100+chars*10+(G.combo-1)*10;if(c.glow)pts*=2;pts=Math.round(pts*mult);G.score+=pts;
   c.el.classList.remove('glow');c.el.classList.add('ok');c.el.insertAdjacentHTML('beforeend',`<div class="ans" style="background:#2f8f4e">${esc(c.w.m)}</div>`);
   floatText('+'+pts,c.x+c.cw/2-30,Math.max(10,c.y),c.glow?'#ffe34a':'#fff');
   const cb=$('#combo');
@@ -1434,7 +1435,7 @@ function correct(c){
     let r=Math.random()<.5?'heart':'slow';if(r==='heart'&&G.lives>=LIVES)r='slow';
     if(r==='heart'){G.lives++;setHearts();center('♥ +1')}else{G.slow=SLOW_MS;center('SLOW!')}
   }
-  retire(c,560);afterHandle();
+  retire(c,560);afterHandle();window.refreshOpts&&refreshOpts();
 }
 function trySubmit(force){
   if(!G||G.over)return;
@@ -1657,5 +1658,6 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="hangul.js?v=1"></script>
 <script src="maker.js?v=7"></script>
 <script src="street.js?v=10"></script>
+<script src="opts-part.js?v=1"></script>
 </body>
 </html>
