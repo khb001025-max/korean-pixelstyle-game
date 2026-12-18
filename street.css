@@ -14,3 +14,6 @@
 #s-talk[data-bg=hongdae]{background:linear-gradient(rgba(8,14,40,.3),rgba(8,14,40,.1)),url(assets/bg-hongdae.webp?v=1) center/cover no-repeat,#2a4a8a}
 #s-talk[data-bg=gyeongbok]{background:linear-gradient(rgba(8,14,40,.25),rgba(8,14,40,.1)),url(assets/bg-gyeongbok.webp?v=1) center/cover no-repeat,#2a4a8a}
 #s-talk[data-bg=itaewon]{background:linear-gradient(rgba(8,14,40,.2),rgba(8,14,40,.05)),url(assets/bg-itaewon.webp?v=2) center/cover no-repeat,#5a7ac0}
+#stmark{position:absolute;top:238px;transform:translateX(-50%);background:#ffd35c;color:#0b1e4a;font-family:var(--f-sans);font-weight:800;font-size:13px;padding:3px 9px;border:3px solid #0b1e4a;box-shadow:0 3px 0 #0b1e4a;animation:stb .7s steps(2) infinite;white-space:nowrap;display:none;z-index:3}
+@keyframes stb{50%{margin-top:-6px}}
+#sttip{position:absolute;transform:translateX(-50%);background:rgba(11,30,74,.92);color:#fff;font-family:var(--f-sans);font-weight:800;font-size:12px;padding:4px 8px;border:2px solid #fff;white-space:nowrap;display:none;z-index:3;pointer-events:none}
