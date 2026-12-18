@@ -45,3 +45,10 @@
 #verbox{display:none!important}
 #vertag{cursor:pointer;pointer-events:auto;padding:6px 8px;background:rgba(11,30,74,.55);border:2px solid #fff}
 #vertag::after{content:"  ▸ MAP";color:#ffd35c}
+
+/* very long routes (Seoul 13): tighter rows + scroll if still too tall */
+.route.dense.many{gap:5px;margin-top:10px;max-height:640px;overflow-y:auto;padding-right:6px;scrollbar-width:thin}
+.route.dense.many .node{width:32px;height:32px;font-size:12px}
+.route.dense.many .card-i{padding:3px 10px}
+.route.dense.many .st{gap:10px}
+.route.dense.many::before{display:none}
