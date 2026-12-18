@@ -1174,7 +1174,7 @@ function buildLevels(){
       ${open?'<div class="arrow">▶</div>':'<div class="lock">LOCK</div>'}`;
     b.onclick=()=>{if(open)startGame(i)};L.appendChild(b)});
 }
-function pickMode(id){curMode=id;MODES[id].travel?go('map',buildMap):go('level',buildLevels)}
+function pickMode(id){window.mapFromWorld=false;curMode=id;MODES[id].travel?go('map',buildMap):go('level',buildLevels)}
 
 /* =====================================================================
    SKILL SELECT · HANGUL BASICS · LEVEL TEST
@@ -1628,8 +1628,8 @@ document.addEventListener('click',e=>{
   else if(a==='charback'||a==='mkback'){const r=window.mkReturn;window.mkReturn=null;go(r?'settings':'title')}
   else if(a==='mkdone')mkDone();
   else if(a==='mkrand')mkRandom();
-  else if(a==='ver'){const v=b.dataset.v;go('home',()=>{setVer(v);homeEnter()})}
-  else if(a==='back'){screen==='mode'?go('skill',buildSkill):selBack()}
+  else if(a==='ver'){const v=b.dataset.v;window.mapFromWorld=true;go('map',()=>{setVer(v);curMode={korea:'real',jeju:'realjeju',busan:'realbusan'}[v];buildMap()})}
+  else if(a==='back'){if(screen==='map'&&window.mapFromWorld){window.mapFromWorld=false;go('worldmap');return}screen==='mode'?go('skill',buildSkill):selBack()}
   else if(a==='worldmap')go('worldmap');
   else if(a==='worldback')go('home',homeEnter);
   else if(a==='quit')quit();
