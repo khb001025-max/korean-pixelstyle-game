@@ -10,3 +10,4 @@
 
 /* ===== station backgrounds for the talk screen ===== */
 #s-talk[data-bg=airport]{background:url(assets/bg-airport.webp?v=1) 60% bottom/auto 440px no-repeat,linear-gradient(#161c2a,#1b2431)}
+#s-talk[data-bg=myeongdong]{background:linear-gradient(rgba(8,14,40,.35),rgba(8,14,40,.15)),url(assets/bg-myeongdong.webp?v=1) center/cover no-repeat,#0b1230}
