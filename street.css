@@ -41,3 +41,7 @@
 #opts .opt.bad{background:#f4b9bf;color:#8a2331;opacity:.7;text-decoration:line-through}
 #field .card.tgt{outline:3px solid #ffd35c;outline-offset:3px}
 #info{min-height:56px}
+/* region is chosen on the Korea map only: hide the JEJU/BUSAN version buttons on the title */
+#verbox{display:none!important}
+#vertag{cursor:pointer;pointer-events:auto;padding:6px 8px;background:rgba(11,30,74,.55);border:2px solid #fff}
+#vertag::after{content:"  ▸ MAP";color:#ffd35c}
