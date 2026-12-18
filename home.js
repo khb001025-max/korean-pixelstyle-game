@@ -98,17 +98,29 @@
   addEventListener('blur',()=>keys.clear());
 
   /* ---- bag ---- */
+  const BW=1094,BH=1228,SC=[122,352,573,789],SW=[182,174,169,182],SR=[264,494,715,932],SH=[180,173,170,175];
+  const ITEMS=[{id:'passport',n:'PASSPORT',d:'여권 · Stamps from every city you visit.',img:'it-passport.png'},{id:'review',n:'REVIEW NOTE',d:'복습 노트 · Words you missed.',img:'it-review.png'}];
+  let bagSel='passport';
+  function bagInfo(id){
+    const it=ITEMS.find(i=>i.id===id)||ITEMS[0];let h=`<div class="bi-h"><img src="assets/${it.img}?v=1" alt=""><div><b>${it.n}</b><span>${it.d}</span></div></div><div class="bi-b">`;
+    if(it.id==='passport'){
+      [['SEOUL · 서울','real'],['JEJU · 제주','realjeju'],['BUSAN · 부산','realbusan']].forEach(([n,m])=>{const tot=MODES[m].levels.length,got=Math.min(tot,+ls('kq.unlock.'+m)||0);
+        h+=`<div class="bag-row"><span>${n}</span><span class="stamps">${Array.from({length:tot},(_,i)=>`<i class="${i<got?'on':''}"></i>`).join('')}</span><em>${got}/${tot}</em></div>`});
+    }else{
+      const l=lsj('kq.review',[]);
+      h+=l.length?l.slice(0,40).map(x=>`<div class="rv"><span class="k">${esc(x.k)}</span> <span class="e">${esc(x.en)}</span></div>`).join(''):'<div class="bag-empty">No mistakes yet. Nice!</div>';
+    }
+    return h+'</div>';
+  }
   window.buildBag=function(){
-    const R=[['SEOUL · 서울','real'],['JEJU · 제주','realjeju'],['BUSAN · 부산','realbusan']];
-    let h='<div class="bag-sec"><b>PASSPORT STAMPS</b>';
-    R.forEach(([n,id])=>{const tot=MODES[id].levels.length,got=Math.min(tot,+ls('kq.unlock.'+id)||0);
-      h+=`<div class="bag-row"><span>${n}</span><span class="stamps">${Array.from({length:tot},(_,i)=>`<i class="${i<got?'on':''}"></i>`).join('')}</span><em>${got}/${tot}</em></div>`});
-    h+='</div><div class="bag-sec"><b>REVIEW NOTES</b>';
-    const list=lsj('kq.review',[]);
-    h+=list.length?'<div class="bag-list">'+list.slice(0,40).map(x=>`<div><span class="k">${esc(x.k)}</span> <span class="e">${esc(x.en)}</span><br><small>${esc(x.r)}</small></div>`).join('')+'</div>':'<div class="bag-empty">No mistakes yet. Nice!</div>';
-    h+='</div>';
-    $('#bag-body').innerHTML=h;
+    let s='';
+    for(let r=0;r<4;r++)for(let c=0;c<4;c++){const idx=r*4+c,it=ITEMS[idx];
+      s+=`<button class="slot${it&&it.id===bagSel?' sel':''}" data-slot="${it?it.id:''}" style="left:${SC[c]/BW*100}%;top:${SR[r]/BH*100}%;width:${SW[c]/BW*100}%;height:${SH[r]/BH*100}%">${it?`<img src="assets/${it.img}?v=1" alt="${it.n}">`:''}</button>`}
+    $('#bag-body').innerHTML=`<div id="bag-info"></div><div id="bag-pack"><img src="assets/bag-ui.png?v=1" alt="">${s}</div>`;
+    $('#bag-info').innerHTML=bagInfo(bagSel);
   };
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.slot');if(!b||!b.dataset.slot)return;bagSel=b.dataset.slot;
+    document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('sel',s===b));$('#bag-info').innerHTML=bagInfo(bagSel)});
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
     if(a==='hmap')go('worldmap');
