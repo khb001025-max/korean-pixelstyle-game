@@ -380,7 +380,7 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
 #talkprog{font-family:var(--f-en);font-size:10px;color:#fff;text-shadow:2px 2px 0 var(--navy);min-width:52px;text-align:right}
 #npcrow{width:100%;display:flex;gap:14px;padding:30px 18px 0;align-items:flex-start}
 #npcav{flex:none;width:100px;height:130px;background:var(--navy);display:flex;align-items:flex-end;justify-content:center;box-shadow:0 0 0 4px #1d3a86,inset 0 -6px 0 #162c68}
-#npcav img{width:80px;image-rendering:pixelated;animation:bob 2.4s ease-in-out infinite}
+#npcav img{height:122px;width:auto;max-width:96px;object-fit:contain;image-rendering:pixelated;animation:bob 2.4s ease-in-out infinite}
 #bubble{position:relative;flex:1;min-height:130px;background:var(--cream);padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:4px;
   box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),inset 0 -4px 0 #e9d9a8}
 #bubble::before{content:'';position:absolute;left:-14px;top:30px;border:8px solid transparent;border-right:10px solid var(--navy)}
@@ -1440,7 +1440,7 @@ function startTalk(li){
   T={li,st,i:0,mistakes:0,answered:false};
   go('talk',()=>{
     $('#talkst').textContent=`STOP ${li+1} · ${st.ko}`;
-    $('#npcimg').src=spr('person',8,NPC[st.npc]);
+    $('#npcimg').src='assets/npc-'+st.npc+'.png?v=1';
     renderTurn();
   });
 }
