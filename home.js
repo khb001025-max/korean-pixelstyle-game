@@ -29,10 +29,10 @@
     <div id="home-room"><img id="home-roomimg" src="assets/home-room.png?v=1" alt="Your room"><div id="home-hero"><img id="home-heroimg" alt=""></div><img id="home-case" src="assets/home-suitcase.png?v=1" alt=""></div>
     <div id="home-msg"><b>WELCOME HOME</b><span>오늘도 한국어 공부해요!</span></div>
     <nav id="home-menu" aria-label="Home menu">
-      <button class="hm" data-act="hmap"><i>🗺️</i><span>MAP</span></button>
-      <button class="hm" data-act="hbag"><i>🎒</i><span>BAG</span></button>
-      <button class="hm" data-act="hstudy"><i>📖</i><span>STUDY</span></button>
-      <button class="hm set" data-act="hset"><i>⚙️</i><span>SETTINGS</span></button>
+      <button class="hm" data-act="hmap"><i><img src="assets/pin.png?v=2" alt=""></i><span>MAP</span></button>
+      <button class="hm" data-act="hbag"><i><img src="assets/ic-bag.png?v=1" alt=""></i><span>BAG</span></button>
+      <button class="hm" data-act="hstudy"><i><img src="assets/ic-study.png?v=1" alt=""></i><span>STUDY</span></button>
+      <button class="hm set" data-act="hset"><i><img src="assets/ic-setting.png?v=1" alt=""></i><span>SETTINGS</span></button>
     </nav>
   </section>
   <section class="screen" id="s-bag">
