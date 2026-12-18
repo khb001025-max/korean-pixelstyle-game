@@ -83,3 +83,11 @@
 #bag-info .stamps i{background:#f7e6d6;box-shadow:0 0 0 2px #4a2c28}
 .rv .e{color:#9a6a5a}
 #bag-pack{width:320px;height:480px;margin:0 auto}
+
+/* ===== BAG v4: blue suitcase ===== */
+#bag-info{background:#dbe9f5;color:#1f3550;box-shadow:0 0 0 3px #1f3550,inset 0 0 0 3px #7fa8cc,inset 0 0 0 5px #eef5fb,inset 0 -8px 0 rgba(90,130,175,.25)}
+#bag-info .bag-row{color:#1f3550}
+#bag-info .stamps i{background:#eef5fb;box-shadow:0 0 0 2px #1f3550}
+#bag-info .stamps i.on{background:#ff7a00}
+.rv .e{color:#4f7195}
+#bag-pack{height:478px}

@@ -98,7 +98,7 @@
   addEventListener('blur',()=>keys.clear());
 
   /* ---- bag ---- */
-  const BW=829,BH=1243,SC=[86,259,432,606],SW=[143,143,142,141],SR=[367,541,717,892],SH=[142,143,143,144];
+  const BW=835,BH=1247,SC=[87,261,433,607],SW=[142,141,142,141],SR=[368,543,718,894],SH=[141,142,141,143];
   const ITEMS=[{id:'passport',n:'PASSPORT',d:'여권 · Stamps from every city you visit.',img:'it-passport.png'},{id:'review',n:'REVIEW NOTE',d:'복습 노트 · Words you missed.',img:'it-review.png'}];
   let bagSel='passport';
   function bagInfo(id){
@@ -116,7 +116,7 @@
     let s='';
     for(let r=0;r<4;r++)for(let c=0;c<4;c++){const idx=r*4+c,it=ITEMS[idx];
       s+=`<button class="slot${it&&it.id===bagSel?' sel':''}" data-slot="${it?it.id:''}" style="left:${SC[c]/BW*100}%;top:${SR[r]/BH*100}%;width:${SW[c]/BW*100}%;height:${SH[r]/BH*100}%">${it?`<img src="assets/${it.img}?v=1" alt="${it.n}">`:''}</button>`}
-    $('#bag-body').innerHTML=`<div id="bag-info"></div><div id="bag-pack"><img src="assets/bag-ui.png?v=3" alt="">${s}</div>`;
+    $('#bag-body').innerHTML=`<div id="bag-info"></div><div id="bag-pack"><img src="assets/bag-ui.png?v=4" alt="">${s}</div>`;
     $('#bag-info').innerHTML=bagInfo(bagSel);
   };
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.slot');if(!b||!b.dataset.slot)return;bagSel=b.dataset.slot;
