@@ -17,18 +17,27 @@ const GROUPS=[
  'school|hospital|bank|shop|store|market|restaurant|cafe|hotel|library|park|station|airport|post office|pharmacy|company|office|church|museum|theater|supermarket|convenience store|salon',
  'bus|subway|train|taxi|plane|airplane|car|bicycle|bike|ship|boat|ferry|ticket|road|bridge|station|stop|bus stop|parking lot',
  'rice|bread|noodles|soup|meat|beef|pork|chicken|fish|egg|kimchi|salad|vegetable|fruit|apple|banana|grape|orange|tangerine|strawberry|watermelon|pear|peach|snack|dessert|cake|ice cream|cookie',
- 'water|tea|coffee|juice|milk|beer|wine|soju|soda|cola|drink|alcohol|americano|latte',
+ 'water|tea|coffee|juice|milk|beer|wine|soju|soda|cola|alcohol|americano|latte|iced americano|tangerine juice',
  'today|tomorrow|yesterday|now|later|morning|afternoon|evening|night|day|week|month|year|time|hour|minute|always|sometimes|never|often|soon|early|late|weekend',
  'one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|ten thousand|zero|first|second|third|half|many|few|all|some',
  'red|blue|yellow|green|white|black|pink|purple|orange|brown|gray|grey|color',
  'head|face|eye|eyes|nose|mouth|ear|ears|hand|hands|foot|feet|arm|leg|body|hair|teeth|tooth|stomach|back|heart',
  'big|small|long|short|tall|high|low|many|few|heavy|light|fast|slow|new|old|young|hot|cold|warm|cool|cheap|expensive|near|far|wide|narrow',
- 'eat|drink|sleep|wake up|go|come|see|look|watch|listen|hear|speak|say|talk|read|write|study|learn|teach|work|rest|play|walk|run|sit|stand|buy|sell|give|take|meet|wait|call|open|close|do|make|use|ask|answer',
+ 'eat|drink|cook|taste|bite|swallow|be full|be hungry',
+ 'go|come|walk|run|arrive|leave|return|enter|exit|go in|go out|go up|go down|climb|get off|get on|ride|pass',
+ 'see|look|watch|listen|hear|look at|show|find|search',
+ 'speak|say|talk|tell|ask|answer|call|shout|explain|reply|greet',
+ 'buy|sell|pay|give|take|receive|borrow|lend|rent|order|bring|send',
+ 'open|close|turn on|turn off|push|pull|put|hold|carry|throw|cut|wash|clean',
+ 'sit|stand|sleep|wake up|rest|lie down|stay|wait|live',
+ 'study|learn|teach|read|write|draw|remember|forget|know|understand|think',
+ 'work|play|do|make|use|meet|start|finish|begin|end|try|like to|want|need|can',
  'love|like|hate|happy|sad|angry|tired|sleepy|hungry|full|thirsty|sick|fun|funny|boring|scared|lonely|excited|surprised|worried',
  'sun|moon|star|sky|cloud|rain|snow|wind|fog|weather|spring|summer|autumn|fall|winter|sea|ocean|mountain|river|lake|beach|island|tree|flower|forest',
- 'dog|cat|bird|fish|horse|cow|pig|rabbit|tiger|bear|mouse|animal|seagull|dolphin',
+ 'dog|cat|puppy|kitten|bird|fish|horse|cow|pig|rabbit|tiger|bear|mouse|animal|seagull|dolphin|wolf|fox',
  'phone|computer|tv|television|camera|radio|bag|umbrella|key|watch|glasses|hat|shoes|clothes|shirt|pants|skirt|dress|jacket|socks|coat|money|card|passport|wallet',
- 'left|right|front|back|up|down|inside|outside|here|there|where|east|west|south|north|straight|next to|near',
+ 'left|right|front|back|up|down|inside|outside|straight|next to|east|west|south|north',
+ 'here|there|over there|where|nearby|around',
  'what|who|when|where|why|how|which|how much|how many|what time',
  'beach|sunset|sunrise|wave|waves|sand|sea|sail|port|harbor|lighthouse|pier'
 ].map(g=>new Set(g.split('|')));
@@ -44,7 +53,24 @@ function simW(a,b){
   const wa=x.split(' ').length,wb=y.split(' ').length;if(wa===wb)s+=.5;
   return s;
 }
+const SYNS=[['thank you','thanks'],['mother','mom'],['father','dad'],['tv','television'],['okay','ok'],['bike','bicycle'],['fall','autumn'],['grey','gray'],['police','police officer'],['goodbye','bye'],['i am sorry','i m sorry','sorry'],['car','automobile'],['plane','airplane'],['cafe','coffee shop'],['store','shop'],['sea','ocean'],['mom','mother'],['pants','trousers'],['fruit','fruits']];
+function synKey(n){const r=SYNS.find(s=>s.includes(n));return r?r[0]:n}
+/* same-meaning-group options first (e.g. 감사합니다 → sorry / thank you / hello, 개 → cat / dog / puppy) */
+function groupOpts(w){
+  const ga=gOf(w.m);if(!ga.length)return null;
+  const okN=new Set([w.m,...(w.a||[])].map(n=>synKey(norm(n))));
+  const toks=new Set(norm(w.m).split(' ').filter(t=>t.length>2));
+  const valid=m=>{const n=norm(m);if(!n||okN.has(synKey(n)))return false;if(n.split(' ').some(t=>t.length>2&&toks.has(t)))return false;return true};
+  const isV=/다$/.test(w.k.trim());
+  const fromWords=allWords().filter(c=>c.k!==w.k&&/다$/.test(c.k.trim())===isV&&gOf(c.m).some(i=>ga.includes(i))&&valid(c.m)&&![c.m,...(c.a||[])].some(a=>okN.has(synKey(norm(a))))).map(c=>c.m);
+  const fromGroup=ga.flatMap(i=>[...GROUPS[i]]).filter(valid);
+  const seen=new Set(),all=[];
+  [...fromWords,...fromGroup].forEach(m=>{const k=synKey(norm(m));if(!seen.has(k)){seen.add(k);all.push(m)}});
+  if(all.length<2)return null;
+  return shuffle(all).slice(0,2).map(m=>({m:m.charAt(0)===m.charAt(0).toLowerCase()&&fromWords.indexOf(m)<0?m:m,ok:false}));
+}
 function makeOpts(w,levelWords){
+  const gp=groupOpts(w);if(gp)return shuffle([{m:w.m,ok:true},...gp]);
   const ok=new Set([w.m,...(w.a||[])].map(norm)),inLvl=new Set(levelWords.map(x=>x.k));
   const cand=allWords().filter(c=>c.k!==w.k&&![c.m,...(c.a||[])].map(norm).some(v=>ok.has(v)))
     .map(c=>({c,s:simW(w,c)+(inLvl.has(c.k)?1.2:0)})).sort((p,q)=>q.s-p.s);
