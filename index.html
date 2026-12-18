@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <link rel="stylesheet" href="hangul.css?v=1">
 <link rel="stylesheet" href="maker.css?v=2">
-<link rel="stylesheet" href="street.css?v=5">
+<link rel="stylesheet" href="street.css?v=6">
 <style>
 :root{
   --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
@@ -27,7 +27,7 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
 
 /* ===== background layers ===== */
 .bgl{position:absolute;inset:-30px;background-size:cover;background-position:center;transition:opacity .5s;image-rendering:pixelated}
-#bg-korea{background-image:url(assets/bg.webp);opacity:1}
+#bg-korea{background-image:url(assets/bg.webp?v=2);opacity:1}
 #bg-jeju{background-image:url(assets/bg-jeju.webp?v=2);opacity:0}
 #bg-busan{background-image:url(assets/bg-busan.webp?v=2);background-position:72% center;opacity:0}
 #stage.ver-jeju #bg-korea,#stage.ver-busan #bg-korea{opacity:0}
@@ -271,7 +271,7 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
 #pr-room{position:absolute;top:0;height:100%;aspect-ratio:1086/1448;left:50%;transform:translateX(-50%);background:url(assets/prologue-room.webp) center/100% 100%;image-rendering:pixelated}
 #pr-tv{position:absolute;left:28.8%;top:35.8%;width:42.7%;height:19.1%;background:#bfe0ff;opacity:0;mix-blend-mode:screen;animation:prtv 1.4s steps(1,end) infinite}
 @keyframes prtv{0%{opacity:.04}30%{opacity:.16}55%{opacity:.07}80%{opacity:.2}}
-#pr-seoul{position:absolute;inset:0;background:url(assets/bg.webp) center/cover;image-rendering:pixelated;display:none}
+#pr-seoul{position:absolute;inset:0;background:url(assets/bg.webp?v=2) center/cover;image-rendering:pixelated;display:none}
 #s-pro.seoul #pr-seoul{display:block}#s-pro.seoul #pr-room{display:none}
 #pr-char{position:absolute;left:50%;bottom:-52px;width:150px;height:250px;margin-left:-75px;z-index:2;animation:prbob 2.4s steps(1,end) infinite}
 #pr-char img{width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;display:block}
@@ -1601,6 +1601,6 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 </script>
 <script src="hangul.js?v=1"></script>
 <script src="maker.js?v=7"></script>
-<script src="street.js?v=4"></script>
+<script src="street.js?v=5"></script>
 </body>
 </html>
