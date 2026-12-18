@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <link rel="stylesheet" href="hangul.css?v=1">
+<link rel="stylesheet" href="maker.css?v=2">
 <style>
 :root{
   --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
@@ -451,6 +452,20 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
     <div class="h2">한국 전체 지도</div>
     <div class="wm" role="img" aria-label="Pixel map of Korea with Seoul tower, palace, mountains, a pagoda, a bridge and Jeju island"><div class="wfx" id="wfx" aria-hidden="true"></div></div>
     <button class="btn back" data-act="worldback">◀ BACK</button>
+  </section>
+
+  <!-- AVATAR MAKER (opens after START) -->
+  <section class="screen" id="s-make">
+    <h1 class="h1k">MAKE YOUR AVATAR</h1>
+    <div class="h2">나만의 캐릭터 만들기</div>
+    <div id="mk-prev"><img id="mk-img" alt=""></div>
+    <div class="mk-row"><b>BODY</b><div><button class="btn small" id="mk-gf" data-act="mkg" data-g="f">FEMALE</button><button class="btn small navy" id="mk-gm" data-act="mkg" data-g="m">MALE</button></div></div>
+    <div class="mk-row"><b>HAIR</b><div id="mk-hair"></div></div>
+    <div class="mk-row"><b>SKIN</b><div id="mk-skin"></div></div>
+    <div class="mk-row"><b>OUTFIT</b><div id="mk-out"></div></div>
+    <button class="btn small navy" id="mk-rand" data-act="mkrand">RANDOM</button>
+    <button class="btn back" data-act="mkback">◀ BACK</button>
+    <button class="btn" id="mk-done" data-act="mkdone">DONE ▶</button>
   </section>
 
   <!-- PROLOGUE -->
@@ -1529,7 +1544,7 @@ function showReview(){
 })();
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='start')go('char');
+  if(a==='start')go('make',mkStart);
   else if(a==='pickhero'){ls('kq.hero',b.dataset.h);go('pro',proStart)}
   else if(a==='prnext')proNext();
   else if(a==='prskip')proEnd();
@@ -1541,7 +1556,9 @@ document.addEventListener('click',e=>{
   else if(a==='lrnlisten')speak(HS.items[HI].k)
   else if(a==='lrnback')go('hangul',buildHangul)
   else if(a==='qquit')Q&&Q.test?go('skill',buildSkill):go('hangul',buildHangul)
-  else if(a==='charback')go('title');
+  else if(a==='charback'||a==='mkback')go('title');
+  else if(a==='mkdone')mkDone();
+  else if(a==='mkrand')mkRandom();
   else if(a==='ver'){const v=b.dataset.v;go('title',()=>setVer(v))}
   else if(a==='back'){screen==='mode'?go('skill',buildSkill):selBack()}
   else if(a==='worldmap')go('worldmap');
@@ -1561,7 +1578,7 @@ document.addEventListener('keydown',e=>{
   if(screen==='title'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('char')}
   else if(e.key==='Escape'){
     if($('#reviewbox').classList.contains('on'))$('#reviewbox').classList.remove('on');
-    else if(screen==='worldmap'||screen==='char')go('title');else if(screen==='mode'||screen==='hangul'||screen==='hq')go('skill',buildSkill);else if(screen==='hql'||screen==='hqbook')go('hq',window.buildHQ);else if(screen==='skill')go('char');else if(screen==='pro'){PRO&&(PRO.timers.forEach(clearTimeout),clearInterval(PRO.typing),PRO=null);go('char')}else if(screen==='learn')go('hangul',buildHangul);else if(screen==='quiz')Q&&Q.test?go('skill',buildSkill):go('hangul',buildHangul);else if(screen==='level'||screen==='map')selBack();else if(screen==='play')quit();
+    else if(screen==='worldmap'||screen==='char'||screen==='make')go('title');else if(screen==='mode'||screen==='hangul'||screen==='hq')go('skill',buildSkill);else if(screen==='hql'||screen==='hqbook')go('hq',window.buildHQ);else if(screen==='skill')go('make',mkStart);else if(screen==='pro'){PRO&&(PRO.timers.forEach(clearTimeout),clearInterval(PRO.typing),PRO=null);go('make',mkStart)}else if(screen==='learn')go('hangul',buildHangul);else if(screen==='quiz')Q&&Q.test?go('skill',buildSkill):go('hangul',buildHangul);else if(screen==='level'||screen==='map')selBack();else if(screen==='play')quit();
     else if(screen==='talk')go('map',buildMap);
     else if(screen==='result')toLevels();
   }
@@ -1571,5 +1588,6 @@ buildStart();setVer(ver);
 window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 </script>
 <script src="hangul.js?v=1"></script>
+<script src="maker.js?v=4"></script>
 </body>
 </html>

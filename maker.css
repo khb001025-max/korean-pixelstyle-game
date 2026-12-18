@@ -1,0 +1,15 @@
+#s-make{justify-content:flex-start}
+#s-make .h1k{margin-top:46px}
+#mk-prev{margin-top:14px;width:230px;height:290px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;
+  background:radial-gradient(ellipse at 50% 85%,rgba(255,255,255,.55),rgba(255,255,255,.12) 70%);box-shadow:0 0 0 4px var(--navy);position:relative}
+#mk-prev::after{content:"";position:absolute;left:25%;right:25%;bottom:10px;height:12px;border-radius:50%;background:rgba(11,30,74,.3)}
+#mk-img{height:250px;max-width:210px;object-fit:contain;image-rendering:pixelated;position:relative;z-index:1}
+.mk-row{display:flex;align-items:center;gap:10px;width:380px;margin-top:16px}
+.mk-row b{width:64px;font-family:var(--f-en);font-size:10px;color:#fff;text-shadow:2px 2px 0 var(--navy)}
+.mk-row div{display:flex;gap:8px;flex-wrap:wrap}
+.mk-sw{width:30px;height:30px;border:0;box-shadow:0 0 0 3px var(--navy);cursor:pointer}
+.mk-sw.on{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--navy)}
+.mk-sw:focus-visible{outline:3px dashed #fff;outline-offset:5px}
+#mk-done{position:absolute;right:22px;bottom:34px}
+#mk-rand{margin-top:20px}
+#s-make .h1k{font-size:19px;white-space:nowrap}
