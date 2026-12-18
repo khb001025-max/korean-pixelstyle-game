@@ -1256,7 +1256,7 @@ const HSTAGES=[
  {id:'s',name:'SYLLABLES',ko:'글자 만들기',en:'Put a consonant and a vowel together',ic:'가',items:toI(HG_S)},
  {id:'w',name:'FIRST WORDS',ko:'첫 단어',en:'Read your first Korean words',ic:'우유',items:toI(HG_W,true),word:true}];
 const hgDone=()=>lsj('kq.hg',{});
-const HK=()=>(ver==='jeju'?'j':'')+(ls('kq.hero')==='m'?'m':'f');
+const HK=()=>(ls('kq.hero')==='m'?'m':'f'); // same character in every region (no Jeju outfit swap)
 const avKind=k=>{const g=HK();return `assets/${MATE[g].img[k]}.png?v=1`};
 function avSet(id,k,hop){const el=$(id);el.src=avKind(k);el.classList.remove('hop');if(hop){void el.offsetWidth;el.classList.add('hop')}}
 function buildHangul(){
