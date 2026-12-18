@@ -24,3 +24,4 @@
 #wfx .lockpin img{image-rendering:pixelated}
 #wm-toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%) scale(.9);background:#14213d;color:#fff;font-family:var(--f-sans);font-weight:800;font-size:15px;padding:12px 18px;border:3px solid #ffd35c;box-shadow:0 4px 0 #000;white-space:nowrap;opacity:0;pointer-events:none;z-index:9;transition:opacity .2s,transform .2s}
 #wm-toast.on{opacity:1;transform:translateX(-50%) scale(1)}
+#s-worldmap .wm{transform:scale(1.2);transform-origin:50% 50%}
