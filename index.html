@@ -1451,7 +1451,7 @@ function startTalk(li){
   T={li,st,i:0,mistakes:0,answered:false};
   go('talk',()=>{
     $('#talkst').textContent=`STOP ${li+1} · ${st.ko}`;
-    $('#npcimg').src='assets/npc-'+st.npc+'.png?v=1';
+    $('#npcimg').src='assets/npc-'+st.npc+'.png?v=3';
     $('#s-talk').dataset.bg=(window.TALKBG||{})[st.ko]||'';$('#s-talk').classList.toggle('street',!!st.scene);window.streetOn&&window.streetOn(!!st.scene);
     renderTurn();
   });
