@@ -1,0 +1,9 @@
+/* ===== Residential street mission (talk screen with a walkable street) ===== */
+#street{display:none}
+#s-talk.street{isolation:isolate;background:url(assets/bg-street.webp?v=1) center bottom/450px auto no-repeat,#17aafa}
+#s-talk.street #street{display:block;position:absolute;left:0;right:0;bottom:0;height:375px;z-index:-1;touch-action:none;cursor:pointer}
+#st-npc,#st-hero{position:absolute;left:0;top:0;height:104px;pointer-events:none;will-change:transform}
+#st-npc img,#st-hero img{height:100%;width:auto;display:block;image-rendering:pixelated;position:relative}
+#st-npc::before,#st-hero::before{content:"";position:absolute;left:10%;right:10%;bottom:-3px;height:9px;border-radius:50%;background:rgba(11,30,74,.3)}
+#st-hero img[src*="hero-f-"],#st-hero img[src*="hero-jf-"]{image-rendering:auto}
+#stkeys{position:absolute;right:10px;top:6px;font-family:var(--f-en);font-size:9px;color:#fff;text-shadow:2px 2px 0 var(--navy);opacity:.9}

@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <link rel="stylesheet" href="hangul.css?v=1">
 <link rel="stylesheet" href="maker.css?v=2">
+<link rel="stylesheet" href="street.css?v=1">
 <style>
 :root{
   --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
@@ -600,6 +601,7 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
     <div id="choices"></div>
     <div id="talkfb"></div>
     <button class="btn" id="talknext" data-act="talknext" style="display:none">NEXT ▶</button>
+    <div id="street" aria-label="Residential street"></div>
   </section>
 
   <!-- RESULT -->
@@ -876,7 +878,16 @@ const ROUTES={
    TURN('Do you need anything else?','더 필요한 거 있으세요?','deo piryohan geo isseuseyo?','Say that is all.',
     [C('이게 다예요','ige dayeyo','That is all.',1),C('이게 뭐예요?','ige mwoyeyo','What is this?'),C('얼마예요?','eolmayeyo','How much is it?')])],
    [W('카페','kape','cafe'),W('음료','eumnyo','drink',['beverage']),W('얼음','eoreum','ice'),W('따뜻하다','ttatteutada','warm',['hot']),W('차갑다','chagapda','cold',['chilly']),
-    W('와이파이','waipai','wi fi',['wifi']),W('비밀번호','bimilbeonho','password'),W('화장실','hwajangsil','bathroom',['restroom','toilet']),W('자리','jari','seat',['spot','place']),W('포장','pojang','takeout',['to go','takeaway','packaging'])])
+    W('와이파이','waipai','wi fi',['wifi']),W('비밀번호','bimilbeonho','password'),W('화장실','hwajangsil','bathroom',['restroom','toilet']),W('자리','jari','seat',['spot','place']),W('포장','pojang','takeout',['to go','takeaway','packaging'])]),
+  Object.assign(ST('주택가','Residential Street','Ask a passerby for directions','vendor',[
+   TURN('Hello! Can I help you?','안녕하세요! 도와 드릴까요?','annyeonghaseyo! dowa deurilkkayo?','Ask where the subway station is.',
+    [C('저기요, 지하철역이 어디예요?','jeogiyo, jihacheolyeogi eodiyeyo','Excuse me, where is the subway station?',1),C('저기요, 약국이 어디예요?','jeogiyo, yakgugi eodiyeyo','Excuse me, where is the pharmacy?'),C('저기요, 이름이 뭐예요?','jeogiyo, ireumi mwoyeyo','Excuse me, what is your name?')]),
+   TURN('Go straight, then turn right at the convenience store.','직진하다가 편의점에서 오른쪽으로 가세요.','jikjinhadaga pyeonuijeomeseo oreunjjogeuro gaseyo.','Ask if it is far.',
+    [C('멀어요?','meoreoyo','Is it far?',1),C('비싸요?','bissayo','Is it expensive?'),C('맛있어요?','masisseoyo','Is it delicious?')]),
+   TURN('No, it is about five minutes on foot.','아니요, 걸어서 오 분쯤 걸려요.','aniyo, georeoseo o bun jjeum geollyeoyo.','Say thank you.',
+    [C('감사합니다','gamsahamnida','Thank you.',1),C('처음 뵙겠습니다','cheoeum boepgetseumnida','Nice to meet you (first time).'),C('맛있어요','masisseoyo','It is delicious.')])],
+   [W('길','gil','road',['street','way']),W('주택가','jutaekga','residential area',['residential street','neighborhood']),W('편의점','pyeonuijeom','convenience store',['convenience shop']),W('약국','yakguk','pharmacy',['drugstore']),
+    W('미용실','miyongsil','hair salon',['salon','beauty salon']),W('가깝다','gakkapda','near',['close']),W('멀다','meolda','far'),W('오른쪽','oreunjjok','right'),W('왼쪽','oenjjok','left'),W('지하철역','jihacheolyeok','subway station',['metro station','station'])]),{scene:'street'})
  ]},
  jeju:{title:'JEJU · 제주',stations:[
   ST('제주공항','Jeju Airport','Rent a car and ask for a taxi','driver',[
@@ -1441,6 +1452,7 @@ function startTalk(li){
   go('talk',()=>{
     $('#talkst').textContent=`STOP ${li+1} · ${st.ko}`;
     $('#npcimg').src='assets/npc-'+st.npc+'.png?v=1';
+    $('#s-talk').classList.toggle('street',!!st.scene);window.streetOn&&window.streetOn(!!st.scene);
     renderTurn();
   });
 }
@@ -1589,5 +1601,6 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 </script>
 <script src="hangul.js?v=1"></script>
 <script src="maker.js?v=7"></script>
+<script src="street.js?v=1"></script>
 </body>
 </html>
