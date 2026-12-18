@@ -43,6 +43,7 @@ Object.assign(W,{'밤':['Night / chestnut','🌙'],'방':['Room','🛏️'],'눈
 const CB=['ㅇ','ㄴ','ㅁ','ㄱ','ㄷ'],CB2=[...CB,'ㄹ','ㅂ','ㅅ','ㅈ','ㅎ'],CB3=[...CB2,'ㅋ','ㅌ','ㅍ','ㅊ'];
 const CD=['ㄲ','ㄸ','ㅃ','ㅆ','ㅉ'];
 const VX=['ㅐ','ㅔ','ㅒ','ㅖ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ','ㅢ'];
+let CS=null;
 const STG=[
  {id:'0-0',name:'Welcome to Hangul',ic:'한',L:[{id:'0-0',title:'Welcome!',tut:1}]},
  {id:'0-1',name:'Hello, Hangul!',ic:'ㅏ',L:[
@@ -93,6 +94,7 @@ const STG=[
   {id:'0-7K',title:'Read Korea',custom2:'read'},
   {id:'0-7L',title:'The Hangul Master Challenge',custom2:'master',master:1}]}
 ];
+CS=STG;
 STG.forEach(s=>s.L.forEach(l=>{l.stage=s;if(l.custom2){l.kc=[...CB3,...CD];l.kv=[...V10,...VX];l.kj=[...JONG.filter(Boolean)]}if(l.nj){l.kc=l.kc||[...CB3,...CD];l.kv=l.kv||[...V10,...VX]}}));
 const ALLC=[...CB3,...CD],ALLV=[...V10,...VX];
 const AMB=new Set(['ㅐ','ㅔ','ㅒ','ㅖ','ㅙ','ㅚ','ㅞ','ㅟ','ㅢ']); /* vowels whose sound is not a reliable single listening target */
@@ -132,7 +134,7 @@ function lstate(ch){const o=DB.l[ch];if(!o||!o.seen)return 'LOCKED';const n=o.ri
   if(o.wrong>=3&&acc<.6)return 'NEEDS REVIEW';if(o.right>=8&&acc>=.85&&o.streak>=3)return 'MASTERED';if(o.right>=3)return 'PRACTICED';return 'DISCOVERED'}
 const lessonDone=id=>!!(DB.s[id]&&DB.s[id].done);
 const stageDone=s=>s.L.every(l=>lessonDone(l.id));
-const stageOpen=i=>i===0||stageDone(STG[i-1]);
+const stageOpen=i=>i===0||stageDone(CS[i-1]);
 const lessonOpen=(s,i)=>i===0||lessonDone(s.L[i-1].id);
 
 /* ---------- helpers ---------- */
@@ -292,6 +294,7 @@ function genCustom(L,focus){
 function genLesson(L,focus){return withExtras(L,genLesson0(L,focus))}
 function genLesson0(L,focus){
   if(L.tut)return genTutorial();
+  if(L.el)return genElem(L);
   if(L.custom2)return genStage7(L);
   if(L.custom)return genCustom(L,focus);
   if(L.chal)return genChal(L,focus);
@@ -312,7 +315,7 @@ function lavSet(e,auto){
 const showNext=(label)=>{const b=$('#hqnext');b.style.display='';b.textContent=label||'CONTINUE ▶'};
 const hideNext=()=>{$('#hqnext').style.display='none'};
 function startLesson(si,li,focus,review){
-  const L=review||STG[si].L[li];
+  const L=review||CS[si].L[li];
   loadVoices().then(ok=>{HQ.ko=ok;
     LP={L,si,li,steps:genLesson(L,focus),i:0,scored:0,right:0,streak:0,wrongT:new Set(),heard:false,focus,review:!!review,free:0};
     go('hql',()=>{$('#hqtag').textContent=L.id;$('#hqnote').style.display=ok?'none':'';
@@ -323,7 +326,7 @@ function renderStep(){
   const total=LP.steps.length;$('#hqnum').textContent=`${Math.min(LP.i+1,total)}/${total}`;$('#hqfill').style.width=(LP.i/total*100)+'%';
   hideNext();LP.heard=false;LP.cur=s;msg(s.t==='info'?'':(LP.review?'Quick review!':'Take your time!'));
   $('#hqmsg').textContent=s.prompt||'';
-  ({info:rInfo,disc:rDisc,pick:rPick,memory:rMemory,build:rBuild,free:rBuild,word:rWord,rule:rRule,sort:rSort,scene:rScene,reveal:rReveal,trace:rTrace,split:rSplit,fuse:rFuse,air:rAir})[s.t](s);
+  ({info:rInfo,disc:rDisc,pick:rPick,memory:rMemory,build:rBuild,free:rBuild,word:rWord,rule:rRule,sort:rSort,scene:rScene,reveal:rReveal,trace:rTrace,split:rSplit,fuse:rFuse,air:rAir,sent:rSent})[s.t](s);
 }
 function next(){LP.i++;renderStep()}
 function scoreStep(first,targets,tut){
@@ -371,7 +374,7 @@ function rPick(s){
   let at=0,done=false;const hasAud=!!s.audio&&canHear();
   const big=s.big!=null?s.big:(s.audio&&!hasAud?romOf(s.audio):null);
   const bt=s.bigCls||(big!=null&&typ(String(big))!=='s'&&String(big).length===1?typ(String(big)):'s');
-  body().innerHTML=`${big!=null?`<div class="hqbig ${bt}">${big}</div>`:''}${hasAud?listenRow():''}<div class="hqopts n${s.options.length}" id="opts"></div><div class="hqrow"><button class="btn small navy" id="b-h">HINT</button></div><div class="hqhint" id="hint"></div>`;
+  body().innerHTML=`${big!=null?`<div class="hqbig ${bt}">${big}</div>`:''}${hasAud?listenRow():''}<div class="hqopts n${s.options.length}${s.cols1?" c1":""}" id="opts"></div><div class="hqrow"><button class="btn small navy" id="b-h">HINT</button></div><div class="hqhint" id="hint"></div>`;
   if(hasAud){wireListen(s.audio||s.say,s);say(s.audio)}
   else if(s.audio){msg('Korean voice is not available, so this is reading practice.')}
   const O=$('#opts');
@@ -780,12 +783,84 @@ function withExtras(L,S){
   return S;
 }
 
+/* =====================================================================
+   ELEMENTARY (A1-A2): sentence building, particles, listening
+   Data lives in elem-data.js. Uses the same lesson player as Hangul Quest.
+   ===================================================================== */
+const ES=(window.ELEM||[]).map(s=>{const o={...s};o.L=s.L.map(l=>({...l,stage:o}));return o});
+const eChips=ko=>ko.replace(/[.?!]$/,'').split(' ');
+const eHint=L=>(L.note&&(L.note.lines[1]||L.note.lines[0]))||'';
+function eMeaning(ko,en,pool,L,listen){
+  const o=opts(en,pool.filter(x=>x!==en),3);
+  return {t:'pick',prompt:listen?'Listen. What does it mean?':'What does this mean?',big:listen&&canHear()?null:ko,bigCls:'s',audio:ko,say:ko,answer:en,options:o,optCls:'txt',cols1:1,targets:[],hint:eHint(L),expl:`${ko} = ${en}`};
+}
+function eVocab(w,pool,L,rev){
+  if(rev){const o=opts(w[0],pool.filter(x=>x!==w[0]),3);return {t:'pick',prompt:`Which word means "${w[1]}"?`,answer:w[0],options:o,optCls:'s',cols1:o.some(x=>x.length>3)?1:0,say:w[0],targets:[],hint:`${w[1]} = ${w[0]}`,expl:`${w[0]} = ${w[1]}`}}
+  const o=opts(w[1],pool.filter(x=>x!==w[1]),3);
+  return {t:'pick',prompt:'What does this word mean?',big:w[0],bigCls:'s',audio:w[0],say:w[0],answer:w[1],options:o,optCls:'txt',cols1:1,targets:[],hint:`Tap LISTEN and say it out loud.`,expl:`${w[0]} = ${w[1]}`};
+}
+function eCloze(c,L){
+  const o=opts(c[2],c[4],3);
+  return {t:'pick',prompt:c[0],big:c[1]+'＿＿'+c[3],bigCls:'s',say:c[1]+c[2]+c[3],answer:c[2],options:o,optCls:'s',cols1:o.some(x=>x.length>3)?1:0,targets:[],hint:eHint(L),expl:c[1]+c[2]+c[3]};
+}
+function eSent(s,L,allChips){
+  const chips=eChips(s[0]);const dec=sh((allChips||[]).filter(x=>!chips.includes(x)))[0];
+  return {t:'sent',ko:s[0],en:s[1],chips:sh(dec?[...chips,dec]:chips),n:chips.length,prompt:'Build the sentence',targets:[],hint:`It starts with ${chips[0]}.`};
+}
+function genElem(L){
+  if(L.chal)return genElemChal(L);
+  const S=[],V=L.V,N=L.note;
+  S.push(info({prompt:N.title,lines:N.lines,big:N.big,bigCls:'s',btn:'NEXT'}));
+  const vl=[];for(let i=0;i<V.length;i+=2)vl.push(V.slice(i,i+2).map(w=>`${w[0]} = ${w[1]}`).join('   ·   '));
+  S.push(info({prompt:'New words',lines:vl,big:'📘',btn:'NEXT'}));
+  const eng=ES.flatMap(s=>s.L).flatMap(l=>l.V||[]).map(w=>w[1]),kor=ES.flatMap(s=>s.L).flatMap(l=>l.V||[]).map(w=>w[0]);
+  sh(V).slice(0,3).forEach((w,i)=>S.push(eVocab(w,i===2?kor:eng,L,i===2)));
+  const sEn=L.S.map(x=>x[1]),allChips=L.S.flatMap(x=>eChips(x[0]));
+  L.S.forEach((s,i)=>{if(i<2)S.push(eMeaning(s[0],s[1],sEn,L,false));S.push(eSent(s,L,allChips));if(i===2||i===4)S.push(eMeaning(s[0],s[1],sEn,L,true))});
+  L.C.forEach(c=>S.push(eCloze(c,L)));
+  return S;
+}
+function genElemChal(L){
+  const done=ES.flatMap(s=>s.L).filter(l=>l.S&&l.id!==L.id);
+  const all=done.flatMap(l=>l.S.map(s=>({s,l}))),allC=done.flatMap(l=>l.C.map(c=>({c,l}))),en=all.map(x=>x.s[1]);
+  const S=[info({prompt:'Elementary Challenge',lines:['Build, listen, and fill the gaps.','No timer. No hearts.'],big:'★',btn:'START'})];
+  const pick=(a,n)=>sh(a).slice(0,n),chips=all.flatMap(x=>eChips(x.s[0]));
+  pick(all,8).forEach(x=>S.push(eSent(x.s,x.l,chips)));
+  pick(all,4).forEach(x=>S.push(eMeaning(x.s[0],x.s[1],en,x.l,false)));
+  pick(all,4).forEach(x=>S.push(eMeaning(x.s[0],x.s[1],en,x.l,true)));
+  pick(allC,4).forEach(x=>S.push(eCloze(x.c,x.l)));
+  return sh(S.slice(1)).reduce((a,x)=>(a.push(x),a),[S[0]]);
+}
+function rSent(s){
+  const line=[];let done=false,mist=0;
+  body().innerHTML=`<div class="hqsen">${s.en}</div>${listenRow()}<div class="hqline" id="sl"></div><div class="hqtray" id="st"></div><div class="hqrow"><button class="btn small navy" id="b-h">HINT</button></div><div class="hqhint" id="hint"></div>`;
+  wireListen(s.ko,s);msg('Tap the words in order.');
+  const SL=$('#sl'),ST=$('#st');
+  const chipEls=s.chips.map((c,i)=>{const b=document.createElement('button');b.className='hqchip k';b.textContent=c;b.dataset.i=i;b.onclick=()=>toggle(i);return b});
+  function render(){SL.innerHTML='';ST.innerHTML='';
+    line.forEach(i=>{SL.appendChild(chipEls[i])});
+    chipEls.forEach((b,i)=>{if(!line.includes(i))ST.appendChild(b)});
+    if(!line.length)SL.innerHTML='<span class="hqph">Your sentence</span>'}
+  function toggle(i){if(done)return;const k=line.indexOf(i);k>=0?line.splice(k,1):line.push(i);render();if(line.length===s.n)check()}
+  function check(){
+    const got=line.map(i=>s.chips[i]).join(' '),ok=got===eChips(s.ko).join(' ');
+    if(ok){done=true;chipEls.forEach(b=>{b.disabled=true;b.classList.remove('bad')});line.forEach(i=>chipEls[i].classList.add('good'));
+      scoreStep(mist===0,[],false);msg(pk(GOOD)+' '+s.ko);say(s.ko);lavSet('ok');showNext();$('#hqnext').onclick=next}
+    else{mist++;line.forEach(i=>chipEls[i].classList.add('bad'));
+      if(mist===1)msg(pk(ENC));else if(mist===2){msg('Hint: '+s.hint);$('#hint').textContent=s.hint}
+      if(mist>=3){done=true;requeue(s);scoreStep(false,[],false);msg('The answer is: '+s.ko);line.length=0;eChips(s.ko).forEach(w=>{const i=s.chips.findIndex((c,j)=>c===w&&!line.includes(j));line.push(i)});render();line.forEach(i=>chipEls[i].classList.add('good'));showNext();$('#hqnext').onclick=next;return}
+      setTimeout(()=>{if(done)return;line.forEach(i=>chipEls[i].classList.remove('bad'));line.length=0;render()},700)}
+  }
+  $('#b-h').onclick=()=>{$('#hint').textContent=s.hint;say(s.ko)};
+  render();
+}
+
 /* ---------- lesson end ---------- */
 function stars(acc){return acc>=.95?3:acc>=.8?2:1}
 function finishLesson(){
   hideNext();$('#hqmsg').textContent='';
   const L=LP.L,sc=LP.scored,acc=sc?LP.right/sc:1;
-  const st=LP.si!=null&&!LP.review?STG[LP.si]:null;
+  const st=LP.si!=null&&!LP.review?CS[LP.si]:null;
   if(L.master&&!LP.review){
     const WT={jamo:.25,build:.2,final:.2,rule:.15,read:.2},NM={jamo:'Letters & sounds',build:'Syllable building',final:'Final consonants',rule:'Sound rules',read:'Reading real words'};
     const C=LP.cats||{};let tw=0,sw=0;const rows=[],weak=[];
@@ -807,33 +882,35 @@ function finishLesson(){
     addBtn('MY HANGUL BOOK',()=>go('hqbook',buildBook));addBtn('ROADMAP',()=>go('hq',buildHQ),'navy');lavSet('shine');return}
   const s=L.tut?1:stars(acc),prev=DB.s[L.id]&&DB.s[L.id].stars||0;
   DB.s[L.id]={done:1,stars:Math.max(prev,s)};save();
-  const cleared=stageDone(st),last=STG.indexOf(st)===STG.length-1,nextL=st.L[LP.li+1],nextS=STG[STG.indexOf(st)+1];
+  const cleared=stageDone(st),last=CS.indexOf(st)===CS.length-1,nextL=st.L[LP.li+1],nextS=CS[CS.indexOf(st)+1];
   const title=L.tut?'YOUR FIRST KOREAN SYLLABLE!':(cleared?`STAGE ${st.id} CLEAR!`:'LESSON CLEAR!');
-  const txt=L.tut?'You just made 아!<br>Get ready to learn more Hangul.':`${L.title}<br>${'★'.repeat(s)}${'☆'.repeat(3-s)}${sc?` · ${LP.right}/${sc} on the first try`:''}<br>${basicCount()} / 24 basic letters collected`;
+  const txt=L.tut?'You just made 아!<br>Get ready to learn more Hangul.':`${L.title}<br>${'★'.repeat(s)}${'☆'.repeat(3-s)}${sc?` · ${LP.right}/${sc} on the first try`:''}<br>${CS===ES?'Sentences you can build are growing!':basicCount()+' / 24 basic letters collected'}`;
   body().innerHTML=`<div class="hqres"><b>${title}</b><div class="hqbig s">${L.tut?'아':'★'}</div><p>${txt}</p>${cleared&&nextS?`<p class="un">STAGE ${nextS.id} UNLOCKED!</p>`:''}<div class="rbs"></div></div>`;
   if(nextL)addBtn('NEXT LESSON ▶',()=>startLesson(LP.si,LP.li+1));
   else if(nextS)addBtn(`STAGE ${nextS.id} ▶`,()=>startLesson(LP.si+1,0));
-  else if(last)addBtn('TRY KOREAN QUEST ▶',()=>startPath('beginner'));
-  if(L.master||(last&&cleared))msg('You can read Hangul now! 정말 잘했어요!');
+  else if(last)CS===ES?addBtn('TRY TRAVEL MODE ▶',()=>startPath('travel')):addBtn('TRY KOREAN QUEST ▶',()=>startPath('beginner'));
+  if(CS===ES&&last&&cleared)msg('You finished ELEMENTARY! 정말 잘했어요!');else if(L.master||(last&&cleared))msg('You can read Hangul now! 정말 잘했어요!');
   addBtn('ROADMAP',()=>go('hq',buildHQ),'navy');lavSet('shine');
 }
 function addBtn(t,fn,cls){const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.textContent=t;b.onclick=fn;$('.rbs').appendChild(b)}
 
 /* ---------- roadmap / book ---------- */
-function statusOf(i){const s=STG[i];if(!stageOpen(i))return 'LOCKED';if(stageDone(s))return 'CLEARED';return s.L.some(l=>lessonDone(l.id))?'IN PROGRESS':'AVAILABLE'}
+function statusOf(i){const s=CS[i];if(!stageOpen(i))return 'LOCKED';if(stageDone(s))return 'CLEARED';return s.L.some(l=>lessonDone(l.id))?'IN PROGRESS':'AVAILABLE'}
 function buildHQ(){
   const M=$('#hqmap');M.innerHTML='';
-  STG.forEach((s,i)=>{const st=statusOf(i),d=s.L.filter(l=>lessonDone(l.id)).length,star=s.L.reduce((a,l)=>a+(DB.s[l.id]?DB.s[l.id].stars:0),0);
+  CS.forEach((s,i)=>{const st=statusOf(i),d=s.L.filter(l=>lessonDone(l.id)).length,star=s.L.reduce((a,l)=>a+(DB.s[l.id]?DB.s[l.id].stars:0),0);
     const b=document.createElement('button');b.className='hqst '+st.replace(' ','').toLowerCase();b.style.animationDelay=i*70+'ms';
     b.innerHTML=`<div class="si">${s.ic}</div><div class="sx"><b>${s.id} ${s.name.toUpperCase()}</b><em>${st}</em><div class="pg"><i style="width:${d/s.L.length*100}%"></i></div><small>${d}/${s.L.length} lessons · ★ ${star}/${s.L.length*3}</small></div>${st==='LOCKED'?'<div class="lk">LOCK</div>':st==='CLEARED'?'<div class="ck">✔</div>':'<div class="ar">▶</div>'}`;
-    b.onclick=()=>{if(st==='LOCKED'){lavMsg(`Clear stage ${STG[i-1].id} first!`);b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');return}openStage(i)};
+    b.onclick=()=>{if(st==='LOCKED'){lavMsg(`Clear stage ${CS[i-1].id} first!`);b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');return}openStage(i)};
     M.appendChild(b)});
+  const E=CS===ES;const hh=$('#s-hq .hqhead');hh.querySelector('h1').textContent=E?'ELEMENTARY':'HANGUL QUEST';hh.querySelector('.h2').textContent=E?'초급 · A1–A2 · build sentences':'한글 퀘스트 · learn to read Korean';$('#hqbookbtn').style.display=E?'none':'';
+  if(E){$('#hqsum').textContent=`${ES.reduce((a,s)=>a+s.L.filter(l=>lessonDone(l.id)).length,0)} / ${ES.reduce((a,s)=>a+s.L.length,0)} lessons`;return}
   const nd=dueJamo().length,rb=document.createElement('button');rb.className='hqst';rb.innerHTML='<div class="si">↻</div><div class="sx"><b>DAILY REVIEW</b><em>'+(nd?nd+' LETTERS DUE':'ALL CAUGHT UP')+'</em><small>Weak letters first, then everything you learned</small></div><div class="ar">▶</div>';rb.onclick=startReview;M.appendChild(rb);
   $('#hqsum').textContent=`${basicCount()} / 24 basic letters`;
 }
 const lavMsg=t=>{const e=$('#hqtoast');e.textContent=t;e.classList.add('on');clearTimeout(lavMsg.t);lavMsg.t=setTimeout(()=>e.classList.remove('on'),1800)};
 function openStage(i){
-  const s=STG[i],m=$('#hqmodal');
+  const s=CS[i],m=$('#hqmodal');
   m.innerHTML=`<div class="mbox"><b>${s.id} ${s.name.toUpperCase()}</b><div class="ml"></div><button class="btn small navy" id="mclose">CLOSE</button></div>`;
   s.L.forEach((l,k)=>{const open=lessonOpen(s,k),d=DB.s[l.id];const b=document.createElement('button');b.className='ml1'+(open?'':' lock');
     b.innerHTML=`<span>${l.id}</span><em>${l.title}</em><i>${d?'★'.repeat(d.stars)+'☆'.repeat(3-d.stars):(open?'▶':'LOCK')}</i>`;
@@ -862,6 +939,6 @@ function init(){
   on('#hqlback',()=>{speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();go('hq',buildHQ)});
   on('#hqsnd',()=>{DB.mute=DB.mute?0:1;save();$('#hqsnd').textContent=DB.mute?'SOUND OFF':'SOUND ON'});
 }
-window.buildHQ=buildHQ;window.buildBook=buildBook;window.__hq={startReview,dueJamo,confTop,STG,get LP(){return LP},DB:()=>DB,genLesson,startLesson,sy,dc,letters,W,rec,lstate};
+window.buildHQ=()=>{CS=STG;buildHQ()};window.buildEL=()=>{CS=ES;buildHQ()};window.buildBook=buildBook;window.__hq={ES,setCS:x=>{CS=x},startReview,dueJamo,confTop,STG,get LP(){return LP},DB:()=>DB,genLesson,startLesson,sy,dc,letters,W,rec,lstate};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

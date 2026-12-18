@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
-<link rel="stylesheet" href="hangul.css?v=94">
+<link rel="stylesheet" href="hangul.css?v=95">
 <link rel="stylesheet" href="maker.css?v=2">
 <link rel="stylesheet" href="street.css?v=23">
 <link rel="stylesheet" href="home.css?v=10">
@@ -1300,11 +1300,12 @@ function buildSkill(){
   const PLANE='<svg viewBox="0 0 24 24" fill="none" stroke="#2f5d3a" stroke-width="1.8" stroke-linejoin="round" style="transform:rotate(45deg)"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
   [['hangul','ㄱ','#f1cbe0','ABSOLUTE BEGINNER',"I can't read Hangul yet.",'Start from the Korean alphabet.'],
    ['beginner','한글','#cfe0f5','BEGINNER','I can read some Korean.','Learn words and useful travel phrases.'],
+   ['elem','문장','#fde3b0','ELEMENTARY · A1–A2','I know some words.','Build sentences and understand what you hear.'],
    ['travel',PLANE,'#cfe5c4','TRAVEL MODE','I want to practice real-life Korean.','Explore Korea and complete missions.']].forEach((c,i)=>{
     const b=document.createElement('button');b.className='sk';b.style.animationDelay=i*110+'ms';
     b.setAttribute('aria-label',c[3]);
     b.innerHTML=`<div class="si" style="background:${c[2]}">${c[1]}</div><div class="skx"><b>${c[3]}</b><em>${c[4]}</em></div><div class="sd">${c[5]}</div>`;
-    b.onclick=()=>c[0]==='hangul'?go('hq',window.buildHQ):startPath(c[0]);L.appendChild(b)});
+    b.onclick=()=>c[0]==='hangul'?go('hq',window.buildHQ):c[0]==='elem'?go('hq',window.buildEL):startPath(c[0]);L.appendChild(b)});
 }
 const syl=(c,v)=>String.fromCharCode(0xAC00+(c*21+v)*28);
 const HG_V=[['ㅏ','a','"ah" as in father'],['ㅓ','eo','"uh" as in cut'],['ㅗ','o','"oh" as in go'],['ㅜ','u','"oo" as in moon'],['ㅡ','eu','"oo" with flat lips'],['ㅣ','i','"ee" as in see'],['ㅐ','ae','"a" as in cat'],['ㅔ','e','"e" as in bed'],['ㅑ','ya','"yah"'],['ㅕ','yeo','"yuh"'],['ㅛ','yo','"yoh"'],['ㅠ','yu','"yoo"']];
@@ -1719,7 +1720,8 @@ document.addEventListener('keydown',e=>{
 buildStart();setVer(ver);
 window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 </script>
-<script src="hangul.js?v=3"></script>
+<script src="elem-data.js?v=1"></script>
+<script src="hangul.js?v=5"></script>
 <script src="maker.js?v=8"></script>
 <script src="street.js?v=10"></script>
 <script src="opts-part.js?v=2"></script>
