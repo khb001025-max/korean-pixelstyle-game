@@ -42,3 +42,16 @@
 #home-case{position:absolute;pointer-events:none;image-rendering:pixelated;display:block}
 .hm i img{width:34px;height:34px;object-fit:contain;display:block;image-rendering:auto}
 .hm i{width:38px;height:38px;display:flex;align-items:center;justify-content:center;margin-left:-4px}
+
+/* ===== refined pill menu ===== */
+#home-menu{gap:14px;align-items:stretch}
+#home-menu .hm{width:176px;height:54px;padding:0 18px 0 7px;gap:12px;border-radius:999px;background:linear-gradient(#fffdf4 0%,#ffefc4 100%);
+  box-shadow:0 0 0 3px var(--navy),0 5px 0 3px var(--navy),inset 0 3px 0 rgba(255,255,255,.9),inset 0 -4px 0 rgba(216,170,80,.35);
+  font-size:11px;letter-spacing:.5px;transition:transform .12s,filter .12s}
+#home-menu .hm:hover{filter:brightness(1.04)}
+#home-menu .hm:active{transform:translateY(3px)}
+#home-menu .hm.set{margin-top:0;background:linear-gradient(#f3f6fd 0%,#cdd7ef 100%);box-shadow:0 0 0 3px var(--navy),0 5px 0 3px var(--navy),inset 0 3px 0 rgba(255,255,255,.9),inset 0 -4px 0 rgba(110,130,190,.35)}
+#home-menu .hm i{flex:none;width:42px;height:42px;margin:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e7edf9);
+  box-shadow:0 0 0 2px var(--navy),inset 0 -3px 0 rgba(20,33,61,.12);display:flex;align-items:center;justify-content:center}
+#home-menu .hm i img{width:28px;height:28px}
+#home-menu .hm span{flex:1;text-align:left}
