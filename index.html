@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <link rel="stylesheet" href="hangul.css?v=1">
 <link rel="stylesheet" href="maker.css?v=2">
-<link rel="stylesheet" href="street.css?v=6">
+<link rel="stylesheet" href="street.css?v=7">
 <style>
 :root{
   --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
@@ -1451,7 +1451,7 @@ function startTalk(li){
   T={li,st,i:0,mistakes:0,answered:false};
   go('talk',()=>{
     $('#talkst').textContent=`STOP ${li+1} · ${st.ko}`;
-    $('#npcimg').src='assets/npc-'+st.npc+'.png?v=3';
+    $('#npcimg').src='assets/npc-'+st.npc+'.png?v=4';
     $('#s-talk').dataset.bg=(window.TALKBG||{})[st.ko]||'';$('#s-talk').classList.toggle('street',!!st.scene);window.streetOn&&window.streetOn(!!st.scene);
     renderTurn();
   });
@@ -1601,6 +1601,6 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 </script>
 <script src="hangul.js?v=1"></script>
 <script src="maker.js?v=7"></script>
-<script src="street.js?v=5"></script>
+<script src="street.js?v=6"></script>
 </body>
 </html>

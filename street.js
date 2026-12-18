@@ -40,4 +40,4 @@
   addEventListener('keyup',e=>{const d=KEY[e.key];if(d)keys.delete(d)});
   addEventListener('blur',()=>keys.clear());
 })();
-window.TALKBG={'인천공항':'airport','명동':'myeongdong','홍대':'hongdae','경복궁':'gyeongbok'};
+window.TALKBG={'인천공항':'airport','명동':'myeongdong','홍대':'hongdae','경복궁':'gyeongbok','이태원':'itaewon'};
