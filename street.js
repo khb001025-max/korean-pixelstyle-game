@@ -40,3 +40,4 @@
   addEventListener('keyup',e=>{const d=KEY[e.key];if(d)keys.delete(d)});
   addEventListener('blur',()=>keys.clear());
 })();
+window.TALKBG={'인천공항':'airport'};

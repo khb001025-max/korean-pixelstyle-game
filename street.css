@@ -7,3 +7,6 @@
 #st-npc::before,#st-hero::before{content:"";position:absolute;left:10%;right:10%;bottom:-3px;height:9px;border-radius:50%;background:rgba(11,30,74,.3)}
 #st-hero img[src*="hero-f-"],#st-hero img[src*="hero-jf-"]{image-rendering:auto}
 #stkeys{position:absolute;right:10px;top:6px;font-family:var(--f-en);font-size:9px;color:#fff;text-shadow:2px 2px 0 var(--navy);opacity:.9}
+
+/* ===== station backgrounds for the talk screen ===== */
+#s-talk[data-bg=airport]{background:url(assets/bg-airport.webp?v=1) 60% bottom/auto 440px no-repeat,linear-gradient(#161c2a,#1b2431)}
