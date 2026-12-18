@@ -1,8 +1,9 @@
 /* Avatar maker: recolors the pixel sprites (hair / skin / outfit) and swaps them in through the <img>.src setter */
 (function(){
-  const HAIR=[{n:'Brown',c:'#3b2b27'},{n:'Black',c:'#17151a',h:0,s:.04,l:.09},{n:'Chestnut',c:'#8a5230',h:22,s:.55,l:.3},{n:'Blonde',c:'#e8c35a',h:44,s:.75,l:.62},
-    {n:'Red',c:'#b8412e',h:5,s:.65,l:.38},{n:'Pink',c:'#ee86b3',h:335,s:.62,l:.64},{n:'Blue',c:'#3d6fb5',h:215,s:.55,l:.4},{n:'Silver',c:'#c9ccd6',h:0,s:0,l:.78}];
-  const SKIN=[{n:'Light',c:'#f4c9a0',dl:0,ds:0},{n:'Fair',c:'#e5b08a',dl:-.07,ds:0},{n:'Tan',c:'#c88a5a',dl:-.17,ds:.05},{n:'Deep',c:'#8a5a3a',dl:-.32,ds:0}];
+  /* palettes calibrated against the character sheets (8 hair colors, 5 skin tones); the same recolor is used for the preview and every walking / talking frame */
+  const HAIR=[{n:'Dark brown',c:'#4a3530'},{n:'Black',c:'#222026',h:300,s:.045,l:.15},{n:'Brown',c:'#8a5535',h:19,s:.35,l:.30},{n:'Blonde',c:'#d9a84e',h:35,s:.55,l:.53},
+    {n:'Red',c:'#a84030',h:9,s:.48,l:.31},{n:'Pink',c:'#e58ca8',h:348,s:.43,l:.60},{n:'Blue',c:'#3a60a0',h:216,s:.40,l:.32},{n:'Silver',c:'#b4b6c0',h:252,s:.056,l:.60}];
+  const SKIN=[{n:'Pale',c:'#f7dccf',dh:0,sm:1,k:1},{n:'Light',c:'#f3d0b8',dh:3,sm:1.16,k:.983},{n:'Tan',c:'#e2b08a',dh:8,sm:1.03,k:.855},{n:'Brown',c:'#c98f6a',dh:5,sm:.81,k:.74},{n:'Deep',c:'#8f5a40',dh:-3,sm:.46,k:.555}];
   const OUT=[{n:'Original',c:'#e9e3d8'},{h:355,c:'#d9475a'},{h:28,c:'#f28a2e'},{h:48,c:'#f2c230'},{h:140,c:'#4fae6a'},{h:205,c:'#3f8fd8'},{h:270,c:'#8a63c9'},{h:328,c:'#ee7fb0'}];
   const SKIP=/5sl|5sr|6s0|6s1/;
   const clamp=v=>v<0?0:v>1?1:v;
@@ -20,7 +21,7 @@
     for(let p=0;p<N;p++){if(!op[p])continue;const h=hh[p],s=ss[p],l=ll[p],y=(p/W)|0;
       if(l>.5&&l<.96&&s>.35&&(h<=42||h>=345))cls[p]=1;
       else if(l>.06&&l<.44&&s>.06&&s<.36&&(h<=48||h>=335))cls[p]=2;
-      else if(g==='m'&&s<.12&&l>.115&&l<.3&&y<Hh*.5)cls[p]=4;
+      else if(g==='m'&&s<.12&&l>.115&&l<.66&&y<Hh*.5)cls[p]=4;
       else if(g==='m'&&s>=.12&&h>=190&&h<=250&&l<.55&&l>.15)cls[p]=3;
       else if(g==='f'&&l>.82&&s<.3)cls[p]=3;
       else if(g==='f'&&h>=190&&h<=245&&s>.08&&l>.45&&l<.9)cls[p]=3;
@@ -28,21 +29,25 @@
     const cnt=(p,c,r)=>{const x=p%W,y=(p/W)|0;let n=0;for(let dy=-r;dy<=r;dy++){const yy=y+dy;if(yy<0||yy>=Hh)continue;for(let dx=-r;dx<=r;dx++){const xx=x+dx;if(xx<0||xx>=W)continue;if(cls[yy*W+xx]===c)n++}}return n};
     /* male neutral hair: keep only the big connected region (eyes and shoes are small separate blobs) */
     {const lab=new Int32Array(N),sizes=[0];let n=0;
-      for(let p0=0;p0<N;p0++){if(cls[p0]!==4||lab[p0])continue;n++;let sz=0;const st=[p0];lab[p0]=n;
+      for(let p0=0;p0<N;p0++){if(!(cls[p0]===4||cls[p0]===2)||lab[p0])continue;n++;let sz=0;const st=[p0];lab[p0]=n;
         while(st.length){const p=st.pop();sz++;const x=p%W,y=(p/W)|0;
-          for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=Hh)continue;const q=yy*W+xx;if(cls[q]===4&&!lab[q]){lab[q]=n;st.push(q)}}}
+          for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=Hh)continue;const q=yy*W+xx;if((cls[q]===4||cls[q]===2)&&!lab[q]){lab[q]=n;st.push(q)}}}
         sizes[n]=sz}
       const big=Math.max(0,...sizes);
-      for(let p=0;p<N;p++){if(cls[p]===4)cls[p]=sizes[lab[p]]>=big*.25?2:0}}
+      for(let p=0;p<N;p++){if(cls[p]===4||cls[p]===2)cls[p]=sizes[lab[p]]>=big*.25?2:0}
+      if(g==='m'){const rm=[];for(let p=0;p<N;p++)if(cls[p]===2&&cnt(p,1,1)>=5)rm.push(p);rm.forEach(p=>cls[p]=0)}}
     /* hair highlights (lighter strands) + hair outline (dark edge next to hair) */
     const extra=new Uint8Array(N);
     if(H.h!==undefined){
       for(let p=0;p<N;p++){if(!op[p]||cls[p])continue;const l=ll[p],s=ss[p],h=hh[p],y=(p/W)|0;
-        if(l>.3&&l<.78&&s<.42&&(h<=48||h>=335||s<.1)&&y<Hh*.7&&cnt(p,2,2)>=5)extra[p]=2;
-        else if(l<.14){const nh=cnt(p,2,2);if(nh>=3&&nh>=cnt(p,1,2))extra[p]=5}}
+        if(l>.3&&l<.93&&s<.42&&(h<=48||h>=335||s<.1)&&y<Hh*.7&&cnt(p,2,2)>=5&&cnt(p,1,1)<3)extra[p]=2;
+        else if(l<.14){const nh=cnt(p,2,2);if(nh>=3&&nh>=cnt(p,1,2)&&!(g==='m'&&cnt(p,1,1)>=3))extra[p]=5}}
     }
+    /* male: dark blobs enclosed by skin on both sides are eyes, not hair */
+    if(g==='m'){const skinSide=(p,dx)=>{const y=(p/W)|0;let x=p%W;for(let k=0;k<24;k++){x+=dx;if(x<0||x>=W)return false;const q=y*W+x;if(cls[q]===1)return true;if(!op[q])return false}return false};
+      const pr=[];for(let p=0;p<N;p++)if((cls[p]===2||extra[p])&&skinSide(p,-1)&&skinSide(p,1))pr.push(p);pr.forEach(p=>{cls[p]=0;extra[p]=0})}
     for(let p=0;p<N;p++){const c=cls[p]||extra[p];if(!c)continue;const i=p*4,h=hh[p],s=ss[p],l=ll[p];let o=null;
-      if(c===1){if(S.dl||S.ds)o=toRgb(h,clamp(s+(S.ds||0)),clamp(l+S.dl))}
+      if(c===1){if(S.k!==1)o=toRgb((h+(S.dh||0)+360)%360,clamp(s*(S.sm||1)),clamp(l*(S.k||1),0,.97))}
       else if(c===2){if(H.h!==undefined)o=toRgb(H.h,H.s,clamp(H.l+(l-.2)*.75,.02,.92))}
       else if(c===5){o=toRgb(H.h,Math.min(H.s,.55),clamp(H.l*.38,.03,.3))}
       else if(c===3&&O.h!==undefined){o=g==='m'?toRgb(O.h,Math.max(s,.4),l):(l>.82&&s<.3?toRgb(O.h,.5,clamp(l*.97)):toRgb(O.h,Math.max(s,.35),l))}
