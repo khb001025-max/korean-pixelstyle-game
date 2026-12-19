@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Do You Learn Korean?</title>
+<meta name="claude:search" content="A pixel-art style survey about learning Korean, matching the KOREAN GAME look. Respondents move through five short parts — about you, learning journey, challenges, ideal learning, and games — picking options and writing optional answers. Sky-blue retro game styling with a pixel Seoul skyline. A research questionnaire, like a Google Form in 8-bit game style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#7cc4f2,#0f1d3d);--sky2:light-dark(#b8e1fa,#1b2c55);--navy:#1b2557;--ink:light-dark(#1b2557,#eef3ff);--card:light-dark(#fffdf7,#1a2348);--line:light-dark(#1b2557,#8fa3e8);--pink:#ff8fb0;--pinkd:#e05584;--gold:#ffd34d;--soft:light-dark(#5c6796,#a9b6e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--sky);color:var(--ink);font:500 17px/1.6 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:0;line-height:1.4}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:12px 16px;display:none;border-bottom:4px solid #0c1236}
+#top.on{display:block}
+#top .row{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+#top .lbl{font-size:15px;font-weight:800;white-space:nowrap}
+#bar{flex:1;height:16px;border:3px solid #fff;background:#0c1236;display:flex;gap:2px;padding:2px}
+#bar i{flex:1;background:#2b3670}
+#bar i.f{background:var(--pink)}
+</style>
+<div id="top"><div class="row"><span class="lbl" id="plabel">PART 1/5</span><div id="bar" aria-hidden="true"></div></div></div>
+
+<style>
+#intro{min-height:100vh;display:flex;flex-direction:column;align-items:center;background:linear-gradient(var(--sky) 0 55%,var(--sky2) 55% 75%,var(--sky) 75%);position:relative;overflow:hidden}
+.ititle{margin:56px 16px 0;text-align:center}
+.ititle h1{margin:0;font-family:"Press Start 2P",monospace;font-size:clamp(26px,6.4vw,48px);line-height:1.15;color:var(--pink);text-shadow:4px 4px 0 var(--navy),-2px -2px 0 var(--navy),2px -2px 0 var(--navy),-2px 2px 0 var(--navy)}
+.ititle h1 span{color:#fff}
+.ititle p{margin:18px auto 0;font-size:16px;font-weight:800;color:var(--navy);background:#fff;display:inline-block;padding:8px 12px;border:3px solid var(--navy)}
+.ibox{position:relative;z-index:2;max-width:620px;margin:28px 16px 0;background:var(--card);border:4px solid var(--line);box-shadow:6px 6px 0 var(--navy);padding:22px 22px 18px}
+.ibox p{margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.chips span{border:3px solid var(--line);padding:4px 10px;font-weight:700;background:light-dark(#eaf6ff,#24306a)}
+.small{font-size:15px;color:var(--soft)}
+.go{display:inline-flex;align-items:center;gap:10px;background:#2546a8;color:#fff;border:4px solid var(--navy);box-shadow:4px 4px 0 var(--navy);padding:14px 22px;font-family:"Press Start 2P",monospace;font-size:14px;min-height:48px}
+.go:hover{background:#2f57c9}.go:active{transform:translate(4px,4px);box-shadow:none}
+.go.alt{background:#fff;color:var(--navy)}
+.go:disabled{opacity:.55;cursor:wait}
+#city{display:block;width:100%;max-width:900px;margin-top:auto;image-rendering:pixelated}
+</style>
+<section id="intro">
+  <div class="ititle">
+    <h1>HOW DO YOU<br><span>LEARN KOREAN?</span></h1>
+    <p>Korean learning experiences &amp; preferences</p>
+  </div>
+  <div class="ibox">
+    <p><b>Hi there! 👋</b></p>
+    <p>I’m currently conducting a small research project in Korea to understand how people around the world learn Korean, what challenges they face, and what makes learning Korean enjoyable.</p>
+    <p>Whether you’re a complete beginner, an experienced learner, or simply curious about Korean language and culture, I’d love to hear from you!</p>
+    <div class="chips"><span>⏰ About 3–5 minutes</span><span>🔒 Anonymous</span><span>🌏 All levels welcome</span></div>
+    <p class="small">Your responses will be used for research and educational content development. Aggregated findings may also be included in my project portfolio. Thank you so much for your time and support! 🩵</p>
+    <button class="go" id="start" type="button">▶ START</button>
+  </div>
+  <svg id="city" viewBox="0 0 300 90" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="0" y="52" width="300" height="38" fill="#3f8a5a"/>
+    <path d="M0 52 L40 36 L80 46 L120 30 L160 44 L200 34 L250 46 L300 38 L300 60 L0 60Z" fill="#4f9e68"/>
+    <rect x="146" y="20" width="4" height="34" fill="#e9eef7"/><rect x="143" y="24" width="10" height="5" fill="#ffffff"/><rect x="147" y="10" width="2" height="10" fill="#ff6b6b"/><rect x="144" y="30" width="8" height="2" fill="#9fb4d8"/>
+    <g fill="#c9d6ec"><rect x="6" y="48" width="14" height="24"/><rect x="24" y="40" width="10" height="32"/><rect x="38" y="52" width="16" height="20"/><rect x="60" y="44" width="12" height="28"/><rect x="76" y="50" width="18" height="22"/><rect x="100" y="42" width="10" height="30"/><rect x="114" y="54" width="20" height="18"/><rect x="164" y="50" width="16" height="22"/><rect x="184" y="40" width="12" height="32"/><rect x="200" y="52" width="18" height="20"/><rect x="222" y="44" width="10" height="28"/><rect x="236" y="50" width="16" height="22"/><rect x="256" y="38" width="12" height="34"/><rect x="272" y="48" width="22" height="24"/></g>
+    <g fill="#8fa3c7"><rect x="8" y="52" width="2" height="2"/><rect x="14" y="58" width="2" height="2"/><rect x="26" y="46" width="2" height="2"/><rect x="62" y="50" width="2" height="2"/><rect x="102" y="48" width="2" height="2"/><rect x="186" y="46" width="2" height="2"/><rect x="258" y="44" width="2" height="2"/><rect x="226" y="52" width="2" height="2"/><rect x="276" y="54" width="2" height="2"/></g>
+    <rect x="0" y="72" width="300" height="18" fill="#4a90d9"/><rect x="0" y="72" width="300" height="2" fill="#2f6fb5"/>
+    <g fill="#bfe0ff"><rect x="20" y="78" width="14" height="1"/><rect x="90" y="82" width="10" height="1"/><rect x="170" y="79" width="16" height="1"/><rect x="240" y="84" width="12" height="1"/></g>
+  </svg>
+</section>
+
+<style>
+#survey{display:none;padding:22px 16px 60px;background:linear-gradient(var(--sky),var(--sky2))}
+#survey.on{display:block}
+.wrap{max-width:760px;margin:0 auto}
+.phead{background:var(--navy);color:#fff;border:4px solid #0c1236;box-shadow:6px 6px 0 #0c1236;padding:16px 18px;margin-bottom:22px}
+.phead h2{margin:0;font-family:"Press Start 2P",monospace;font-size:clamp(14px,3.4vw,20px);line-height:1.4}
+.phead .tag{font-size:14px;font-weight:800;color:var(--pink);display:block;margin-bottom:8px}
+.q{background:var(--card);border:4px solid var(--line);box-shadow:5px 5px 0 var(--navy);padding:18px;margin:0 0 20px}
+.q.err{border-color:var(--pinkd);box-shadow:5px 5px 0 var(--pinkd)}
+.q h3{margin:0 0 6px;font-size:19px;line-height:1.4;font-weight:800}
+.q h3 b{color:var(--pinkd);margin-right:6px}
+.hint{font-size:15px;color:var(--soft);margin:0 0 12px}
+.hint.warn{color:var(--pinkd);font-weight:800}
+.desc{font-size:15px;margin:0 0 10px;color:var(--soft)}
+.opts{display:grid;gap:8px}
+.opts.two{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.opt{position:relative;display:flex;gap:10px;align-items:flex-start;line-height:1.4;font-weight:600;border:3px solid var(--line);padding:10px 12px;min-height:46px;cursor:pointer;background:light-dark(#fff,#202a58);transition:transform .08s}
+.opt:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--line)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .box{flex:none;width:20px;height:20px;border:3px solid var(--line);margin-top:2px;background:light-dark(#fff,#0f1636)}
+.opt.r .box{border-radius:0;box-shadow:inset 0 0 0 3px light-dark(#fff,#0f1636)}
+.opt:has(input:checked){background:light-dark(#ffe3ec,#5a2a4a);border-color:var(--pinkd)}
+.opt:has(input:checked) .box{background:var(--pinkd);border-color:var(--pinkd)}
+.opt:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.opt small{display:block;color:var(--soft);font-size:15px;font-weight:500;margin-top:2px}
+.other{margin-top:8px;width:100%;font:inherit;font-size:16px;padding:10px 12px;border:3px solid var(--line);background:light-dark(#fff,#0f1636);color:var(--ink);display:none}
+.other.on{display:block}
+textarea.long{width:100%;min-height:130px;font:inherit;font-size:16px;padding:12px;border:3px solid var(--line);background:light-dark(#fff,#0f1636);color:var(--ink);resize:vertical}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale .opt{flex-direction:column;align-items:center;text-align:center;padding:10px 4px;gap:4px}
+.scale .opt .box{display:none}
+.scale .n{font-family:"Press Start 2P",monospace;font-size:16px}
+.scale small{font-size:13px;line-height:1.25}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
+#msg{margin:0 0 14px;color:var(--pinkd);font-weight:800;min-height:1.5em}
+</style>
+<section id="survey"><div class="wrap">
+  <div id="part"></div>
+  <p id="msg" role="alert"></p>
+  <div class="nav"><button class="go alt" id="back" type="button">◀ BACK</button><button class="go" id="next" type="button">NEXT ▶</button></div>
+</div></section>
+
+<style>
+#done{display:none;min-height:100vh;align-items:center;justify-content:center;padding:30px 16px;background:linear-gradient(var(--sky),var(--sky2))}
+#done.on{display:flex}
+#done .ibox{text-align:center;margin:0}
+#done h2{font-family:"Press Start 2P",monospace;color:var(--pink);font-size:clamp(20px,5vw,32px);text-shadow:3px 3px 0 var(--navy);margin:6px 0 18px;line-height:1.3}
+#copybox{display:none;text-align:left;margin-top:14px}
+#copybox textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:3px solid var(--line);background:light-dark(#fff,#0f1636);color:var(--ink)}
+</style>
+<section id="done"><div class="ibox">
+  <h2>THANK YOU! 💌</h2>
+  <p>Your time and opinions are incredibly valuable.</p>
+  <p>Your feedback will help create more enjoyable, practical, and accessible ways to learn Korean and explore Korean culture.</p>
+  <p><b>Thank you for being part of this project!</b></p>
+  <p id="status" class="small"></p>
+  <div id="copybox"><p class="small">Your answers could not be sent from here. Copy them and send them to the researcher:</p><textarea id="raw" readonly></textarea><button class="go alt" id="copy" type="button">COPY</button></div>
+</div></section>
+
+<style>
+#foot{background:var(--navy);color:#cfd8ff;text-align:center;padding:18px 16px;font-size:15px;border-top:4px solid #0c1236}
+#foot a{color:var(--pink);font-weight:800;text-decoration:none}
+#foot a:hover{text-decoration:underline}
+</style>
+<footer id="foot">© 2026 Made by <a href="https://www.instagram.com/rnrn_rims/" target="_blank" rel="noopener">Instagram @rnrn_rims</a></footer>
+
+<script>
+{
+// Google Form that receives responses (works when hosted on GitHub Pages).
+const GFORM = "https://docs.google.com/forms/d/e/1FAIpQLSeAbcIfkaul1xXv79FcNDqgNWU3PIS2VCTixFKbA_qmf5k1wA/formResponse";
+const ENTRY = {q1:1933760596,q2:279584511,q3:1286126705,q4:2088423840,q5:714598013,q6:1572595828,q7:1471159248,q8:726433479,q9:979169014,q10:969364178,q11:1614887534,q12:1981003324,q13:529394987,q14:369726305,q15:1529408343,q16:889895151,q17:1252999802,q18:1885397675,q19:753027296,q20:2131597668};
+
+const PARTS = [
+ {t:"About You 👋", qs:[
+  {id:"q1",q:"What is your age group?",type:"one",opt:true,two:1,o:["Under 16","16–18","19–21","22–24","25–29","30–34","35–39","40–44","45–49","50–59","60 or older","Prefer not to say"]},
+  {id:"q2",q:"What is your gender?",type:"one",opt:true,two:1,o:["Female","Male","Non-binary","Other","Prefer not to say"]},
+  {id:"q3",q:"Which region are you from?",type:"one",opt:true,two:1,o:["North America","Latin America & the Caribbean","Europe","East Asia","Southeast Asia","South Asia","Central Asia","Middle East","Africa","Oceania","Other","Prefer not to say"]},
+  {id:"q4",q:"Which of the following best describes your experience with South Korea?",type:"one",o:["I currently live in South Korea.","I previously lived in South Korea.","I’ve visited South Korea multiple times but have never lived there.","I’ve visited South Korea once but have never lived there.","I’ve never visited South Korea, but I’m planning to.","I’ve never visited South Korea, but I’d like to someday.","I’ve never visited South Korea and have no current plans to visit."]}
+ ]},
+ {t:"Your Korean Learning Journey 📚", qs:[
+  {id:"q5",q:"How would you describe your current Korean proficiency level?",type:"one",hint:"Select one. The CEFR levels are provided as a general self-assessment guide.",o:[["Complete Beginner (Pre-A1)","I haven’t started learning Korean yet or only know a few words."],["Beginner (A1)","I can understand and use basic words, greetings, and simple expressions."],["Elementary (A2)","I can communicate in simple everyday situations."],["Intermediate (B1)","I can handle most everyday situations and discuss familiar topics."],["Upper Intermediate (B2)","I can have detailed conversations and express my opinions."],["Advanced (C1)","I can communicate fluently and understand complex conversations."],["Proficient (C2)","I can understand almost everything and express myself precisely."],["Native speaker","Korean is my native language."]]},
+  {id:"q6",q:"How comfortable are you with reading Hangul (the Korean alphabet)?",type:"one",o:["I can’t read Hangul at all.","I recognize some Korean letters.","I can read simple Korean words slowly.","I can read Korean sentences, but I don’t always understand their meaning.","I can read Hangul comfortably and fluently."]},
+  {id:"q7",q:"What motivates you to learn Korean?",type:"multi",max:3,two:1,o:["Traveling to South Korea","K-pop","K-dramas and Korean movies","Korean culture and lifestyle","Korean food, beauty, and fashion","Communicating with Korean friends or family","Making Korean friends","Studying in South Korea","Working in Korea or pursuing career opportunities","Living in South Korea","Preparing for TOPIK","Personal interest in languages","Other"]},
+  {id:"q8",q:"How have you tried learning Korean?",type:"multi",two:1,ex:["I haven’t started learning yet."],o:["Language learning apps (Duolingo, LingoDeer, etc.)","YouTube","TikTok or Instagram","Online courses","Textbooks or workbooks","Language exchange apps","In-person classes or private tutoring","K-dramas, K-pop, or Korean media","Games or interactive quizzes","AI tools (ChatGPT, Gemini, etc.)","Conversations with Korean speakers","I haven’t started learning yet.","Other"]},
+  {id:"q9",q:"How often do you currently study or practice Korean?",type:"one",two:1,o:["Every day","4–6 days a week","2–3 days a week","Once a week","A few times a month","Less than once a month","Only when I need to use Korean","I used to study Korean but have stopped.","I haven’t started learning yet."]}
+ ]},
+ {t:"Challenges & Difficulties 💭", qs:[
+  {id:"q10",q:"What do you find most difficult about learning Korean?",type:"multi",max:3,two:1,ex:["I’m not sure yet."],o:["Learning the Korean alphabet (Hangul)","Reading Korean words and sentences","Writing in Korean","Pronunciation","Remembering vocabulary","Grammar and sentence structure","Understanding spoken Korean","Speaking with confidence","Understanding formal and informal speech","Using Korean in real-life situations","Staying motivated","Finding time to study","Knowing where to start","I’m not sure yet.","Other"]},
+  {id:"q11",q:"What has prevented you from starting or continuing to learn Korean?",type:"multi",max:3,two:1,ex:["Nothing has prevented me from learning."],o:["I didn’t know where to start.","I lost motivation.","The learning process became boring or repetitive.","I didn’t have enough time.","Korean seemed too difficult.","I couldn’t see my progress.","Learning resources were too expensive.","I couldn’t find content suitable for my level.","I had few opportunities to use Korean in real life.","I was afraid of making mistakes.","I didn’t have anyone to practice with.","Nothing has prevented me from learning.","Other"]},
+  {id:"q12",q:"What have you found disappointing about existing language learning apps or websites?",type:"multi",max:3,two:1,ex:["I haven’t experienced any particular problems.","I’ve never used a language learning app or website."],o:["Repetitive exercises","Lack of practical everyday expressions","Unnatural or unrealistic conversations","Too much focus on memorization","Limited speaking and listening practice","Lack of cultural context","Uninteresting design or content","Inappropriate difficulty levels","Too many advertisements","Expensive subscriptions","Limited free content","Lack of personalized feedback","I haven’t experienced any particular problems.","I’ve never used a language learning app or website.","Other"]},
+  {id:"q13",q:"Can you describe a specific moment when you struggled to understand or communicate in Korean?",type:"text",opt:true,desc:"It could be an experience while traveling, ordering food, shopping, making friends, studying, or watching Korean content. What happened, and how did you deal with it?"}
+ ]},
+ {t:"Your Ideal Learning Experience ✨", qs:[
+  {id:"q14",q:"Which types of learning activities do you enjoy the most?",type:"multi",max:3,two:1,o:["Watching short videos","Watching educational videos","Playing interactive games","Taking quizzes","Practicing conversations with AI","Talking with native speakers","Learning through stories","Studying with flashcards","Completing real-life scenario challenges","Reading textbooks","Listening to music or podcasts","Learning through K-dramas and movies","Other"]},
+  {id:"q15",q:"What would motivate you to keep learning Korean?",type:"multi",max:3,two:1,o:["Seeing measurable progress","Earning rewards and achievements","Learning useful everyday expressions","Exploring Korean culture","Following an interesting storyline","Completing short daily challenges","Competing with friends","Receiving personalized feedback","Choosing topics based on my interests","Preparing for a trip to Korea","Being able to communicate with Korean speakers","Having fun while learning","Other"]},
+  {id:"q16",q:"Which real-life situations would you most like to practice in Korean?",type:"multi",max:3,two:1,o:["Arriving at the airport","Ordering food at a restaurant","Ordering drinks at a café","Shopping at a convenience store","Using the subway or bus","Taking a taxi","Asking for directions","Reading signs and menus","Shopping for clothes or cosmetics","Checking into a hotel","Making Korean friends","Introducing myself","Having casual conversations with locals","Visiting tourist attractions","Asking for help in an emergency","Understanding local expressions or regional dialects","Other"]}
+ ]},
+ {t:"Interactive Learning & Games 🎮", qs:[
+  {id:"q17",q:"Have you ever used games or gamified apps to learn a foreign language?",type:"one",o:["Yes, I currently use them regularly.","Yes, I use them occasionally.","Yes, but I stopped using them.","No, but I’m interested in trying them.","No, and I’m not particularly interested.","I’m not sure."]},
+  {id:"q18",q:"How interested would you be in learning Korean through a game that simulates traveling and everyday life in South Korea?",type:"scale",o:["Not at all interested","Slightly interested","Moderately interested","Very interested","Extremely interested"]},
+  {id:"q19",q:"Which features would make a Korean learning game more appealing to you?",type:"multi",max:3,two:1,ex:["None of these"],o:["Learning Hangul through mini-games","Practicing real-life conversations","Exploring Korean cities and landmarks","Interacting with virtual characters","Creating and customizing my own character","Collecting items and rewards","Completing daily missions","Learning about Korean culture and traditions","Learning regional dialects","Testing my Korean proficiency","Following an interactive storyline","Competing with friends","Tracking my learning progress","Unlocking new destinations and stages","None of these","Other"]},
+  {id:"q20",q:"If you could create your ideal Korean learning experience, what would it look like?",type:"text",opt:true,desc:"Is there anything you wish existed that would make learning Korean easier, more enjoyable, or more useful in your everyday life? Feel free to share any ideas, suggestions, or experiences!"}
+ ]}
+];
+const ALL = PARTS.flatMap(p=>p.qs);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id=>document.getElementById(id);
+
+let S = {step:0,a:{},oth:{}}; // step 0 intro, 1..5 parts, 6 done
+
+const hintFor = q => q.hint || (q.type==="text" ? "Long answer — optional" : q.type==="multi" ? (q.max?`Select up to ${q.max}.`:"Select all that apply.") : q.type==="scale" ? "Select one." : "Select one.") + (q.opt && q.type!=="text" ? " — Optional" : "");
+
+function qHTML(q){
+  const n = q.id.slice(1);
+  let body = "";
+  if(q.type==="text"){
+    body = `<textarea class="long" id="${q.id}_t" aria-label="Q${n} answer" placeholder="Type your answer here...">${esc(S.a[q.id]||"")}</textarea>`;
+  } else if(q.type==="scale"){
+    body = `<div class="scale" role="radiogroup">${q.o.map((o,i)=>`<label class="opt"><input type="radio" name="${q.id}" value="${i+1}" ${S.a[q.id]==i+1?"checked":""}><span class="n">${i+1}</span><small>${esc(o)}</small></label>`).join("")}</div>`;
+  } else {
+    const multi = q.type==="multi", sel = S.a[q.id] || (multi?[]:"");
+    body = `<div class="opts ${q.two?"two":""}" role="${multi?"group":"radiogroup"}">${q.o.map(o=>{
+      const [lab,sub] = Array.isArray(o)?o:[o,""];
+      const on = multi ? sel.includes(lab) : sel===lab;
+      return `<label class="opt ${multi?"":"r"}"><input type="${multi?"checkbox":"radio"}" name="${q.id}" value="${esc(lab)}" ${on?"checked":""}><span class="box"></span><span>${esc(lab)}${sub?`<small>${esc(sub)}</small>`:""}</span></label>`;
+    }).join("")}</div>`;
+    if(q.o.includes("Other")){
+      const on = multi ? sel.includes("Other") : sel==="Other";
+      body += `<input class="other ${on?"on":""}" id="${q.id}_o" type="text" placeholder="Please specify (optional)" aria-label="Q${n} other" value="${esc(S.oth[q.id]||"")}">`;
+    }
+  }
+  return `<div class="q" id="box_${q.id}"><h3><b>Q${n}.</b>${esc(q.q)}</h3><p class="hint" id="h_${q.id}">${esc(hintFor(q))}</p>${q.desc?`<p class="desc">${esc(q.desc)}</p>`:""}${body}</div>`;
+}
+
+function render(){
+  const s = S.step;
+  $("intro").style.display = s===0 ? "" : "none";
+  $("survey").classList.toggle("on", s>=1 && s<=5);
+  $("top").classList.toggle("on", s>=1 && s<=5);
+  $("done").classList.toggle("on", s===6);
+  if(s>=1 && s<=5){
+    const p = PARTS[s-1];
+    $("part").innerHTML = `<div class="phead"><span class="tag">PART ${s} OF 5</span><h2>${esc(p.t)}</h2></div>` + p.qs.map(qHTML).join("");
+    $("plabel").textContent = `PART ${s}/5`;
+    $("bar").innerHTML = PARTS.map((_,i)=>`<i class="${i<s?"f":""}"></i>`).join("");
+    $("back").textContent = s===1 ? "◀ INTRO" : "◀ BACK";
+    $("next").textContent = s===5 ? "SUBMIT ★" : "NEXT ▶";
+    $("msg").textContent = "";
+  }
+  save();
+}
+function save(){ try{ window.claude?.hot?.snapshot?.(()=>S); }catch(e){} }
+function setHash(){ const h = S.step>=1&&S.step<=5 ? "#part-"+S.step : ""; if(location.hash!==h){ try{ history.replaceState(null,"",h||location.pathname+location.search); }catch(e){ if(h) location.hash=h; } } }
+function go(n){ S.step=n; render(); setHash(); window.scrollTo({top:0,behavior:"smooth"}); }
+const fromHash = ()=>{ const m = /^#part-([1-5])$/.exec(location.hash); return m ? +m[1] : 0; };
+addEventListener("hashchange",()=>{ const n = fromHash(); if(n && n!==S.step){ S.step=n; render(); window.scrollTo({top:0}); } });
+
+$("start").addEventListener("click",()=>go(1));
+$("back").addEventListener("click",()=>go(S.step-1));
+
+// Answers
+$("part").addEventListener("change",e=>{
+  const t = e.target, q = ALL.find(x=>x.id===t.name);
+  if(!q) return;
+  if(q.type==="multi"){
+    let sel = S.a[q.id] ? [...S.a[q.id]] : [];
+    const v = t.value, ex = q.ex||[];
+    if(t.checked){
+      if(ex.includes(v)) sel = [v];
+      else {
+        sel = sel.filter(x=>!ex.includes(x));
+        if(q.max && sel.length>=q.max){
+          t.checked = false;
+          const h = $("h_"+q.id); h.textContent = `You can choose up to ${q.max}. Unselect one first.`; h.classList.add("warn");
+          setTimeout(()=>{h.textContent=hintFor(q);h.classList.remove("warn")},2200);
+          return;
+        }
+        sel.push(v);
+      }
+    } else sel = sel.filter(x=>x!==v);
+    S.a[q.id] = sel;
+    document.querySelectorAll(`input[name="${q.id}"]`).forEach(i=>i.checked = sel.includes(i.value));
+  } else {
+    S.a[q.id] = q.type==="scale" ? +t.value : t.value;
+  }
+  const o = $(q.id+"_o");
+  if(o) o.classList.toggle("on", q.type==="multi" ? S.a[q.id].includes("Other") : S.a[q.id]==="Other");
+  $("box_"+q.id).classList.remove("err");
+  save();
+});
+$("part").addEventListener("input",e=>{
+  const id = e.target.id;
+  if(id.endsWith("_t")) S.a[id.slice(0,-2)] = e.target.value;
+  else if(id.endsWith("_o")) S.oth[id.slice(0,-2)] = e.target.value;
+  save();
+});
+
+function missing(){
+  return PARTS[S.step-1].qs.filter(q=>!q.opt && !(Array.isArray(S.a[q.id]) ? S.a[q.id].length : S.a[q.id]));
+}
+
+const dbP = window.claude?.use ? window.claude.use("db").catch(()=>null) : Promise.resolve(null);
+const withTimeout = (p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+
+function payload(){
+  const out = {};
+  for(const q of ALL){
+    let v = S.a[q.id];
+    if(v===undefined || v==="" || (Array.isArray(v)&&!v.length)) { out[q.id] = null; continue; }
+    const ot = (S.oth[q.id]||"").trim();
+    if(ot){
+      if(Array.isArray(v)) v = v.map(x=>x==="Other"?`Other: ${ot}`:x);
+      else if(v==="Other") v = `Other: ${ot}`;
+    }
+    out[q.id] = typeof v==="string" ? v.trim().slice(0,4000) : v;
+  }
+  out.submittedAt = new Date().toISOString();
+  return out;
+}
+
+function formBody(){
+  const b = new URLSearchParams();
+  for(const q of ALL){
+    const v = S.a[q.id], key = "entry."+ENTRY[q.id];
+    if(v===undefined || v==="" || (Array.isArray(v)&&!v.length)) continue;
+    const ot = (S.oth[q.id]||"").trim() || "(not specified)";
+    const full = x => { const o = (q.o||[]).find(o=>Array.isArray(o)&&o[0]===x); return o ? o[0]+" — "+o[1] : x; };
+    for(const x of (Array.isArray(v)?v:[v])){
+      if(x==="Other"){ b.append(key,"__other_option__"); b.append(key+".other_option_response",ot); }
+      else b.append(key, typeof x==="string" ? full(x).trim() : String(x));
+    }
+  }
+  b.append("pageHistory","0,1,2,3,4");
+  return b;
+}
+
+async function submit(){
+  const btn = $("next"); btn.disabled = true; btn.textContent = "SENDING...";
+  const data = payload();
+  let ok = false;
+  try{ await fetch(GFORM,{method:"POST",mode:"no-cors",body:formBody()}); ok = true; }catch(e){}
+  if(!ok){
+    try{
+      const db = await withTimeout(dbP,10000);
+      if(db){
+        const id = "r_" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+        await withTimeout(db.doc("responses/"+id).set(data),10000).then(r=>{ if(r===null) throw 0; });
+        ok = true;
+      }
+    }catch(e){ ok = false; }
+  }
+  btn.disabled = false;
+  S = {step:6,a:{},oth:{}};
+  render();
+  window.scrollTo({top:0});
+  $("status").textContent = ok ? "✓ Your response has been recorded." : "";
+  $("copybox").style.display = ok ? "none" : "block";
+  if(!ok) $("raw").value = JSON.stringify(data,null,1);
+}
+
+$("next").addEventListener("click",()=>{
+  const m = missing();
+  document.querySelectorAll(".q.err").forEach(x=>x.classList.remove("err"));
+  if(m.length){
+    m.forEach(q=>$("box_"+q.id).classList.add("err"));
+    $("msg").textContent = `Please answer ${m.map(q=>"Q"+q.id.slice(1)).join(", ")} to continue.`;
+    $("box_"+m[0].id).scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  if(S.step<5) go(S.step+1); else submit();
+});
+
+$("copy").addEventListener("click",async()=>{
+  try{ await navigator.clipboard.writeText($("raw").value); $("copy").textContent="COPIED ✓"; }
+  catch(e){ $("raw").select(); $("copy").textContent="SELECTED — PRESS CTRL/CMD+C"; }
+});
+
+const boot = d => { if(d && typeof d.step==="number" && d.step<6) S = {step:d.step,a:d.a||{},oth:d.oth||{}}; const h = fromHash(); if(h) S.step = h; render(); setHash(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
