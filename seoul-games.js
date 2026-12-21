@@ -66,7 +66,7 @@ S.run=function(li,onFinish){
   const st=(typeof MODES!=='undefined'&&MODES.real.levels[li].station)||{ko:''},d=STOPS[li];
   const stage={id:'seoul_'+li,seoul:true,nameKo:st.ko,bg:{img:BG[st.ko]||'assets/bg-street.webp',pos:'center',tint:'rgba(0,0,0,0)'},
     npcImg:'assets/npc-'+d.npc+'.png?v=4',props:d.props||[],miniGameType:d.type,miniGameTitle:d.title,miniGameConfig:d.cfg};
-  B.miniOnly(stage,onFinish);
+  B.miniOnly(stage,(li===11&&S.hidden)?()=>S.hidden(onFinish):onFinish);
 };
 
 /* ---------- ENGINE: pickSeq = a few "pick the right picture" missions, then an animation + reward ---------- */

@@ -48,3 +48,18 @@
 .pk-cable{position:absolute;left:-90px;top:60%;z-index:15;animation:pkcab 2.4s ease-in-out forwards}@keyframes pkcab{to{left:420px;top:38%}}
 #stage.bz-reduce .pk-cable,#stage.bz-reduce .pk-flash{animation-duration:.01s}
 .pk-note{font-size:10px;font-weight:700;color:#fff;margin:6px 0;background:rgba(11,30,74,.8);padding:4px 6px}
+/* hidden mission: ddakji */
+#dd-pop{position:absolute;inset:0;z-index:60;background:rgba(8,12,34,.82);display:flex;align-items:center;justify-content:center;padding:14px}
+.dd-box{background:#fff7e0;box-shadow:0 0 0 3px var(--navy),0 6px 0 3px var(--navy);padding:12px;width:100%;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.dd-tag{font-family:var(--f-en);font-size:10px;color:#fff;background:#d4480a;padding:4px 8px}
+.dd-npc img{height:150px;image-rendering:pixelated}.dd-say .en{font-weight:800;font-size:13px}.dd-say .ko{font-family:var(--f-hg);font-size:20px;font-weight:900}.dd-say .rm{color:#d4480a;font-size:12px;font-weight:700;margin-bottom:4px}
+.dd-cult,.dd-how{font-size:12px;font-weight:700;line-height:1.5;text-align:left;background:#fff;padding:8px;width:100%;box-shadow:0 0 0 2px var(--navy)}.dd-cult b{display:block;color:#d4480a}.dd-how b{color:#d4480a}
+.dd-field{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0;background:rgba(0,0,0,.25);padding:8px;box-shadow:0 0 0 3px var(--navy)}
+.dd-opp{display:flex;gap:14px;justify-content:center}.dd-slot{display:inline-block;perspective:200px}
+.dd-tile{position:relative;display:inline-flex;width:56px;height:56px;background:#e0482e;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--navy);transition:transform .5s}
+.dd-tile i{position:absolute;font-style:normal;font-weight:900;color:#fff;font-size:26px;opacity:0}.dd-tile.mine{background:#2b6ad8}
+.dd-slot.flip .dd-tile{transform:rotateY(180deg);background:#9aa3b8}.dd-slot.flip .dd-tile img{opacity:.25}.dd-slot.flip .dd-tile i{opacity:1;transform:rotateY(180deg)}
+.dd-me{transition:transform .5s}.dd-me.throw{transform:translateY(-70px) rotate(300deg) scale(1.15)}
+#stage.bz-reduce .dd-me.throw{transform:none}#stage.bz-reduce .dd-tile{transition:none}
+.dd-card{background:#fff7e0;box-shadow:0 0 0 3px var(--navy);padding:8px;text-align:center;margin-bottom:6px}.dd-ko{font-family:var(--f-hg);font-size:30px;font-weight:900}.dd-rom{color:#d4480a;font-size:13px;font-weight:800}
+.dd-opt{font-size:15px!important}.dd-combo{color:#ffd23f;font-family:var(--f-en);font-size:11px}
