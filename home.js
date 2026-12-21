@@ -107,14 +107,14 @@
     {n:'PASTEL DUCK',ko:'파스텔 덕',c:['#cfe7d6','#f5d9b8','#f2dcdc','#f3a8c3'],cs:[1074,750,134,144,894]},
     {n:'FOREST STUDY',ko:'포레스트 스터디',c:['#a9b595','#8a5a3a','#d99a63','#7d9a76'],cs:[1062,754,134,142,896]},
     {n:'COZY CABIN',ko:'코지 캐빈',c:['#aebb9b','#8a5a3a','#d79b66','#d97a55'],cs:[1066,756,132,140,896]},
-    {n:'HANOK CLASSIC',ko:'한옥 클래식',c:['#efe0c8','#7a4a2a','#b8774a','#3c3f66'],cs:[1098,752,132,142,894]},
-    {n:'HANOK LIGHT',ko:'한옥 라이트',c:['#f1e3cc','#d4a77a','#e3b98d','#8da584'],cs:[1096,752,134,142,894]}];
+    {n:'HANOK CLASSIC',ko:'한옥 클래식',c:['#efe3d0','#8a4f22','#c98a4e','#7a8a58'],cs:[1116,744,124,136,880]},
+    {n:'HANOK LIGHT',ko:'한옥 라이트',c:['#f0e2cb','#7a4a2a','#e0b283','#d2bd96'],cs:[1116,746,124,134,880]}];
   const CASE0={x:1072,y:709,w:121,h:210,base:905};
   const roomIdx=()=>Math.min(ROOMS.length,Math.max(0,+localStorage.getItem('kq.room')||0));
   function applyRoom(){
     const i=roomIdx(),ri=$('#home-roomimg'),ci=$('#home-case');if(!ri)return;
-    ri.src=i?`assets/room-${i}.png?v=1`:'assets/home-room.png?v=2';
-    ci.src=i?`assets/case-${i}.png?v=1`:'assets/home-suitcase.png?v=2';
+    ri.src=i?`assets/room-${i}.png?v=2`:'assets/home-room.png?v=2';
+    ci.src=i?`assets/case-${i}.png?v=2`:'assets/home-suitcase.png?v=2';
     if(i){const c=ROOMS[i-1].cs;CASE={x:c[0],y:c[1],w:c[2],h:c[3],base:c[4]}}else CASE=Object.assign({},CASE0);
     place();
   }
@@ -123,7 +123,7 @@
     ...ROOMS.map((r,i)=>({id:'pack'+(i+1),n:r.n,d:r.ko+' 인테리어 팩 · Interior pack',img:'it-pack-'+(i+1)+'.png',pack:i+1}))];
   let bagSel='passport';
   function bagInfo(id){
-    const it=ITEMS.find(i=>i.id===id)||ITEMS[0];let h=`<div class="bi-h"><img src="assets/${it.img}?v=1" alt=""><div><b>${it.n}</b><span>${it.d}</span></div></div><div class="bi-b">`;
+    const it=ITEMS.find(i=>i.id===id)||ITEMS[0];let h=`<div class="bi-h"><img src="assets/${it.img}?v=2" alt=""><div><b>${it.n}</b><span>${it.d}</span></div></div><div class="bi-b">`;
     if(it.id==='passport'){
       [['SEOUL · 서울','real'],['JEJU · 제주','realjeju'],['BUSAN · 부산','realbusan']].forEach(([n,m])=>{const tot=MODES[m].levels.length,got=Math.min(tot,+ls('kq.unlock.'+m)||0);
         h+=`<div class="bag-row"><span>${n}</span><span class="stamps">${Array.from({length:tot},(_,i)=>`<i class="${i<got?'on':''}"></i>`).join('')}</span><em>${got}/${tot}</em></div>`});
@@ -139,7 +139,7 @@
   window.buildBag=function(){
     let s='';
     for(let r=0;r<4;r++)for(let c=0;c<4;c++){const idx=r*4+c,it=ITEMS[idx];
-      s+=`<button class="slot${it&&it.id===bagSel?' sel':''}" data-slot="${it?it.id:''}" style="left:${SC[c]/BW*100}%;top:${SR[r]/BH*100}%;width:${SW[c]/BW*100}%;height:${SH[r]/BH*100}%">${it?`<img src="assets/${it.img}?v=1" alt="${it.n}">`:''}</button>`}
+      s+=`<button class="slot${it&&it.id===bagSel?' sel':''}" data-slot="${it?it.id:''}" style="left:${SC[c]/BW*100}%;top:${SR[r]/BH*100}%;width:${SW[c]/BW*100}%;height:${SH[r]/BH*100}%">${it?`<img src="assets/${it.img}?v=2" alt="${it.n}">`:''}</button>`}
     $('#bag-body').innerHTML=`<div id="bag-info"></div><div id="bag-pack"><img src="assets/bag-ui.png?v=4" alt="">${s}</div>`;
     $('#bag-info').innerHTML=bagInfo(bagSel);
   };
