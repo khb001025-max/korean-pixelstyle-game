@@ -98,17 +98,27 @@ h1,h2,h3,p{margin:0}
 .tools{display:flex;gap:12px;margin-top:20px}
 .tools button{font:15px var(--ko);padding:8px 14px;border:4px solid var(--navy);background:#fff;cursor:pointer}
 /* learn */
-.learn{display:grid;grid-template-columns:1fr 1fr 1fr 230px;gap:24px;margin-top:20px}
-.lc{height:360px}
+.learn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:20px}
+.lc{height:330px}
 .lc .ic{font-size:56px;text-align:center}
-.lc h3{font-size:24px;text-align:center;margin:10px 0}
-.lc p{font-size:18px;line-height:1.55}
+.lc h3{font-size:27px;text-align:center;margin:10px 0}
+.lc p{font-size:22px;line-height:1.55}
 .lc .meter{display:block;height:22px;border:4px solid var(--navy);background:#fff;margin-top:14px;position:relative}
 .lc .meter i{position:absolute;left:0;top:0;bottom:0;background:var(--or);width:0;transition:width 1.6s steps(16)}
 .lc .tag{display:block;font-size:14px;color:#5a3b22;margin-top:6px;text-align:center}
-.qrbox{position:absolute;right:60px;bottom:104px;width:230px;text-align:center;padding:12px}
-.qrbox img{width:170px;image-rendering:pixelated;display:block;margin:0 auto 8px;background:#fff}
-.qrbox p{font-size:16px;font-family:var(--en);font-size:12px}
+.trip{display:flex;gap:34px;margin-top:8px}
+.phones{display:flex;gap:22px;flex:none}
+.phones figure{margin:0;width:210px;text-align:center}
+.pf{width:210px;height:420px;border:6px solid var(--navy);border-radius:16px;overflow:hidden;background:#000;box-shadow:6px 6px 0 rgba(11,30,74,.35)}
+.pf img{width:100%;height:100%;display:block;object-fit:cover;object-position:top}
+.phones figcaption{margin-top:12px;display:flex;flex-direction:column;gap:4px}
+.phones figcaption b{font-family:var(--en);font-size:12px;color:var(--navy)}
+.phones figcaption span{font-size:15px;line-height:1.4}
+.why{flex:1;display:flex;flex-direction:column;gap:16px;padding-top:6px}
+.wy{display:flex;align-items:center;gap:18px;padding:14px 18px}
+.wy em{font-style:normal;font-size:44px}
+.wy h3{font-size:25px;color:var(--or);text-shadow:1px 1px 0 var(--navy)}
+.wy p{font-size:17px;line-height:1.45;margin-top:4px}
 /* end */
 .todo{display:flex;flex-direction:column;gap:18px;margin-top:26px;width:640px}
 .td{font-size:30px;display:flex;align-items:center;gap:20px;padding:16px 24px}
@@ -193,12 +203,29 @@ h1,h2,h3,p{margin:0}
   <div class="modes">
     <div class="box mode" data-s="2"><div class="lbl">BEGINNER</div><div class="big" data-count="41" data-fmt="n">0</div><h3>한글 익히기</h3><p>자음·모음부터<br>8단계 레슨</p><small>간격 복습 기능 포함</small></div>
     <div class="box mode" data-s="3"><div class="lbl">ELEMENTARY</div><div class="big" data-count="18" data-fmt="n">0</div><h3>초급 문장</h3><p>문장 조립 · 듣기 · 조사<br>A1–A2</p><small>문장은 원어민 검수 예정</small></div>
-    <div class="box mode" data-s="4"><div class="lbl">TRAVEL MODE</div><div class="big" data-count="24" data-fmt="n">0</div><h3>여행 미션</h3><p>서울 13 · 제주 8 · 부산 3<br>대화 + 단어 게임</p><small>스테이션(장소) 수</small></div>
+    <div class="box mode" data-s="4"><div class="lbl">TRAVEL MODE</div><div class="big" data-count="3" data-fmt="n">0</div><h3>여행 미션</h3><p>서울 · 제주 · 부산<br>대화 + 단어 게임</p><small>도시 3곳 · 다음 장에서 자세히</small></div>
   </div>
   <div class="feats">
     <div class="box feat" data-s="5"><div class="num" data-count="8" data-fmt="n">0</div><p>가지 머리색 · 5가지 피부색<br>나만의 아바타</p></div>
     <div class="box feat" data-s="6"><div class="num" data-count="10" data-fmt="n">0</div><p>인테리어 팩으로<br>홈 화면 꾸미기</p></div>
     <div class="box feat" data-s="7"><div class="num">★★★</div><p>맞힌 정도에 따라<br>별 1~3개 획득</p></div>
+  </div>
+</section>
+
+<!-- 3b solution: regional travel -->
+<section class="slide" id="s3b" data-sec="2 · 해결" data-time="25">
+  <h2 class="title">TRAVEL MODE · 한국 곳곳으로 떠나요</h2>
+  <div class="trip">
+    <div class="phones">
+      <figure data-s="1"><div class="pf"><img src="assets/pres-seoul.png" alt="Seoul mission map"></div><figcaption><b>SEOUL · 서울</b><span>홍대·명동·경복궁 등 13곳</span></figcaption></figure>
+      <figure data-s="2"><div class="pf"><img src="assets/pres-jeju.png" alt="Jeju mission map"></div><figcaption><b>JEJU · 제주</b><span>유채꽃·바다·폭포 8곳<br>제주 방언 퀘스트</span></figcaption></figure>
+      <figure data-s="3"><div class="pf"><img src="assets/pres-busan.png" alt="Busan mission map"></div><figcaption><b>BUSAN · 부산</b><span>해운대·자갈치시장 3곳<br>부산 방언 퀘스트</span></figcaption></figure>
+    </div>
+    <div class="why">
+      <div class="box wy" data-s="4"><em>✈️</em><div><h3>여행 욕구 UP</h3><p>도시마다 다른 풍경을 보며<br>"가 보고 싶다"가 시작돼요</p></div></div>
+      <div class="box wy" data-s="5"><em>🏮</em><div><h3>지역 문화 소개</h3><p>시장·유채꽃·바닷가 풍경,<br>방언까지 그 지역만의 이야기</p></div></div>
+      <div class="box wy" data-s="6"><em>💬</em><div><h3>자연스러운 학습 효과</h3><p>주문하고 길을 묻는 상황 속에서<br>말을 자연스럽게 익혀요</p></div></div>
+    </div>
   </div>
 </section>
 
@@ -226,9 +253,7 @@ h1,h2,h3,p{margin:0}
   <div class="learn">
     <div class="box lc" data-s="1"><div class="ic">🎯</div><h3>하나를 끝까지</h3><p>기능을 넓히기보다 여행 미션을 먼저 완성하고, 나머지 모드를 붙였어요.</p></div>
     <div class="box lc" data-s="2"><div class="ic">🔍</div><h3>AI 결과는 검수 필수</h3><p>AI가 쓴 문장은 틀릴 수 있어요. 원어민 검수 전 상태라는 걸 표시하고 있어요.</p></div>
-    <div class="box lc" data-s="3"><div class="ic">📦</div><h3>그림이 많으면 무겁다</h3><p>첫 로딩이 약 10.9MB. 이미지 압축으로 줄이는 게 다음 숙제예요.</p>
-      <span class="meter"><i data-w="100"></i></span><span class="tag">현재 10.9MB → 목표 절반 이하</span></div>
-    <div class="box lc qr" data-s="4"><div class="ic"><img src="assets/survey-qr.png" alt="survey QR" style="width:170px;image-rendering:pixelated;background:#fff"></div><h3 style="font-size:18px">학습자 설문<br>참여해 주세요</h3></div>
+    <div class="box lc" data-s="3"><div class="ic">🎨</div><h3>디자인은 AI와 함께</h3><p>핀터레스트·게티이미지 등에서 분위기를 참고하고, ChatGPT로 도트 스타일 그림을 제작했어요.</p></div>
   </div>
 </section>
 
@@ -241,7 +266,6 @@ h1,h2,h3,p{margin:0}
     <div class="box td" data-s="3"><i></i>이미지 압축으로 빠른 로딩</div>
   </div>
   <div class="thanks" data-s="4">함께 만들어 주세요!</div>
-  <div class="box qrbox" data-s="4"><img src="assets/survey-qr.png" alt="survey QR"><p>SCAN ME!</p></div>
 </section>
 
 <div id="hint">→ / Space: 다음 · ←: 이전 · T: 타이머 · F: 전체화면</div>
