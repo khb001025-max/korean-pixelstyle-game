@@ -420,3 +420,5 @@
 @media (prefers-reduced-motion:reduce){#s-bz.big #bz-top,#s-bz.big #bz-scene::after{animation:none}}
 #s-bz.big #bz-props{animation:bzFade 1s linear 1s both}
 @media (prefers-reduced-motion:reduce){#s-bz.big #bz-props{animation:none}}
+/* feet stand right on top of the ground line (intro screen; line is 10px tall) */
+#s-bz.big #bz-npc,#s-bz.big #bz-hero{bottom:10px}

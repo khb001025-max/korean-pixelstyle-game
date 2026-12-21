@@ -98,3 +98,6 @@
 #si-props .pp{height:68px;width:68px;image-rendering:pixelated;opacity:.95}
 #s-sintro.enter #si-props{animation:siFade 1s linear 1s both}
 @media (prefers-reduced-motion:reduce){#s-sintro #si-props{animation:none!important}}
+/* feet stand right on top of the ground line (line is 10px tall) */
+#si-npc,#si-hero{bottom:10px}
+#si-npc img[src*="npc-bukchon"],#si-npc img[src*="npc-friend"]{margin-bottom:-7px}
