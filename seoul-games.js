@@ -66,7 +66,7 @@ B.games.pickSeq=function(ctx){
     ctx.bar(`MISSION ${mi+1}/${ms.length}`);
     ctx.body.innerHTML=`<div class="mg-ins"><b>MISSION ${mi+1}/${ms.length}</b><div class="mg-en">${esc(m.en)}</div>
       <div class="mg-ko">${esc(m.ko)}</div><div class="mg-rom show" style="display:block">${esc(m.rom)}</div><div class="mg-tr">= ${esc(m.tr)}</div></div>
-     <div class="pk-opts n${m.options.length}">${B.shuffle(m.options).map(o=>`<button class="pk-o" data-g="opt" data-id="${o.id}" aria-label="${esc(o.en)}"><span class="pk-ic">${B.ico(o.icon,48)}</span><b>${esc(o.label||o.ko)}</b><i>${esc(o.rom)}</i><em>${esc(o.en)}</em></button>`).join('')}</div>
+     <div class="pk-opts n${m.options.length}">${B.shuffle(m.options).map(o=>`<button class="pk-o" data-g="opt" data-id="${o.id}" aria-label="${esc(o.en)}"><span class="pk-ic">${B.ico(o.icon,48)}</span><b>${esc(o.label||o.ko)}</b></button>`).join('')}</div>
      <div id="mg-fb" aria-live="polite"></div>${bar()}`;
     ctx.after(()=>hear(m.ko),400);
   }
