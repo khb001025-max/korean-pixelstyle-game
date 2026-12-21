@@ -101,3 +101,4 @@
 #pstar.new .sr{animation:pstpop .7s cubic-bezier(.3,1.6,.5,1) both}
 #skipg{margin-left:6px}
 #rbtns{flex-wrap:wrap;justify-content:center;gap:12px}#rbtns .btn{white-space:nowrap;padding:12px 14px;font-size:11px}
+#s-talk[data-bg=hangang]{background:linear-gradient(rgba(8,10,30,.25),rgba(8,10,30,.08)),url(assets/bg-hangang.webp?v=1) center/cover no-repeat,#6a6ab0}

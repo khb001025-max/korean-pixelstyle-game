@@ -19,7 +19,7 @@ Object.assign(S.items,{
   tower_photo:{ko:'서울타워 여행 사진',en:'Seoul Tower Photo',icon:'photo',place:'Namsan',desc:'The view of Seoul from the cable car.',bg:'assets/bg.webp',expr:['정말 예뻐요.','jeongmal yeppeoyo.','It is really pretty.']},
   bookmark:{ko:'책갈피',en:'Bookmark',icon:'bookmark',place:'COEX Mall',desc:'A bookmark from the library you found.',expr:['도서관이 어디예요?','doseogwani eodiyeyo?','Where is the library?']},
   friend_photo:{ko:'친구와 찍은 여행 사진',en:'Photo with a Friend',icon:'photo',place:'Gangnam Station',desc:'A photo with your new friend.',bg:'assets/bg-itaewon.webp',expr:['10번 출구에서 만나요.','sip beon chulgueseo mannayo.',"Let's meet at exit 10."]},
-  picnic_photo:{ko:'한강 피크닉 여행 사진',en:'Han River Picnic Photo',icon:'photo',place:'Yeouido Han River Park',desc:'A sunset picnic with chicken.',bg:'assets/bg-street.webp',expr:['또 오고 싶어요!','tto ogo sipeoyo!','I want to come again!']}
+  picnic_photo:{ko:'한강 피크닉 여행 사진',en:'Han River Picnic Photo',icon:'photo',place:'Yeouido Han River Park',desc:'A sunset picnic with chicken.',bg:'assets/bg-hangang.webp',expr:['또 오고 싶어요!','tto ogo sipeoyo!','I want to come again!']}
 });
 
 /* ---------- 문법 덩어리 팝업 (선택지 한국어 → 'ko=뜻;ko=뜻') ---------- */
@@ -184,7 +184,7 @@ B.games.seoulSeq=function(ctx){
 /* ---------- STOP 4~13 데이터 ---------- */
 const O=(id,ko,rom,en,icon,extra)=>Object.assign({id,ko,rom,en,icon},extra||{});
 const reg=(li,d)=>{S.STOPS[li]=d};
-Object.assign(S.BG,{'이태원':'assets/bg-itaewon.webp','북촌 한옥마을':'assets/bg-gyeongbok.webp','주택가':'assets/bg-street.webp','광장시장':'assets/bg-street.webp','동대문':'assets/bg-street.webp','남산':'assets/bg-street.webp','코엑스':'assets/bg-street.webp','강남역':'assets/bg-street.webp','여의도 한강공원':'assets/bg-street.webp'});
+Object.assign(S.BG,{'이태원':'assets/bg-itaewon.webp','북촌 한옥마을':'assets/bg-gyeongbok.webp','주택가':'assets/bg-street.webp','광장시장':'assets/bg-street.webp','동대문':'assets/bg-street.webp','남산':'assets/bg-street.webp','코엑스':'assets/bg-street.webp','강남역':'assets/bg-street.webp','여의도 한강공원':'assets/bg-hangang.webp'});
 
 /* STOP 4 경복궁 */
 reg(3,{title:'TICKET PLEASE',type:'seoulSeq',npc:'guard',props:['ticket2'],cfg:{shelfLabel:'TICKET HOLDER',missions:[
