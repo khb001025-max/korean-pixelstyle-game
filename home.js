@@ -25,7 +25,7 @@
   stg.insertAdjacentHTML('afterend',`
   <section class="screen" id="s-home">
     <div id="home-tag" aria-label="Current region">SEOUL</div>
-    <div id="home-room"><img id="home-roomimg" src="assets/home-room.png?v=2" alt="Your room"><div id="home-hero"><img id="home-heroimg" alt=""></div><img id="home-case" src="assets/home-suitcase.png?v=2" alt=""></div>
+    <div id="home-room"><img id="home-roomimg" src="assets/home-room.png?v=2" alt="Your room"><div id="home-deco"></div><div id="home-hero"><img id="home-heroimg" alt=""></div><img id="home-case" src="assets/home-suitcase.png?v=2" alt=""></div>
     <div id="home-msg"><b>WELCOME HOME</b><span>오늘도 한국어 공부해요!</span></div>
     <nav id="home-menu" aria-label="Home menu">
       <button class="hm" data-act="hmap"><i><img src="assets/pin.png?v=2" alt=""></i><span>MAP</span></button>
@@ -81,7 +81,7 @@
   window.__homeSet=(a,b)=>{if(walkable(a,b)){x=a;y=b;tgt=null;place()}return walkable(a,b)};
   window.homeEnter=function(){
     $('#home-tag').textContent={korea:'SEOUL',jeju:'JEJU',busan:'BUSAN'}[ver]||'SEOUL';
-    cur='';keys.clear();tgt=null;last=0;
+    cur='';keys.clear();tgt=null;last=0;renderDeco();
     if(!walkable(x,y)){x=760;y=870}
     frame(FR[dir].s);
     setTimeout(()=>{place()},0);
@@ -97,10 +97,18 @@
   addEventListener('keyup',e=>{const d=KEY[e.key];if(d)keys.delete(d)});
   addEventListener('blur',()=>keys.clear());
 
+  /* ---- decor: wall frames (hung from the bag) ---- */
+  const DK=()=>{try{return JSON.parse(localStorage.getItem('kq.deco'))||{}}catch(e){return{}}};
+  const DS=o=>localStorage.setItem('kq.deco',JSON.stringify(o));
+  const FRAMES=[[1,585,215,104,0],[2,688,198,104,0],[3,826,262,92,1]];   // [sprite, left, top, width (room px), flipX]
+  function renderDeco(){
+    const L=$('#home-deco');if(!L)return;
+    L.innerHTML=DK().frames?FRAMES.map(([n,x,y,w,fl])=>`<img src="assets/deco-frame${n}.png?v=1" alt="" style="left:${x/IW*100}%;top:${y/IH*100}%;width:${w/IW*100}%${fl?';transform:scaleX(-1)':''}">`).join(''):'';
+  }
   /* ---- bag ---- */
   const BW=835,BH=1247,SC=[87,261,433,607],SW=[142,141,142,141],SR=[368,543,718,894],SH=[141,142,141,143];
-  const DECO=[['frame1','WALL FRAME A','액자 A','A cozy frame for your wall.'],['frame2','WALL FRAME B','액자 B','A cozy frame for your wall.'],['frame3','WALL FRAME C','액자 C','A cozy frame for your wall.'],
-    ['books1','STANDING BOOKS','책','A few favorite books.'],['hangplant','HANGING PLANT','행잉 플랜트','Greenery that hangs from a shelf.'],['plant-tall','TALL PLANT','큰 화분','A big leafy plant in a cream pot.'],
+  const DECO=[['frames','WALL FRAMES','액자 세트','Three cozy frames for your walls.'],
+    ['hangplant','HANGING PLANT','행잉 플랜트','Greenery that hangs from a shelf.'],['plant-tall','TALL PLANT','큰 화분','A big leafy plant in a cream pot.'],
     ['plant-mini','MINI PLANT','미니 화분','A tiny plant in an orange pot.'],['lamp','FLOOR LAMP','스탠드','A warm light for late-night study.'],['books2','BOOK STACK','책 더미','Books piled up and ready to read.'],['rug','ROUND RUG','러그','A soft green rug for the floor.']];
   const ITEMS=[{id:'passport',n:'PASSPORT',d:'여권 · Stamps from every city you visit.',img:'it-passport.png'},{id:'review',n:'REVIEW NOTE',d:'복습 노트 · Words you missed.',img:'it-review.png'},
     ...DECO.map(([id,n,ko,en])=>({id,n,d:ko+' · '+en,img:'it-'+id+'.png',deco:1}))];
@@ -111,7 +119,7 @@
       [['SEOUL · 서울','real'],['JEJU · 제주','realjeju'],['BUSAN · 부산','realbusan']].forEach(([n,m])=>{const tot=MODES[m].levels.length,got=Math.min(tot,+ls('kq.unlock.'+m)||0);
         h+=`<div class="bag-row"><span>${n}</span><span class="stamps">${Array.from({length:tot},(_,i)=>`<i class="${i<got?'on':''}"></i>`).join('')}</span><em>${got}/${tot}</em></div>`});
     }else if(it.deco){
-      h+='<div class="bag-empty">DECOR ITEM · Decorate your home with it soon!</div>';
+      h+=it.id==='frames'?(DK().frames?'<div class="bag-empty">✔ Hanging on your walls!</div><button class="btn small navy" data-act="decoframes">TAKE DOWN</button>':'<div class="bag-empty">Not hung yet.</div><button class="btn small" data-act="decoframes">HANG ON WALLS</button>'):'<div class="bag-empty">DECOR ITEM · You can place it in your room soon!</div>';
     }else{
       const l=lsj('kq.review',[]);
       h+=l.length?l.slice(0,40).map(x=>`<div class="rv"><span class="k">${esc(x.k)}</span> <span class="e">${esc(x.en)}</span></div>`).join(''):'<div class="bag-empty">No mistakes yet. Nice!</div>';
@@ -125,7 +133,7 @@
     $('#bag-body').innerHTML=`<div id="bag-info"></div><div id="bag-pack"><img src="assets/bag-ui.png?v=4" alt="">${s}</div>`;
     $('#bag-info').innerHTML=bagInfo(bagSel);
   };
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.slot');if(!b||!b.dataset.slot)return;bagSel=b.dataset.slot;
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.slot');if(!b||!b.dataset.slot)return;bagSel=b.dataset.slot;if(bagSel==='frames'&&!DK().frames){DS(Object.assign(DK(),{frames:1}));renderDeco()}
     document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('sel',s===b));$('#bag-info').innerHTML=bagInfo(bagSel)});
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
@@ -136,5 +144,6 @@
     else if(a==='hhome')go('home',homeEnter);
     else if(a==='hchar'){window.mkReturn='settings';go('make',mkStart)}
     else if(a==='hpro')go('pro',proStart);
+    else if(a==='decoframes'){const k=DK();k.frames=k.frames?0:1;DS(k);renderDeco();$('#bag-info').innerHTML=bagInfo(bagSel)}
   });
 })();

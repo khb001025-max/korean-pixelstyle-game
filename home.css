@@ -91,3 +91,4 @@
 #bag-info .stamps i.on{background:#ff7a00}
 .rv .e{color:#4f7195}
 #bag-pack{height:478px;margin-top:14px}
+#home-deco{position:absolute;inset:0;pointer-events:none}#home-deco img{position:absolute;display:block;image-rendering:pixelated;height:auto}
