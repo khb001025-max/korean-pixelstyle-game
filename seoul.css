@@ -23,3 +23,8 @@
 #gram .gr{display:flex;flex-direction:column;gap:4px;align-items:flex-start;width:100%}
 #gram .gr span{font-size:14px;font-weight:800;color:#2b3a6a;background:#fff;padding:5px 8px;width:100%;text-align:left}
 #gram .gr i{font-style:normal;font-family:var(--f-hg);font-weight:900;color:#d4480a;font-size:16px}
+.pk-sub{font-size:12px;font-weight:800;color:#d4480a}
+.pk-bagwrap{position:relative;height:130px;width:120px}.pk-bagic{position:absolute;left:12px;bottom:0}
+.pk-bagitem{position:absolute;left:32px;top:0;z-index:2;animation:pkbag 1.2s ease-in .3s forwards}@keyframes pkbag{to{transform:translateY(62px) scale(.7);opacity:0}}
+#stage.bz-reduce .pk-bagitem{animation:none;opacity:0}
+.pk-tip{font-size:11px;font-weight:700;color:#fff;background:#0b1e4a;padding:6px 8px;margin:8px 0;line-height:1.4}

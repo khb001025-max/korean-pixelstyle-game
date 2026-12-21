@@ -11,7 +11,8 @@ const KEY='kq.seoulInventory';
 /* ---------- souvenirs (collectibles only, no real-world function) ---------- */
 const ITEMS={
   transport_card:{ko:'교통카드',en:'Transport Card',icon:'tcard',place:'Incheon Airport',desc:'Your first Seoul souvenir. A transport card for the subway and buses.',expr:['교통카드 주세요.','gyotongkadeu juseyo.','A transport card, please.']},
-  bibimbap:{ko:'비빔밥',en:'Bibimbap',icon:'bibimbap',place:'Hongdae',desc:'Food Dex: rice topped with vegetables and egg, mixed together. Ask for it not spicy if you like.',expr:['비빔밥 하나 주세요.','bibimbap hana juseyo.','One bibimbap, please.']}
+  bibimbap:{ko:'비빔밥',en:'Bibimbap',icon:'bibimbap',place:'Hongdae',desc:'Food Dex: rice topped with vegetables and egg, mixed together. Ask for it not spicy if you like.',expr:['비빔밥 하나 주세요.','bibimbap hana juseyo.','One bibimbap, please.']},
+  seoul_postcard:{ko:'서울 엽서',en:'Seoul Postcard',icon:'postcard',place:'Myeongdong',desc:'A postcard you bought in Myeongdong. Send it to a friend!',expr:['엽서 하나 주세요.','yeopseo hana juseyo.','One postcard, please.']},
 };
 S.items=ITEMS;
 S.inv=()=>B.jget(KEY,{});
@@ -43,6 +44,18 @@ const STOPS={
       ],
       final:{type:'table',icons:['bibimbap','water'],msg:'Enjoy your first Korean meal!',reward:'bibimbap',word:'맛있게 드세요!'}
     }
+  },
+  2:{
+    title:'SHOPPING BAG',type:'pickSeq',npc:'vendor',props:['keyring','postcard','doll'],
+    cfg:{
+      missions:[
+        {en:'Pick the item you want to buy.',ko:'엽서 하나 주세요.',rom:'yeopseo hana juseyo.',tr:'One postcard, please.',ok:'post',
+         options:[{id:'key',ko:'열쇠고리',sub:'3,000원',rom:'',en:'keyring',icon:'keyring'},{id:'post',ko:'엽서',sub:'5,000원',rom:'',en:'postcard',icon:'postcard'},{id:'doll',ko:'인형',sub:'10,000원',rom:'',en:'doll',icon:'doll'}]},
+        {en:'Pay the right price.',ko:'오천 원이에요.',rom:'ocheon won ieyo.',tr:"It's 5,000 won.",ok:'m5',
+         options:[{id:'m1',label:'1,000원',ko:'천 원',rom:'cheon won',en:'1,000 won',icon:'bill1'},{id:'m5',label:'5,000원',ko:'오천 원',rom:'ocheon won',en:'5,000 won',icon:'bill5'},{id:'m10',label:'10,000원',ko:'만 원',rom:'man won',en:'10,000 won',icon:'bill10'}]}
+      ],
+      final:{type:'bag',icon:'postcard',msg:'Into the bag it goes!',reward:'seoul_postcard',tip:'Tip: Bargaining is sometimes possible at markets and street stalls, but not always in fixed-price shops.',word:'감사합니다!'}
+    }
   }
 };
 S.has=li=>!!STOPS[li];
@@ -66,7 +79,7 @@ B.games.pickSeq=function(ctx){
     ctx.bar(`MISSION ${mi+1}/${ms.length}`);
     ctx.body.innerHTML=`<div class="mg-ins"><b>MISSION ${mi+1}/${ms.length}</b><div class="mg-en">${esc(m.en)}</div>
       <div class="mg-rom show" style="display:block">${esc(m.rom)}</div><div class="mg-tr">= ${esc(m.tr)}</div></div>
-     <div class="pk-opts n${m.options.length}">${B.shuffle(m.options).map(o=>`<button class="pk-o" data-g="opt" data-id="${o.id}" aria-label="${esc(o.en)}"><span class="pk-ic">${B.ico(o.icon,48)}</span><b>${esc(o.label||o.ko)}</b></button>`).join('')}</div>
+     <div class="pk-opts n${m.options.length}">${B.shuffle(m.options).map(o=>`<button class="pk-o" data-g="opt" data-id="${o.id}" aria-label="${esc(o.en)}"><span class="pk-ic">${B.ico(o.icon,48)}</span><b>${esc(o.label||o.ko)}</b>${o.sub?`<small class="pk-sub">${esc(o.sub)}</small>`:''}</button>`).join('')}</div>
      <div id="mg-fb" aria-live="polite"></div>${bar()}`;
     ctx.after(()=>hear(m.ko),400);
   }
@@ -88,6 +101,7 @@ B.games.pickSeq=function(ctx){
     const f=cfg.final,item=B.seoulItem(f.reward),isNew=S.award(f.reward);
     ctx.bar('DONE');
     if(f.type==='table'){tableEnd(f,item,isNew);return}
+    if(f.type==='bag'){bagEnd(f,item,isNew);return}
     ctx.body.innerHTML=`<div class="pk-final"><div class="pk-card" id="pk-card">${B.ico(f.icon,96)}<div class="pk-amt"><span id="pk-n">0</span>원</div><div class="pk-bar"><i id="pk-fill"></i></div><small id="pk-st">Charging…</small></div>
       <div class="pk-done" id="pk-done" style="display:none"><div class="pk-msg">${esc(f.msg)}</div>
        <div class="pk-souv">${B.ico(item.icon,40)}<span><small>${isNew?'NEW SOUVENIR!':'SOUVENIR'}</small><b>${item.ko}</b><em>${esc(item.en)}</em></span></div>
@@ -97,6 +111,14 @@ B.games.pickSeq=function(ctx){
       if(v>=f.amount){$('#pk-st').textContent='Charged!';$('#pk-card').classList.add('full');hear('충전 완료');$('#pk-done').style.display='';return}
       ctx.after(tick,B.reduced()?0:70)};
     ctx.after(tick,300);
+  }
+  function bagEnd(f,item,isNew){
+    ctx.body.innerHTML=`<div class="pk-final"><div class="pk-bagwrap"><span class="pk-bagitem">${B.ico(f.icon,56)}</span><span class="pk-bagic">${B.ico('shopbag',96)}</span></div>
+      <div class="pk-done"><div class="pk-msg">${esc(f.msg)}</div>
+       <div class="pk-souv">${B.ico(item.icon,40)}<span><small>${isNew?'NEW SOUVENIR!':'SOUVENIR'}</small><b>${item.ko}</b><em>${esc(item.en)}</em></span></div>
+       <div class="pk-tip">${esc(f.tip)}</div>
+       <div class="bi-btns"><button class="btn" data-g="cont">WORD RUSH ▶</button></div></div></div>`;
+    hear(f.word);
   }
   function tableEnd(f,item,isNew){
     ctx.body.innerHTML=`<div class="pk-final"><div class="pk-table" id="pk-table">${f.icons.map(i=>`<span class="pk-dish">${B.ico(i,64)}</span>`).join('')}</div>
@@ -128,6 +150,14 @@ S.bagHTML=function(){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ssv]');if(!b||!b.classList.contains('on'))return;sel=b.dataset.ssv;const bb=document.querySelector('#bag-info .bi-b');if(bb)bb.innerHTML=S.bagHTML()});
 /* ---------- grammar chunk popup (talk screen): tap an answer -> see what each piece means ---------- */
 const GR={
+ '기념품 하나 주세요':[['기념품','souvenir'],['하나','one'],['주세요','please give me']],
+ '기념품 얼마예요':[['기념품','souvenir'],['얼마예요','how much is it?']],
+ '기념품 없어요':[['기념품','souvenir'],['없어요','there is none']],
+ '좀 깎아 주세요':[['좀','a little'],['깎아 주세요','please lower (the price)']],
+ '안녕히 계세요':[['안녕히','safely, in peace'],['계세요','please stay']],
+ '좋아요':[['좋아요','good, okay']],
+ '싫어요':[['싫어요','I dislike it']],
+ '잘 모르겠어요':[['잘','well'],['모르겠어요','I do not know']],
  '안녕하세요':[['안녕','hello / peace'],['하세요','polite ending']],
  '감사합니다':[['감사','thanks'],['합니다','formal "do"']],
  '안녕히 가세요':[['안녕히','safely, in peace'],['가세요','please go']],

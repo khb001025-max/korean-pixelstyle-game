@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="street.css?v=29">
 <link rel="stylesheet" href="home.css?v=14">
 <link rel="stylesheet" href="busan.css?v=9">
-<link rel="stylesheet" href="seoul.css?v=4">
+<link rel="stylesheet" href="seoul.css?v=5">
 <style>
 :root{
   --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
@@ -881,15 +881,15 @@ const ROUTES={
      [C('안 맵게 해 주세요','an maepge hae juseyo','Not spicy, please.',1),C('맵게 해 주세요','maepge hae juseyo','Spicy, please.'),C('많이 주세요','mani juseyo','A lot, please.')])],
     [W('식당','sikdang','restaurant'),W('메뉴','menyu','menu'),W('밥','bap','rice',['meal','cooked rice']),W('비빔밥','bibimbap','bibimbap'),W('김밥','gimbap','gimbap',['kimbap','seaweed rice roll']),
      W('라면','ramyeon','ramyeon',['ramen','instant noodles','noodles']),W('물','mul','water'),W('하나','hana','one'),W('두 명','du myeong','two people',['two persons','2 people']),W('맵다','maepda','spicy',['hot'])]),
-  ST('명동','Myeongdong','Shop and bargain at a street stall','vendor',[
-   TURN('This is delicious. Want one?','이거 맛있어요. 하나 드릴까요?','igeo masisseoyo. hana deurilkkayo?','Say yes, one please.',
-    [C('네, 하나 주세요','ne, hana juseyo','Yes, one please.',1),C('아니요, 괜찮아요','aniyo, gwaenchanayo','No, thank you.'),C('네, 열 개 주세요','ne, yeol gae juseyo','Yes, ten please.')]),
-   TURN('It is 3,000 won.','삼천 원이에요.','samcheon wonieyo.','Ask for a discount.',
-    [C('좀 깎아 주세요','jom kkakka juseyo','Please give me a discount.',1),C('카드 돼요?','kadeu dwaeyo','Can I pay by card?'),C('얼마예요?','eolmayeyo','How much is it?')]),
-   TURN('Do you need a bag?','봉투 필요하세요?','bongtu piryohaseyo?','Say no, it is okay.',
-    [C('아니요, 괜찮아요','aniyo, gwaenchanayo','No, it is okay.',1),C('네, 주세요','ne, juseyo','Yes, please.'),C('다시 말해 주세요','dasi malhae juseyo','Please say it again.')])],
-   [W('가격','gagyeok','price'),W('할인','harin','discount'),W('카드','kadeu','card'),W('현금','hyeongeum','cash'),W('봉투','bongtu','bag',['plastic bag']),
-    W('사이즈','saijeu','size'),W('비싸다','bissada','expensive'),W('싸다','ssada','cheap'),W('입어 보다','ibeo boda','try on',['to try on']),W('거스름돈','geoseureumdon','change',['coins back'])]),
+  ST('명동','Myeongdong','Buy a souvenir.','vendor',[
+    TURN('What are you looking for?','뭐 찾으세요?','mwo chajeuseyo?','Ask for one souvenir.',
+     [C('기념품 하나 주세요','ginyeompum hana juseyo','One souvenir, please.',1),C('기념품 얼마예요?','ginyeompum eolmayeyo','How much is the souvenir?'),C('기념품 없어요','ginyeompum eopseoyo','There is no souvenir.')]),
+    TURN('It is 10,000 won.','만 원이에요.','man won ieyo.','Ask for a small discount.',
+     [C('좀 깎아 주세요','jom kkakka juseyo','Please give me a little discount.',1),C('감사합니다','gamsahamnida','Thank you.'),C('안녕히 계세요','annyeonghi gyeseyo','Goodbye (to the one staying).')]),
+    TURN('I will give it to you for 8,000 won.','팔천 원에 드릴게요.','palcheon wone deurilgeyo.','Agree to buy it.',
+     [C('좋아요','joayo','Good. / Okay.',1),C('싫어요','sireoyo','I do not like it.'),C('잘 모르겠어요','jal moreugesseoyo','I am not sure.')])],
+    [W('가게','gage','shop',['store']),W('기념품','ginyeompum','souvenir'),W('엽서','yeopseo','postcard'),W('인형','inhyeong','doll'),W('열쇠고리','yeolsoegori','keyring',['key ring','keychain','key chain']),
+     W('가격','gagyeok','price'),W('싸다','ssada','cheap'),W('비싸다','bissada','expensive',['pricey']),W('오천 원','ocheon won','5000 won',['5,000 won','five thousand won']),W('쇼핑','syoping','shopping')]),
   ST('경복궁','Gyeongbokgung Palace','Buy tickets and ask for directions','guard',[
    TURN('How many tickets do you need?','몇 장 필요하세요?','myeot jang piryohaseyo?','Say three tickets, please.',
     [C('세 장 주세요','se jang juseyo','Three tickets, please.',1),C('두 장 주세요','du jang juseyo','Two tickets, please.'),C('네 장 주세요','ne jang juseyo','Four tickets, please.')]),
@@ -1763,10 +1763,10 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="street.js?v=10"></script>
 <script src="opts-part.js?v=2"></script>
 <script src="home.js?v=17"></script>
-<script src="busan-core.js?v=5"></script>
+<script src="busan-core.js?v=6"></script>
 <script src="busan-flow.js?v=7"></script>
 <script src="busan-games.js?v=6"></script>
-<script src="seoul-games.js?v=7"></script>
+<script src="seoul-games.js?v=9"></script>
 <script src="tutorial.js?v=6"></script>
 </body>
 </html>
