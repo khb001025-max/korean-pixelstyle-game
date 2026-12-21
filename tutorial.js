@@ -8,7 +8,8 @@
 #tut.on{display:block}
 #tut .spot{position:absolute;border-radius:16px;box-shadow:0 0 0 3px #ff7a00,0 0 0 4000px rgba(11,30,74,.58);pointer-events:none;transition:all .35s}
 #tut .spot.none{left:50%;top:50%;width:0;height:0;border-radius:0;box-shadow:0 0 0 4000px rgba(11,30,74,.58)}
-#tut .hand{position:absolute;font-size:44px;line-height:1;pointer-events:none;filter:drop-shadow(3px 3px 0 #0b1e4a);animation:tuthand .7s ease-in-out infinite alternate;transition:left .35s,top .35s}
+#tut .hand{position:absolute;width:34px;height:48px;pointer-events:none;animation:tuthand .7s ease-in-out infinite alternate;transition:left .35s,top .35s}
+#tut .hand img{width:100%;height:100%;display:block;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 rgba(11,30,74,.45))}
 @keyframes tuthand{from{transform:translateY(0)}to{transform:translateY(-12px)}}
 #tut .box{position:absolute;left:25px;width:400px;background:#fff7e0;box-shadow:0 0 0 4px #0b1e4a;padding:16px 18px 14px;display:flex;flex-direction:column;gap:12px;color:#0b1e4a}
 #tut .box.top{top:64px}#tut .box.bottom{bottom:26px}
@@ -20,7 +21,7 @@
 `;
   document.head.appendChild(css);
   const el=document.createElement('div');el.id='tut';
-  el.innerHTML='<div class="spot none"></div><div class="hand">👆</div><div class="box bottom"><div class="tt"></div><div class="row"><button class="skip" type="button">SKIP</button><span class="dots"></span><button class="btn" type="button">NEXT ▶</button></div></div>';
+  el.innerHTML='<div class="spot none"></div><div class="hand"><img src="assets/hand.png?v=1" alt=""></div><div class="box bottom"><div class="tt"></div><div class="row"><button class="skip" type="button">SKIP</button><span class="dots"></span><button class="btn" type="button">NEXT ▶</button></div></div>';
   stg.appendChild(el);
   const spot=el.querySelector('.spot'),hand=el.querySelector('.hand'),box=el.querySelector('.box'),tt=el.querySelector('.tt'),dots=el.querySelector('.dots'),nx=el.querySelector('.btn'),sk=el.querySelector('.skip');
 
@@ -57,9 +58,10 @@
       const sr=stg.getBoundingClientRect(),x=(r.left-sr.left)/k,y=(r.top-sr.top)/k,w=r.width/k,h=r.height/k,pad=6;
       spot.className='spot';spot.style.cssText=`left:${x-pad}px;top:${y-pad}px;width:${w+pad*2}px;height:${h+pad*2}px`;
       hand.style.display='block';
-      if(st.hand==='left'){hand.textContent='👉';hand.style.left=(x-52)+'px';hand.style.top=(y+h/2-22)+'px'}
-      else if(st.hand==='in'){hand.textContent='👆';hand.style.left=(x+w-64)+'px';hand.style.top=(y+h-34)+'px'}
-      else{hand.textContent='👆';hand.style.left=(x+w/2-22)+'px';hand.style.top=(y+h+pad+2)+'px'}
+      const im=hand.firstChild;im.style.transform='';
+      if(st.hand==='left'){im.style.transform='rotate(90deg)';hand.style.left=(x-pad-30)+'px';hand.style.top=(y+h/2-24)+'px'}
+      else if(st.hand==='in'){hand.style.left=(x+w-60)+'px';hand.style.top=(y+h-30)+'px'}
+      else{hand.style.left=(x+w/2-14)+'px';hand.style.top=(y+h+pad)+'px'}
     }else{spot.className='spot none';spot.removeAttribute('style');hand.style.display='none'}
   }
   async function show(n){
