@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="street.css?v=29">
 <link rel="stylesheet" href="home.css?v=14">
 <link rel="stylesheet" href="busan.css?v=9">
-<link rel="stylesheet" href="seoul.css?v=5">
+<link rel="stylesheet" href="seoul.css?v=7">
 <style>
 :root{
   --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
@@ -890,96 +890,104 @@ const ROUTES={
      [C('좋아요','joayo','Good. / Okay.',1),C('싫어요','sireoyo','I do not like it.'),C('잘 모르겠어요','jal moreugesseoyo','I am not sure.')])],
     [W('가게','gage','shop',['store']),W('기념품','ginyeompum','souvenir'),W('엽서','yeopseo','postcard'),W('인형','inhyeong','doll'),W('열쇠고리','yeolsoegori','keyring',['key ring','keychain','key chain']),
      W('가격','gagyeok','price'),W('싸다','ssada','cheap'),W('비싸다','bissada','expensive',['pricey']),W('오천 원','ocheon won','5000 won',['5,000 won','five thousand won']),W('쇼핑','syoping','shopping')]),
-  ST('경복궁','Gyeongbokgung Palace','Buy tickets and ask for directions','guard',[
-   TURN('How many tickets do you need?','몇 장 필요하세요?','myeot jang piryohaseyo?','Say three tickets, please.',
-    [C('세 장 주세요','se jang juseyo','Three tickets, please.',1),C('두 장 주세요','du jang juseyo','Two tickets, please.'),C('네 장 주세요','ne jang juseyo','Four tickets, please.')]),
-   TURN('What are you looking for?','무엇을 찾으세요?','mueoseul chajeuseyo?','Say you are looking for the bathroom.',
-    [C('화장실을 찾고 있어요','hwajangsireul chatgo isseoyo','I am looking for the bathroom.',1),C('배가 고파요','baega gopayo','I am hungry.'),C('사진 찍어 주세요','sajin jjigeo juseyo','Please take a photo.')]),
-   TURN('Go straight that way. It is on the right.','저쪽으로 쭉 가세요. 오른쪽에 있어요.','jeojjogeuro jjuk gaseyo. oreunjjoge isseoyo.','Ask them to say it one more time.',
-    [C('다시 말해 주세요','dasi malhae juseyo','Please say it again.',1),C('이름이 뭐예요?','ireumi mwoyeyo','What is your name?'),C('고맙습니다','gomapseumnida','Thank you.')])],
-   [W('궁궐','gunggwol','palace'),W('입장권','ipjanggwon','admission ticket',['entrance ticket','ticket']),W('한복','hanbok','hanbok'),W('직진','jikjin','straight ahead',['go straight','straight']),
-    W('오른쪽','oreunjjok','right'),W('왼쪽','oenjjok','left'),W('앞','ap','front'),W('근처','geuncheo','nearby',['near']),W('안내','annae','guide',['information','guidance']),W('줄','jul','line',['queue'])]),
-  ST('이태원','Itaewon','Order at a cafe','cafe',[
-   TURN('Which drink would you like?','어떤 음료 드릴까요?','eotteon eumnyo deurilkkayo?','Order one iced americano.',
-    [C('아이스 아메리카노 한 잔 주세요','aiseu amerikano han jan juseyo','One iced americano, please.',1),C('따뜻한 아메리카노 한 잔 주세요','ttatteutan amerikano han jan juseyo','One hot americano, please.'),C('아이스 라떼 한 잔 주세요','aiseu latte han jan juseyo','One iced latte, please.')]),
-   TURN('For here or to go?','여기서 드시겠어요, 가져가시겠어요?','yeogiseo deusigesseoyo, gajyeogasigesseoyo?','Say to go.',
-    [C('가져갈게요','gajyeogalgeyo','To go, please.',1),C('여기서 먹을게요','yeogiseo meogeulgeyo','I will eat here.'),C('화장실 어디예요?','hwajangsil eodiyeyo','Where is the bathroom?')]),
-   TURN('Do you need anything else?','더 필요한 거 있으세요?','deo piryohan geo isseuseyo?','Say that is all.',
-    [C('이게 다예요','ige dayeyo','That is all.',1),C('이게 뭐예요?','ige mwoyeyo','What is this?'),C('얼마예요?','eolmayeyo','How much is it?')])],
-   [W('카페','kape','cafe'),W('음료','eumnyo','drink',['beverage']),W('얼음','eoreum','ice'),W('따뜻하다','ttatteutada','warm',['hot']),W('차갑다','chagapda','cold',['chilly']),
-    W('와이파이','waipai','wi fi',['wifi']),W('비밀번호','bimilbeonho','password'),W('화장실','hwajangsil','bathroom',['restroom','toilet']),W('자리','jari','seat',['spot','place']),W('포장','pojang','takeout',['to go','takeaway','packaging'])]),
-  ST('북촌 한옥마을','Bukchon Hanok Village','Walk the alleys politely and ask for photo spots','clerk',[
-   TURN('Hello! Welcome to the hanok village.','안녕하세요! 한옥마을에 오신 걸 환영해요.','annyeonghaseyo! hanongmaeure osin geol hwanyeonghaeyo.','Greet them and say nice to meet you.',
-    [C('안녕하세요, 만나서 반가워요','annyeonghaseyo, mannaseo bangawoyo','Hello, nice to meet you.',1),C('안녕히 가세요','annyeonghi gaseyo','Goodbye (to the one leaving).'),C('죄송합니다','joesonghamnida','I am sorry.')]),
-   TURN('People live here. Please be quiet.','여기는 사람들이 사는 곳이에요. 조용히 해 주세요.','yeogineun saramdeuri saneun gosieyo. joyonghi hae juseyo.','Say sorry and that you will be quiet.',
-    [C('죄송해요. 조용히 할게요','joesonghaeyo. joyonghi halgeyo','Sorry. I will be quiet.',1),C('괜찮아요. 크게 말해요','gwaenchanayo. keuge malhaeyo','It is okay. Let us talk loudly.'),C('고마워요. 맛있어요','gomawoyo. masisseoyo','Thanks. It is delicious.')]),
-   TURN('Do you have any questions?','궁금한 거 있어요?','gunggeumhan geo isseoyo?','Ask where a good place for photos is.',
-    [C('사진 찍기 좋은 곳이 어디예요?','sajin jjikgi joeun gosi eodiyeyo','Where is a good place to take photos?',1),C('화장실이 어디예요?','hwajangsiri eodiyeyo','Where is the bathroom?'),C('맛있는 곳이 어디예요?','masinneun gosi eodiyeyo','Where is a tasty place?')])],
-   [W('한옥','hanok','hanok',['traditional korean house']),W('골목','golmok','alley',['lane']),W('마을','maeul','village',['town']),W('조용히','joyonghi','quietly',['silently']),W('지붕','jibung','roof'),
-    W('문','mun','door',['gate']),W('전통','jeontong','tradition',['traditional']),W('차','cha','tea'),W('예쁘다','yeppeuda','pretty',['beautiful']),W('구경하다','gugyeonghada','look around',['sightsee','browse'])]),
-  Object.assign(ST('주택가','Residential Street','Ask a passerby for directions','vendor',[
-   TURN('Hello! Can I help you?','안녕하세요! 도와 드릴까요?','annyeonghaseyo! dowa deurilkkayo?','Ask where the subway station is.',
-    [C('저기요, 지하철역이 어디예요?','jeogiyo, jihacheolyeogi eodiyeyo','Excuse me, where is the subway station?',1),C('저기요, 약국이 어디예요?','jeogiyo, yakgugi eodiyeyo','Excuse me, where is the pharmacy?'),C('저기요, 이름이 뭐예요?','jeogiyo, ireumi mwoyeyo','Excuse me, what is your name?')]),
-   TURN('Go straight, then turn right at the convenience store.','직진하다가 편의점에서 오른쪽으로 가세요.','jikjinhadaga pyeonuijeomeseo oreunjjogeuro gaseyo.','Ask if it is far.',
-    [C('멀어요?','meoreoyo','Is it far?',1),C('비싸요?','bissayo','Is it expensive?'),C('맛있어요?','masisseoyo','Is it delicious?')]),
-   TURN('No, it is about five minutes on foot.','아니요, 걸어서 오 분쯤 걸려요.','aniyo, georeoseo o bun jjeum geollyeoyo.','Say thank you.',
-    [C('감사합니다','gamsahamnida','Thank you.',1),C('처음 뵙겠습니다','cheoeum boepgetseumnida','Nice to meet you (first time).'),C('맛있어요','masisseoyo','It is delicious.')])],
-   [W('길','gil','road',['street','way']),W('주택가','jutaekga','residential area',['residential street','neighborhood']),W('편의점','pyeonuijeom','convenience store',['convenience shop']),W('약국','yakguk','pharmacy',['drugstore']),
-    W('미용실','miyongsil','hair salon',['salon','beauty salon']),W('가깝다','gakkapda','near',['close']),W('멀다','meolda','far'),W('오른쪽','oreunjjok','right'),W('왼쪽','oenjjok','left'),W('지하철역','jihacheolyeok','subway station',['metro station','station'])]),{scene:'street'}),
-  ST('광장시장','Gwangjang Market','Order street food and pay','cook',[
-   TURN('What can I get you?','뭐 드릴까요?','mwo deurilkkayo?','Order two rolls of gimbap.',
-    [C('김밥 두 줄 주세요','gimbap du jul juseyo','Two rolls of gimbap, please.',1),C('김밥 한 줄 주세요','gimbap han jul juseyo','One roll of gimbap, please.'),C('김밥 세 줄 주세요','gimbap se jul juseyo','Three rolls of gimbap, please.')]),
-   TURN('Would you like bindaetteok too?','빈대떡도 드릴까요?','bindaetteokdo deurilkkayo?','Say no thanks.',
-    [C('아니요, 괜찮아요','aniyo, gwaenchanayo','No, thank you.',1),C('화장실 어디예요?','hwajangsil eodiyeyo','Where is the bathroom?'),C('여기 있어요','yeogi isseoyo','Here you are.')]),
-   TURN('It is 12,000 won in total.','모두 만 이천 원이에요.','modu man icheon wonieyo.','Ask if you can pay by card.',
-    [C('카드 돼요?','kadeu dwaeyo','Do you take cards?',1),C('깎아 주세요','kkakka juseyo','Please give me a discount.'),C('포장해 주세요','pojanghae juseyo','Please pack it to go.')])],
-   [W('시장','sijang','market'),W('김밥','gimbap','gimbap',['kimbap']),W('빈대떡','bindaetteok','mung bean pancake',['pancake','bindaetteok']),W('떡볶이','tteokbokki','tteokbokki',['spicy rice cakes','rice cakes']),W('순대','sundae','blood sausage',['sundae','korean sausage','sausage']),
-    W('맵다','maepda','spicy',['hot']),W('맛있다','masitda','delicious',['tasty']),W('원','won','won',['korean won']),W('국물','gungmul','broth',['soup']),W('줄','jul','roll',['line'])]),
-  ST('동대문','Dongdaemun','Shop for clothes at the night market','vendor',[
-   TURN('What are you looking for?','어떤 옷을 찾으세요?','eotteon oseul chajeuseyo?','Say you are looking for a T-shirt.',
-    [C('티셔츠를 찾고 있어요','tisyeocheureul chatgo isseoyo','I am looking for a T-shirt.',1),C('바지를 찾고 있어요','bajireul chatgo isseoyo','I am looking for pants.'),C('모자를 찾고 있어요','mojareul chatgo isseoyo','I am looking for a hat.')]),
-   TURN('This one is a small size.','이건 작은 사이즈예요.','igeon jageun saijeuyeyo.','Ask if they have a bigger size.',
-    [C('더 큰 사이즈 있어요?','deo keun saijeu isseoyo','Do you have a bigger size?',1),C('더 작은 사이즈 있어요?','deo jageun saijeu isseoyo','Do you have a smaller size?'),C('다른 색 있어요?','dareun saek isseoyo','Do you have another color?')]),
-   TURN('It looks great on you! Want this one?','잘 어울려요! 이걸로 하실래요?','jal eoullyeoyo! igeollo hasillaeyo?','Say you will take it.',
-    [C('이걸로 할게요','igeollo halgeyo','I will take this one.',1),C('다시 올게요','dasi olgeyo','I will come back.'),C('너무 비싸요','neomu bissayo','It is too expensive.')])],
-   [W('옷','ot','clothes'),W('티셔츠','tisyeocheu','t shirt',['tee','shirt']),W('바지','baji','pants',['trousers']),W('치마','chima','skirt'),W('신발','sinbal','shoes'),
-    W('모자','moja','hat',['cap']),W('크다','keuda','big',['large']),W('작다','jakda','small',['little']),W('색','saek','color',['colour']),W('야시장','yasijang','night market')]),
-  ST('남산','Namsan Seoul Tower','Take the cable car and enjoy the view','ranger',[
-   TURN('How many cable car tickets would you like?','케이블카 표 몇 장 드릴까요?','kebeulka pyo myeot jang deurilkkayo?','Say two round-trip tickets.',
-    [C('왕복 두 장 주세요','wangbok du jang juseyo','Two round-trip tickets, please.',1),C('편도 두 장 주세요','pyeondo du jang juseyo','Two one-way tickets, please.'),C('왕복 세 장 주세요','wangbok se jang juseyo','Three round-trip tickets, please.')]),
-   TURN('Shall I take your photo?','사진 찍어 드릴까요?','sajin jjigeo deurilkkayo?','Say yes, please.',
-    [C('네, 부탁드려요','ne, butakdeuryeoyo','Yes, please.',1),C('아니요, 괜찮아요','aniyo, gwaenchanayo','No, it is okay.'),C('화장실 어디예요?','hwajangsil eodiyeyo','Where is the bathroom?')]),
-   TURN('The view is great, isn\'t it?','경치가 정말 좋죠?','gyeongchiga jeongmal jotjyo?','Say it is really pretty.',
-    [C('네, 정말 예뻐요','ne, jeongmal yeppeoyo','Yes, it is really pretty.',1),C('네, 정말 매워요','ne, jeongmal maewoyo','Yes, it is really spicy.'),C('네, 정말 비싸요','ne, jeongmal bissayo','Yes, it is really expensive.')])],
-   [W('케이블카','kebeulka','cable car'),W('전망대','jeonmangdae','observatory',['observation deck','viewpoint']),W('야경','yagyeong','night view'),W('경치','gyeongchi','scenery',['view']),W('왕복','wangbok','round trip',['return']),
-    W('편도','pyeondo','one way',['one way ticket']),W('사진','sajin','photo',['picture']),W('자물쇠','jamulsoe','lock',['padlock']),W('올라가다','ollagada','go up',['climb','to go up']),W('산','san','mountain',['mount'])]),
-  ST('코엑스','COEX Mall','Find the library and ask about floors','barista',[
-   TURN('Hello! Can I help you?','안녕하세요! 도와 드릴까요?','annyeonghaseyo! dowa deurilkkayo?','Ask which floor the bookstore is on.',
-    [C('서점은 몇 층이에요?','seojeomeun myeot cheungieyo','Which floor is the bookstore on?',1),C('식당은 몇 층이에요?','sikdangeun myeot cheungieyo','Which floor is the restaurant on?'),C('주차장은 몇 층이에요?','juchajangeun myeot cheungieyo','Which floor is the parking lot on?')]),
-   TURN('It is on B1. The elevator is over there.','지하 일 층이에요. 엘리베이터는 저쪽에 있어요.','jiha il cheungieyo. ellibeiteoneun jeojjoge isseoyo.','Say you will take the escalator.',
-    [C('에스컬레이터로 갈게요','eseukeolleiteoro galgeyo','I will take the escalator.',1),C('택시로 갈게요','taeksiro galgeyo','I will go by taxi.'),C('버스로 갈게요','beoseuro galgeyo','I will go by bus.')]),
-   TURN('This is the library. It is beautiful, right?','별마당 도서관이에요. 정말 예쁘죠?','byeolmadang doseogwanieyo. jeongmal yeppeujyo?','Ask if you can take photos here.',
-    [C('여기서 사진 찍어도 돼요?','yeogiseo sajin jjigeodo dwaeyo','Can I take photos here?',1),C('여기 앉아도 돼요?','yeogi anjado dwaeyo','Can I sit here?'),C('여기서 먹어도 돼요?','yeogiseo meogeodo dwaeyo','Can I eat here?')])],
-   [W('층','cheung','floor',['story']),W('지하','jiha','basement',['underground']),W('엘리베이터','ellibeiteo','elevator',['lift']),W('에스컬레이터','eseukeolleiteo','escalator'),W('서점','seojeom','bookstore',['bookshop']),
-    W('도서관','doseogwan','library'),W('책','chaek','book'),W('쇼핑몰','syopingmol','shopping mall',['mall']),W('입구','ipgu','entrance',['entry']),W('출구','chulgu','exit')]),
-  ST('강남역','Gangnam Station','Make plans with a friend','cafe',[
-   TURN('Where shall we meet?','어디에서 만날까요?','eodieseo mannalkkayo?','Say you will meet at exit 10.',
-    [C('10번 출구에서 만나요','sip beon chulguseo mannayo','Let us meet at exit 10.',1),C('2번 출구에서 만나요','i beon chulguseo mannayo','Let us meet at exit 2.'),C('4번 출구에서 만나요','sa beon chulguseo mannayo','Let us meet at exit 4.')]),
-   TURN('What time shall we meet?','몇 시에 만날까요?','myeot sie mannalkkayo?','Say seven o\'clock.',
-    [C('일곱 시에 만나요','ilgop sie mannayo','Let us meet at seven.',1),C('여섯 시에 만나요','yeoseot sie mannayo','Let us meet at six.'),C('여덟 시에 만나요','yeodeol sie mannayo','Let us meet at eight.')]),
-   TURN('What shall we do first?','뭐부터 할까요?','mwobuteo halkkayo?','Say you want coffee first.',
-    [C('커피 먼저 마셔요','keopi meonjeo masyeoyo','Let us have coffee first.',1),C('밥 먼저 먹어요','bap meonjeo meogeoyo','Let us eat first.'),C('쇼핑 먼저 해요','syoping meonjeo haeyo','Let us shop first.')])],
-   [W('출구','chulgu','exit'),W('약속','yaksok','appointment',['plan','promise']),W('친구','chingu','friend'),W('만나다','mannada','meet',['to meet']),W('시간','sigan','time'),
-    W('늦다','neutda','late',['to be late']),W('일찍','iljjik','early'),W('환승','hwanseung','transfer',['transfer lines']),W('번호','beonho','number'),W('맛집','matjip','popular restaurant',['good restaurant','tasty place'])]),
-  ST('여의도 한강공원','Yeouido Han River Park','Receive a chicken delivery at the park','driver',[
-   TURN('Delivery! Where are you?','배달 왔어요! 어디에 계세요?','baedal wasseoyo! eodie gyeseyo?','Say you are on the bench by the river.',
-    [C('저는 강 옆 벤치에 있어요','jeoneun gang yeop benchie isseoyo','I am on the bench by the river.',1),C('저는 지하철역 앞에 있어요','jeoneun jihacheolyeok ape isseoyo','I am in front of the subway station.'),C('저는 공항에 있어요','jeoneun gonghange isseoyo','I am at the airport.')]),
-   TURN('You ordered chicken and beer, right?','치킨이랑 맥주 주문하셨죠?','chikin-irang maekju jumunhasyeotjyo?','Say yes, that is right.',
-    [C('네, 맞아요','ne, majayo','Yes, that is right.',1),C('아니요, 안 시켰어요','aniyo, an sikyeosseoyo','No, I did not order.'),C('잘 모르겠어요','jal moreugesseoyo','I do not know.')]),
-   TURN('Enjoy! Do you need a picnic mat?','맛있게 드세요! 돗자리 필요하세요?','masitge deuseyo! dotjari piryohaseyo?','Say no thanks, you already have one.',
-    [C('아니요, 있어요. 감사합니다','aniyo, isseoyo. gamsahamnida','No, I have one. Thank you.',1),C('네, 두 개 주세요','ne, du gae juseyo','Yes, two please.'),C('아니요, 없어요','aniyo, eopseoyo','No, I do not have one.')])],
-   [W('한강','hangang','Han River'),W('공원','gongwon','park'),W('강','gang','river'),W('벤치','benchi','bench'),W('돗자리','dotjari','picnic mat',['mat','picnic blanket']),
-    W('치킨','chikin','fried chicken',['chicken']),W('맥주','maekju','beer'),W('배달','baedal','delivery'),W('자전거','jajeongeo','bicycle',['bike']),W('노을','noeul','sunset',['evening glow'])])
+  ST('경복궁','Gyeongbokgung Palace','Buy a palace ticket and find the restroom.','guard',[
+    TURN('How many tickets would you like?','몇 장 드릴까요?','myeot jang deurilkkayo?','Ask for two tickets.',
+     [C('두 장 주세요','du jang juseyo','Two tickets, please.',1),C('한 장 주세요','han jang juseyo','One ticket, please.'),C('세 장 주세요','se jang juseyo','Three tickets, please.')]),
+    TURN('Here are your tickets.','표 여기 있습니다.','pyo yeogi itseumnida.','Say thank you.',
+     [C('감사합니다','gamsahamnida','Thank you.',1),C('안녕하세요','annyeonghaseyo','Hello.'),C('잘 모르겠어요','jal moreugesseoyo','I do not know.')]),
+    TURN('What are you looking for?','뭐 찾으세요?','mwo chajeuseyo?','Ask where the restroom is.',
+     [C('화장실이 어디예요?','hwajangsiri eodiyeyo?','Where is the restroom?',1),C('출구가 어디예요?','chulguga eodiyeyo?','Where is the exit?'),C('카페가 어디예요?','kapega eodiyeyo?','Where is the cafe?')])],
+    [W('궁','gung','palace'),W('표','pyo','ticket'),W('입장권','ipjanggwon','admission ticket',['entrance ticket','ticket']),W('입구','ipgu','entrance',['entry']),W('출구','chulgu','exit'),
+     W('화장실','hwajangsil','restroom',['bathroom','toilet']),W('여기','yeogi','here'),W('저기','jeogi','over there',['there']),W('한 장','han jang','one sheet',['one ticket','1 ticket']),W('두 장','du jang','two sheets',['two tickets','2 tickets'])]),
+
+  ST('이태원','Itaewon','Order a drink at a cafe.','cafe',[
+    TURN('What would you like?','뭐 드릴까요?','mwo deurilkkayo?','Order one Americano.',
+     [C('아메리카노 한 잔 주세요','amerikano han jan juseyo','One Americano, please.',1),C('주스 한 잔 주세요','juseu han jan juseyo','One juice, please.'),C('아메리카노 두 잔 주세요','amerikano du jan juseyo','Two Americanos, please.')]),
+    TURN('Would you like it hot?','따뜻한 걸로 드릴까요?','ttatteutan geollo deurilkkayo?','Ask for an iced drink.',
+     [C('아이스로 주세요','aiseuro juseyo','Iced, please.',1),C('따뜻하게 주세요','ttatteutage juseyo','Hot, please.'),C('물 주세요','mul juseyo','Water, please.')]),
+    TURN('Is it for here?','드시고 가세요?','deusigo gaseyo?','Say that it is to go.',
+     [C('가져갈게요','gajyeogalgeyo','To go, please.',1),C('여기서 마실게요','yeogiseo masilgeyo','I will drink it here.'),C('한 잔 더 주세요','han jan deo juseyo','One more cup, please.')])],
+    [W('카페','kape','cafe'),W('커피','keopi','coffee'),W('차','cha','tea'),W('주스','juseu','juice'),W('얼음','eoreum','ice'),
+     W('우유','uyu','milk'),W('한 잔','han jan','one cup',['a cup','1 cup']),W('따뜻하다','ttatteuthada','warm',['hot']),W('차갑다','chagapda','cold',['iced','chilly']),W('포장','pojang','takeout',['to go','take out','packaging'])]),
+
+  ST('북촌 한옥마을','Bukchon Hanok Village','Explore a traditional Korean neighborhood.','clerk',[
+    TURN('Is this your first time in Korea?','한국은 처음이에요?','hangugeun cheoeumieyo?','Say that it is your first time.',
+     [C('네, 처음이에요','ne, cheoeumieyo','Yes, it is my first time.',1),C('아니요, 두 번째예요','aniyo, du beonjjaeyeyo','No, it is my second time.'),C('잘 모르겠어요','jal moreugesseoyo','I do not know.')]),
+    TURN('What do you think of the traditional houses?','한옥이 어때요?','hanogi eottaeyo?','Say they are beautiful.',
+     [C('정말 예뻐요','jeongmal yeppeoyo','They are really pretty.',1),C('정말 추워요','jeongmal chuwoyo','It is really cold.'),C('정말 비싸요','jeongmal bissayo','It is really expensive.')]),
+    TURN('Are you going to take a photo?','사진 찍으려고요?','sajin jjigeuryeogoyo?','Ask permission to take a photo.',
+     [C('사진 찍어도 돼요?','sajin jjigeodo dwaeyo?','May I take a photo?',1),C('여기 앉아도 돼요?','yeogi anjado dwaeyo?','May I sit here?'),C('물 마셔도 돼요?','mul masyeodo dwaeyo?','May I drink water?')])],
+    [W('한옥','hanok','hanok',['traditional house','korean house']),W('집','jip','house',['home']),W('골목','golmok','alley',['lane']),W('사진','sajin','photo',['picture','photograph']),W('꽃','kkot','flower',['flowers']),
+     W('나무','namu','tree'),W('하늘','haneul','sky'),W('예쁘다','yeppeuda','pretty',['beautiful']),W('조용하다','joyonghada','quiet'),W('처음','cheoeum','first time',['first','the first time'])]),
+
+  Object.assign(ST('주택가','Residential Street','Ask for directions and find the subway station.','vendor',[
+   TURN('What are you looking for?','뭐 찾으세요?','mwo chajeuseyo?','Ask where the subway station is.',
+    [C('지하철역이 어디예요?','jihacheolyeogi eodiyeyo?','Where is the subway station?',1),C('약국이 어디예요?','yakgugi eodiyeyo?','Where is the pharmacy?'),C('카페가 어디예요?','kapega eodiyeyo?','Where is the cafe?')]),
+   TURN('Go straight toward the convenience store.','편의점 쪽으로 쭉 가세요.','pyeonuijeom jjogeuro jjuk gaseyo.','Ask if it is far.',
+    [C('멀어요?','meoreoyo?','Is it far?',1),C('비싸요?','bissayo?','Is it expensive?'),C('추워요?','chuwoyo?','Is it cold?')]),
+   TURN('No. It is close.','아니요. 가까워요.','aniyo. gakkawoyo.','Thank the passerby.',
+    [C('감사합니다','gamsahamnida','Thank you.',1),C('안녕하세요','annyeonghaseyo','Hello.'),C('잘 모르겠어요','jal moreugesseoyo','I do not know.')])],
+   [W('편의점','pyeonuijeom','convenience store',['convenience shop']),W('약국','yakguk','pharmacy',['drugstore']),W('미용실','miyongsil','hair salon',['salon','beauty salon']),W('카페','kape','cafe'),W('지하철역','jihacheolyeok','subway station',['metro station','station']),
+    W('왼쪽','oenjjok','left'),W('오른쪽','oreunjjok','right'),W('직진','jikjin','straight',['go straight','straight ahead']),W('가깝다','gakkapda','near',['close']),W('멀다','meolda','far')]),{scene:'street'}),
+  ST('광장시장','Gwangjang Market','Try Korean street food.','cook',[
+    TURN('What would you like?','뭐 드릴까요?','mwo deurilkkayo?','Order two rolls of gimbap.',
+     [C('김밥 두 줄 주세요','gimbap du jul juseyo','Two rolls of gimbap, please.',1),C('김밥 한 줄 주세요','gimbap han jul juseyo','One roll of gimbap, please.'),C('떡볶이 주세요','tteokbokki juseyo','Tteokbokki, please.')]),
+    TURN('Would you like some tteokbokki too?','떡볶이도 드릴까요?','tteokbokkido deurilkkayo?','Politely decline.',
+     [C('아니요, 괜찮아요','aniyo, gwaenchanayo','No, thank you.',1),C('네, 주세요','ne, juseyo','Yes, please.'),C('두 개 주세요','du gae juseyo','Two, please.')]),
+    TURN('I will ring that up for you.','계산해 드릴게요.','gyesanhae deurilgeyo.','Ask if cards are accepted.',
+     [C('카드 돼요?','kadeu dwaeyo?','Can I pay by card?',1),C('화장실이 어디예요?','hwajangsiri eodiyeyo?','Where is the restroom?'),C('물 주세요','mul juseyo','Water, please.')])],
+    [W('시장','sijang','market'),W('김밥','gimbap','gimbap',['kimbap','seaweed rice roll']),W('떡볶이','tteokbokki','tteokbokki',['spicy rice cakes','rice cakes']),W('어묵','eomuk','fish cake',['fishcake','odeng']),W('만두','mandu','dumpling',['dumplings']),
+     W('빈대떡','bindaetteok','mung bean pancake',['pancake','bindaetteok']),W('접시','jeopsi','plate',['dish']),W('두 줄','du jul','two rolls',['2 rolls']),W('카드','kadeu','card',['credit card']),W('현금','hyeongeum','cash')]),
+
+  ST('동대문','Dongdaemun','Find an outfit you like.','vendor',[
+    TURN('What are you looking for?','뭐 찾으세요?','mwo chajeuseyo?','Ask if there are any T-shirts.',
+     [C('티셔츠 있어요?','tisyeocheu isseoyo?','Do you have T-shirts?',1),C('모자 있어요?','moja isseoyo?','Do you have hats?'),C('가방 있어요?','gabang isseoyo?','Do you have bags?')]),
+    TURN('How about this one?','이건 어떠세요?','igeon eotteoseyo?','Ask for a larger size.',
+     [C('더 큰 사이즈 있어요?','deo keun saijeu isseoyo?','Do you have a bigger size?',1),C('더 작은 사이즈 있어요?','deo jageun saijeu isseoyo?','Do you have a smaller size?'),C('다른 색 있어요?','dareun saek isseoyo?','Do you have another color?')]),
+    TURN('How about this one?','이건 어떠세요?','igeon eotteoseyo?','Say you will take this item.',
+     [C('이걸로 할게요','igeollo halgeyo','I will take this one.',1),C('다른 색 보여 주세요','dareun saek boyeo juseyo','Please show me another color.'),C('그냥 구경할게요','geunyang gugyeonghalgeyo','I will just look around.')])],
+    [W('옷','ot','clothes',['clothing','outfit']),W('티셔츠','tisyeocheu','T-shirt',['t shirt','tshirt','shirt']),W('바지','baji','pants',['trousers']),W('모자','moja','hat',['cap']),W('가방','gabang','bag'),
+     W('빨간색','ppalgansaek','red'),W('파란색','paransaek','blue'),W('검은색','geomeunsaek','black'),W('크다','keuda','big',['large']),W('작다','jakda','small',['little'])]),
+
+  ST('남산','Namsan Seoul Tower','Ride the cable car and enjoy the view.','ranger',[
+    TURN('One-way or round-trip?','편도예요, 왕복이에요?','pyeondoyeyo, wangbogieyo?','Ask for one round-trip ticket.',
+     [C('왕복 한 장 주세요','wangbok han jang juseyo','One round-trip ticket, please.',1),C('편도 한 장 주세요','pyeondo han jang juseyo','One one-way ticket, please.'),C('왕복 두 장 주세요','wangbok du jang juseyo','Two round-trip tickets, please.')]),
+    TURN('Please wait here.','여기서 기다려 주세요.','yeogiseo gidaryeo juseyo.','Say that you understand.',
+     [C('네, 알겠어요','ne, algesseoyo','Yes, I understand.',1),C('몇 시예요?','myeot siyeyo?','What time is it?'),C('표 두 장 주세요','pyo du jang juseyo','Two tickets, please.')]),
+    TURN('How do you like the view of Seoul?','서울 전망이 어때요?','seoul jeonmangi eottaeyo?','Say the view is beautiful.',
+     [C('정말 예뻐요','jeongmal yeppeoyo','It is really pretty.',1),C('정말 추워요','jeongmal chuwoyo','It is really cold.'),C('정말 배고파요','jeongmal baegopayo','I am really hungry.')])],
+    [W('남산','namsan','Namsan',['namsan mountain']),W('케이블카','keibeulka','cable car'),W('편도','pyeondo','one-way',['one way']),W('왕복','wangbok','round-trip',['round trip','return']),W('표','pyo','ticket'),
+     W('타다','tada','ride',['get on','take','board']),W('내리다','naerida','get off',['get out']),W('전망','jeonmang','view',['scenery']),W('멋있다','meositda','cool',['stylish','nice','awesome']),W('좋다','jota','good',['nice','like'])]),
+
+  ST('코엑스','COEX Mall','Find the library.','barista',[
+    TURN('Where are you trying to go?','어디 찾으세요?','eodi chajeuseyo?','Ask where the library is.',
+     [C('도서관이 어디예요?','doseogwani eodiyeyo?','Where is the library?',1),C('식당이 어디예요?','sikdangi eodiyeyo?','Where is the restaurant?'),C('화장실이 어디예요?','hwajangsiri eodiyeyo?','Where is the restroom?')]),
+    TURN('Please look at the directory.','안내판을 보세요.','annaepaneul boseyo.','Ask which floor it is on.',
+     [C('몇 층이에요?','myeot cheungieyo?','Which floor is it?',1),C('얼마예요?','eolmayeyo?','How much is it?'),C('몇 시예요?','myeot siyeyo?','What time is it?')]),
+    TURN('It is listed here on the directory.','여기 안내판에 있어요.','yeogi annaepane isseoyo.','Say thank you.',
+     [C('감사합니다','gamsahamnida','Thank you.',1),C('안녕하세요','annyeonghaseyo','Hello.'),C('괜찮아요','gwaenchanayo','It is fine.')])],
+    [W('도서관','doseogwan','library'),W('서점','seojeom','bookstore',['book store','bookshop']),W('쇼핑몰','syopingmol','shopping mall',['mall']),W('안내판','annaepan','directory',['sign','information board','guide board']),W('층','cheung','floor',['story']),
+     W('지하','jiha','basement',['underground']),W('엘리베이터','ellibeiteo','elevator',['lift']),W('에스컬레이터','eseukeolleiteo','escalator'),W('책','chaek','book'),W('화장실','hwajangsil','restroom',['bathroom','toilet'])]),
+
+  ST('강남역','Gangnam Station','Make plans with a friend.','cafe',[
+    TURN('Where should we meet?','어디서 만날까요?','eodiseo mannalkkayo?','Suggest meeting at exit 10.',
+     [Object.assign(C('10번 출구에서 만나요','sip beon chulgueseo mannayo','Let us meet at exit 10.',1),{t:'십 번 출구에서 만나요'}),Object.assign(C('8번 출구에서 만나요','pal beon chulgueseo mannayo','Let us meet at exit 8.'),{t:'팔 번 출구에서 만나요'}),Object.assign(C('9번 출구에서 만나요','gu beon chulgueseo mannayo','Let us meet at exit 9.'),{t:'구 번 출구에서 만나요'})]),
+    TURN('What time should we meet?','몇 시에 만날까요?','myeot sie mannalkkayo?','Suggest meeting at seven.',
+     [C('일곱 시에 만나요','ilgop sie mannayo','Let us meet at seven.',1),C('여섯 시에 만나요','yeoseot sie mannayo','Let us meet at six.'),C('여덟 시에 만나요','yeodeol sie mannayo','Let us meet at eight.')]),
+    TURN('What should we do?','뭐 할까요?','mwo halkkayo?','Suggest having coffee.',
+     [C('커피 마셔요','keopi masyeoyo','Let us have coffee.',1),C('쇼핑해요','syopinghaeyo','Let us go shopping.'),C('밥 먹어요','bap meogeoyo','Let us eat.')])],
+    [W('친구','chingu','friend'),W('약속','yaksok','plans',['appointment','promise','arrangement']),W('시간','sigan','time'),W('오늘','oneul','today'),W('내일','naeil','tomorrow'),
+     W('만나다','mannada','meet',['to meet']),W('출구','chulgu','exit'),W('여섯 시','yeoseot si','six o\'clock',['6 o\'clock','six oclock','6:00']),W('일곱 시','ilgop si','seven o\'clock',['7 o\'clock','seven oclock','7:00']),W('여덟 시','yeodeol si','eight o\'clock',['8 o\'clock','eight oclock','8:00'])]),
+
+  ST('여의도 한강공원','Yeouido Han River Park','Receive a chicken delivery and enjoy a picnic.','driver',[
+    TURN('Where are you?','어디에 계세요?','eodie gyeseyo?','Say that you are next to the bench.',
+     [C('벤치 옆에 있어요','benchi yeope isseoyo','I am next to the bench.',1),C('나무 옆에 있어요','namu yeope isseoyo','I am next to the tree.'),C('다리 옆에 있어요','dari yeope isseoyo','I am next to the bridge.')]),
+    TURN('Is this the right place?','여기 맞아요?','yeogi majayo?','Confirm the location.',
+     [C('네, 맞아요','ne, majayo','Yes, that is right.',1),C('아니요, 여기 아니에요','aniyo, yeogi anieyo','No, it is not here.'),C('잘 모르겠어요','jal moreugesseoyo','I do not know.')]),
+    TURN('Enjoy your meal!','맛있게 드세요!','masitge deuseyo!','Thank the delivery driver.',
+     [C('감사합니다','gamsahamnida','Thank you.',1),C('얼마예요?','eolmayeyo?','How much is it?'),C('어디예요?','eodiyeyo?','Where is it?')])],
+    [W('한강','hangang','Han River',['han river']),W('공원','gongwon','park'),W('치킨','chikin','chicken',['fried chicken']),W('배달','baedal','delivery'),W('돗자리','dotjari','picnic mat',['mat','picnic blanket','blanket']),
+     W('벤치','benchi','bench'),W('옆','yeop','next to',['beside','side','next']),W('음료','eumnyo','drink',['beverage']),W('행복하다','haengbokhada','happy'),W('맞아요','majayo','that is right',['right','correct',"that's right"])])
  ]},
  jeju:{title:'JEJU · 제주',stations:[
   ST('제주공항','Jeju Airport','Rent a car and ask for a taxi','driver',[
@@ -1626,7 +1634,7 @@ function pickChoice(bt,c,t){
   bt.classList.add('show');
   if(c.ok){
     T.answered=true;bt.classList.add('ok');$$('#choices .ch').forEach(x=>{x.disabled=true;x.classList.add('show')});
-    $('#talkfb').textContent=`✔ ${c.en}`;speak(c.k);npcHappy(true);window.SEOUL&&SEOUL.gram(c.k,c.en,1);
+    $('#talkfb').textContent=`✔ ${c.en}`;speak(c.t||c.k);npcHappy(true);window.SEOUL&&SEOUL.gram(c.k,c.en,1);
     const last=T.i>=T.st.turns.length-1,nx=$('#talknext');nx.textContent=last?(T.st.scene?'FIND THE WAY ▶':(window.SEOUL&&SEOUL.has(T.li))?'MINI GAME ▶':'WORD RUSH ▶'):'NEXT ▶';nx.style.display='';
     if(last)$('#talkfb').textContent+=`  ·  ${'★'.repeat(Math.max(1,3-T.mistakes))}${'☆'.repeat(Math.min(2,T.mistakes))}`;
   }else{
@@ -1637,7 +1645,7 @@ function pickChoice(bt,c,t){
 }
 function talkNext(){window.SEOUL&&SEOUL.gramClose();
   if(!T)return;
-  if(T.i<T.st.turns.length-1){T.i++;renderTurn()}else if(T.st.scene&&window.streetQuest){const li=T.li;window.streetQuest(()=>startGame(li))}else if(window.SEOUL&&SEOUL.has(T.li)){const li=T.li;SEOUL.run(li,()=>startGame(li))}else startGame(T.li);
+  if(T.i<T.st.turns.length-1){T.i++;renderTurn()}else if(T.st.scene&&window.streetQuest){const li=T.li;window.streetQuest(()=>{window.SEOUL&&SEOUL.award('explorer_badge')&&window.BUSAN&&BUSAN.toast('NEW SOUVENIR! 동네 탐험가 배지');startGame(li)})}else if(window.SEOUL&&SEOUL.has(T.li)){const li=T.li;SEOUL.run(li,()=>startGame(li))}else startGame(T.li);
 }
 function showReview(){
   const list=lsj('kq.review',[]);
@@ -1760,13 +1768,14 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="elem-data.js?v=1"></script>
 <script src="hangul.js?v=6"></script>
 <script src="maker.js?v=14"></script>
-<script src="street.js?v=10"></script>
+<script src="street.js?v=11"></script>
 <script src="opts-part.js?v=2"></script>
 <script src="home.js?v=17"></script>
-<script src="busan-core.js?v=6"></script>
+<script src="busan-core.js?v=7"></script>
 <script src="busan-flow.js?v=7"></script>
 <script src="busan-games.js?v=6"></script>
-<script src="seoul-games.js?v=9"></script>
+<script src="seoul-games.js?v=11"></script>
+<script src="seoul-stops.js?v=2"></script>
 <script src="tutorial.js?v=6"></script>
 </body>
 </html>

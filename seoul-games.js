@@ -19,7 +19,7 @@ S.inv=()=>B.jget(KEY,{});
 S.award=id=>{const inv=S.inv();if(inv[id])return false;inv[id]=Date.now();B.jset(KEY,inv);return true};
 
 /* ---------- stations that already have a mini game ---------- */
-const BG={'인천공항':'assets/bg-airport.webp','홍대':'assets/bg-hongdae.webp','명동':'assets/bg-myeongdong.webp','경복궁':'assets/bg-gyeongbok.webp','이태원':'assets/bg-itaewon.webp'};
+const BG=S.BG={'인천공항':'assets/bg-airport.webp','홍대':'assets/bg-hongdae.webp','명동':'assets/bg-myeongdong.webp','경복궁':'assets/bg-gyeongbok.webp','이태원':'assets/bg-itaewon.webp'};
 const STOPS={
   0:{
     title:'GET YOUR TRANSPORT CARD',type:'pickSeq',npc:'clerk',props:['tcard','passport','airticket'],
@@ -58,6 +58,7 @@ const STOPS={
     }
   }
 };
+S.STOPS=STOPS;
 S.has=li=>!!STOPS[li];
 S.bg=ko=>BG[ko]||'assets/bg-street.webp';
 
@@ -149,7 +150,7 @@ S.bagHTML=function(){
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ssv]');if(!b||!b.classList.contains('on'))return;sel=b.dataset.ssv;const bb=document.querySelector('#bag-info .bi-b');if(bb)bb.innerHTML=S.bagHTML()});
 /* ---------- grammar chunk popup (talk screen): tap an answer -> see what each piece means ---------- */
-const GR={
+const GR=S.GR={
  '기념품 하나 주세요':[['기념품','souvenir'],['하나','one'],['주세요','please give me']],
  '기념품 얼마예요':[['기념품','souvenir'],['얼마예요','how much is it?']],
  '기념품 없어요':[['기념품','souvenir'],['없어요','there is none']],
@@ -177,10 +178,12 @@ const GR={
  '맵게 해 주세요':[['맵게','spicy'],['해 주세요','please do (for me)']],
  '많이 주세요':[['많이','a lot'],['주세요','please give me']]
 };
-const norm=k=>String(k).replace(/[?!.,]/g,'').trim();
+S.hear=(k,s)=>B.say(k,s);S.esc=esc;
+const norm=k=>String(k).replace(/[?!.]/g,'').trim();
 S.gramClose=()=>{const o=$('#gram');if(o)o.remove()};
 S.gram=function(k,en,ok){
-  S.gramClose();const rows=GR[norm(k)];if(!rows)return;
+  S.gramClose();let rows=GR[norm(k)];if(!rows)return;
+  if(typeof rows==='string')rows=rows.split(';').map(x=>x.split('='));
   const d=document.createElement('div');d.id='gram';d.className=ok?'ok':'bad';
   d.innerHTML=`<b class="gt">${esc(k)}</b><small>${esc(en)}</small><div class="gr">${rows.map(r=>`<span><i>${esc(r[0])}</i> = ${esc(r[1])}</span>`).join('')}</div><button class="btn small" id="gram-x">OK</button>`;
   $('#s-talk').appendChild(d);$('#gram-x').onclick=S.gramClose;

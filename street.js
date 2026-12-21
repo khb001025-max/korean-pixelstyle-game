@@ -47,7 +47,7 @@ window.TALKBG={'인천공항':'airport','명동':'myeongdong','홍대':'hongdae'
   const $=s=>document.querySelector(s);
   const SHOPS=[{x:41,k:'미용실',r:'miyongsil',e:'hair salon'},{x:145,k:'약국',r:'yakguk',e:'pharmacy'},{x:199,k:'편의점',r:'pyeonuijeom',e:'convenience store'},{x:260,k:'카페',r:'kape',e:'cafe'},{x:421,k:'지하철역',r:'jihacheolyeok',e:'subway station'}];
   const STEPS=[
-    {x:199,mark:'편의점',npc:['직진하다가 편의점에서 오른쪽으로 가세요.','jikjinhadaga pyeonuijeomeseo oreunjjogeuro gaseyo.','Go straight, then turn right at the convenience store.'],goal:'Walk to the convenience store (편의점).'},
+    {x:199,mark:'편의점',npc:['편의점까지 쭉 가세요.','pyeonuijeomkkaji jjuk gaseyo.','Go straight to the convenience store.'],goal:'Walk to the convenience store (편의점).'},
     {x:420,mark:'지하철역',npc:['여기서 오른쪽으로 가세요!','yeogiseo oreunjjogeuro gaseyo!','Turn right from here!'],goal:'Turn right and walk to the subway station (지하철역).'}
   ];
   let q=null,raf=0,zone=-1;
@@ -63,11 +63,11 @@ window.TALKBG={'인천공항':'airport','명동':'myeongdong','홍대':'hongdae'
     if(!q)return;raf=requestAnimationFrame(tick);
     const p=window.streetPos;if(!p)return;
     let z=-1;SHOPS.forEach((s,i)=>{if(Math.abs(p.x-s.x)<28)z=i});
-    if(z!==zone){zone=z;if(z>=0){tip(`${SHOPS[z].k} · ${SHOPS[z].r} = ${SHOPS[z].e}`);speak(SHOPS[z].k)}else tip(null)}
+    if(z!==zone){zone=z;if(z>=0){tip(q&&q.i===0&&SHOPS[z].x!==199?`This is the ${SHOPS[z].e}. Look for the convenience store!`:`${SHOPS[z].k} · ${SHOPS[z].r} = ${SHOPS[z].e}`);speak(SHOPS[z].k)}else tip(null)}
     const st=STEPS[q.i];
     if(Math.abs(p.x-st.x)<22&&!q.busy){
       if(q.i<STEPS.length-1){q.busy=1;$('#talkfb').textContent=`✔ ${SHOPS[2].k}!`;setTimeout(()=>{if(!q)return;$('#talkfb').textContent='';q.busy=0;setStep(q.i+1)},900)}
-      else{q.busy=1;const d=q.done;$('#stmark').style.display='none';$('#goal span').textContent='You found it!  감사합니다!';$('#talkfb').textContent='✔ Thank you! · gamsahamnida';speak('감사합니다');q=null;cancelAnimationFrame(raf);tip(null);setTimeout(d,1500)}
+      else{q.busy=1;const d=q.done;$('#stmark').style.display='none';$('#goal span').textContent='You found the subway station!  감사합니다!';$('#talkfb').textContent='✔ Thank you! · gamsahamnida';speak('감사합니다');q=null;cancelAnimationFrame(raf);tip(null);setTimeout(d,1500)}
     }
   }
   window.streetQuest=function(done){
