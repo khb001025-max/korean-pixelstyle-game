@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-ADVENTURE 발표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+:root{--navy:#0b1e4a;--or:#ff7a00;--cream:#fff3d9;--sky:#7fc4ff;--en:'Press Start 2P',monospace;--ko:'Galmuri11','Malgun Gothic',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#06122e;overflow:hidden;font-family:var(--ko);color:var(--navy);user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;transform-origin:center center;overflow:hidden;background:linear-gradient(#7fc4ff 0,#a0d6ff 40%,#d9f1ff 80%,#e8f6ff)}
+/* ground */
+#ground{position:absolute;left:0;right:0;bottom:0;height:30px;background:#4fb04a;border-top:8px solid #6ccb5f;z-index:1}
+#ground:after{content:"";position:absolute;inset:14px 0 0;background:repeating-linear-gradient(90deg,#3f9a3d 0 16px,transparent 16px 32px);opacity:.6;height:6px}
+.cl{position:absolute;background:#fff;box-shadow:24px 8px 0 #fff,-24px 12px 0 #fff,0 -12px 0 #fff;width:60px;height:18px;z-index:0;animation:drift 40s linear infinite}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(1400px)}}
+/* top bar */
+#top{position:absolute;left:0;right:0;top:0;height:54px;z-index:20;display:flex;align-items:center;gap:14px;padding:0 24px;background:rgba(11,30,74,.92);color:#fff}
+#sec{font-family:var(--en);font-size:13px;letter-spacing:1px;color:#ffd23f;min-width:300px}
+#segs{flex:1;display:flex;gap:4px;height:14px}
+.seg{position:relative;background:rgba(255,255,255,.18);height:100%}
+.seg i{position:absolute;inset:0;width:0;background:var(--or)}
+.seg.done{box-shadow:0 5px 0 #6ccb5f}
+.seg b{position:absolute;left:4px;top:-1px;font:10px var(--ko);color:#fff;line-height:16px;white-space:nowrap}
+#clock{font-family:var(--en);font-size:14px;min-width:96px;text-align:right}
+#clock.warn{color:#ff6b6b}
+/* slides */
+.slide{position:absolute;inset:54px 0 30px;padding:34px 60px 20px;display:none;z-index:5}
+.slide.on{display:block}
+[data-s]{opacity:0;transform:translateY(24px) scale(.96);transition:opacity .45s,transform .45s}
+[data-s].in{opacity:1;transform:none}
+h1,h2,h3,p{margin:0}
+.title{font-family:var(--ko);font-size:44px;line-height:1.3;letter-spacing:0;color:#fff;text-shadow:4px 4px 0 var(--navy),-2px -2px 0 var(--navy),2px -2px 0 var(--navy),-2px 2px 0 var(--navy)}
+.sub{font-size:26px;margin-top:8px}
+.box{background:var(--cream);border:5px solid var(--navy);box-shadow:8px 8px 0 rgba(11,30,74,.35);padding:18px 22px}
+.src{position:absolute;left:60px;right:60px;bottom:10px;font-size:13px;color:#2b4a7a}
+.lbl{font-family:var(--en);font-size:14px;color:var(--navy)}
+/* cover */
+#s0{text-align:center;padding-top:90px}
+#s0 img{width:560px;display:block;margin:0 auto;animation:drop .9s steps(8) both}
+@keyframes drop{from{transform:translateY(-200px);opacity:0}to{transform:none;opacity:1}}
+#s0 .sub{font-size:28px;margin-top:32px;background:var(--or);color:#fff;display:inline-block;padding:14px 28px;border:5px solid var(--navy);box-shadow:8px 8px 0 rgba(11,30,74,.35)}
+#s0 .by{margin-top:26px;font-size:20px}
+.press{font-family:var(--en);font-size:16px;margin-top:40px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+/* stats */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:20px}
+.stat{height:470px;position:relative}
+.stat h3{font-size:22px;line-height:1.35;height:62px}
+.big{font-family:var(--en);font-size:30px;color:var(--or);margin:8px 0 6px;text-shadow:2px 2px 0 var(--navy)}
+.bars{position:absolute;left:22px;right:22px;bottom:88px;height:200px;display:flex;align-items:flex-end;gap:16px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar .v{font-family:var(--en);font-size:11px;margin-bottom:6px;white-space:nowrap}
+.bar .col{width:100%;height:0;background:repeating-linear-gradient(#ff9a3d 0 8px,#ff7a00 8px 16px);border:4px solid var(--navy);transition:height 1.6s steps(16)}
+.bar .y{position:absolute;bottom:-34px;font-size:15px}
+.bar{position:relative}
+.note{position:absolute;left:22px;bottom:12px;font-size:14px;color:#5a3b22}
+/* pains */
+.pains{display:flex;flex-direction:column;gap:22px;margin-top:20px;width:820px}
+.bub{font-size:30px;position:relative;padding:20px 28px 20px 96px}
+.bub span.e{position:absolute;left:20px;top:50%;margin-top:-30px;font-size:46px}
+.q{position:absolute;right:60px;top:210px;width:330px;text-align:center}
+.q .box{background:var(--or);color:#fff;font-size:30px;line-height:1.5;border-color:var(--navy)}
+.q img{width:150px;display:block;margin:0 auto 12px;image-rendering:pixelated}
+/* solution */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:20px}
+.mode{height:262px;text-align:center;padding-top:12px}
+.mode .big{font-size:38px;margin-top:10px}
+.mode h3{font-family:var(--en);font-size:15px;line-height:1.6;margin-top:6px}
+.mode p{font-size:18px;margin-top:10px;line-height:1.5}
+.mode small{display:block;font-size:14px;color:#5a3b22;margin-top:8px}
+.feats{display:flex;gap:22px;margin-top:18px}
+.feat{flex:1;text-align:center;padding:14px 10px}
+.feat .num{font-family:var(--en);font-size:26px;color:var(--or);text-shadow:2px 2px 0 var(--navy)}
+.feat p{font-size:17px;margin-top:8px;line-height:1.4}
+.walker{position:absolute;right:300px;top:30px;width:110px;image-rendering:pixelated}
+/* demo */
+#s4{padding:20px 40px}
+.demo{display:flex;gap:40px;height:100%;align-items:flex-start}
+#phone{width:340px;height:640px;flex:none;border:8px solid var(--navy);border-radius:22px;background:#000;box-shadow:8px 8px 0 rgba(11,30,74,.35);position:relative;overflow:hidden}
+#gamef{border:0;position:absolute;left:0;top:0;width:450px;height:900px;transform-origin:0 0;transform:scale(.7467)}
+#phone .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#fff;font-size:18px;background:linear-gradient(#0b1e4a,#1d4a8a)}
+.dside{flex:1}
+.dside h2{font-family:var(--en);font-size:22px;color:#fff;text-shadow:3px 3px 0 var(--navy);margin:8px 0 18px}
+.steps{display:flex;flex-direction:column;gap:14px}
+.st{display:flex;align-items:center;gap:16px;font-size:24px;padding:12px 18px;transition:all .3s;opacity:.55}
+.st b{font-family:var(--en);font-size:18px;width:42px;height:42px;border:4px solid var(--navy);background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.st em{margin-left:auto;font-style:normal;font-size:16px;color:#5a3b22}
+.st.act{opacity:1;background:var(--or);color:#fff;transform:translateX(14px)}
+.st.act em{color:#fff}
+.st.act b{background:#ffd23f}
+.st.done{opacity:1;background:#d6f5d0}
+.st.done b{background:#6ccb5f;color:#fff}
+.tools{display:flex;gap:12px;margin-top:20px}
+.tools button{font:15px var(--ko);padding:8px 14px;border:4px solid var(--navy);background:#fff;cursor:pointer}
+/* learn */
+.learn{display:grid;grid-template-columns:1fr 1fr 1fr 230px;gap:24px;margin-top:20px}
+.lc{height:360px}
+.lc .ic{font-size:56px;text-align:center}
+.lc h3{font-size:24px;text-align:center;margin:10px 0}
+.lc p{font-size:18px;line-height:1.55}
+.lc .meter{display:block;height:22px;border:4px solid var(--navy);background:#fff;margin-top:14px;position:relative}
+.lc .meter i{position:absolute;left:0;top:0;bottom:0;background:var(--or);width:0;transition:width 1.6s steps(16)}
+.lc .tag{display:block;font-size:14px;color:#5a3b22;margin-top:6px;text-align:center}
+.qrbox{position:absolute;right:60px;bottom:104px;width:230px;text-align:center;padding:12px}
+.qrbox img{width:170px;image-rendering:pixelated;display:block;margin:0 auto 8px;background:#fff}
+.qrbox p{font-size:16px;font-family:var(--en);font-size:12px}
+/* end */
+.todo{display:flex;flex-direction:column;gap:18px;margin-top:26px;width:640px}
+.td{font-size:30px;display:flex;align-items:center;gap:20px;padding:16px 24px}
+.td i{width:38px;height:38px;border:4px solid var(--navy);background:#fff;position:relative;flex:none}
+.td.in i:after{content:"";position:absolute;left:8px;top:2px;width:10px;height:20px;border:solid #2f8f4e;border-width:0 6px 6px 0;transform:rotate(45deg)}
+.thanks{position:absolute;left:60px;bottom:90px;font-family:var(--ko);font-size:44px;color:#fff;text-shadow:4px 4px 0 var(--navy)}
+#hint{transition:opacity 1s;position:absolute;left:16px;bottom:34px;font-size:12px;color:#fff;z-index:30;background:rgba(11,30,74,.7);padding:4px 8px}
+#nav{position:absolute;right:20px;bottom:44px;z-index:40;display:flex;gap:10px}
+#nav button{font-family:var(--en);font-size:14px;padding:12px 22px;border:5px solid var(--navy);background:var(--or);color:#fff;cursor:pointer;box-shadow:4px 4px 0 rgba(11,30,74,.4)}
+#nav button.prev{background:#fff;color:var(--navy)}
+#nav button:active{transform:translate(3px,3px);box-shadow:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<div class="cl" style="top:330px;left:-120px;animation-delay:-5s"></div>
+<div class="cl" style="top:440px;left:-120px;animation-delay:-22s;transform:scale(.8)"></div>
+<div class="cl" style="top:600px;left:-120px;animation-delay:-33s"></div>
+<div id="ground"></div>
+<div id="top"><div id="sec"></div><div id="segs"></div><div id="clock">0:00</div></div>
+
+<!-- 0 cover -->
+<section class="slide" id="s0" data-sec="START" data-time="0">
+  <img src="assets/logo.png" alt="K-ADVENTURE">
+  <div class="sub" data-s="1">한국을 여행하며 배우는 도트 한국어 게임</div>
+  <div class="by" data-s="2">고혜림</div>
+  <div class="press" data-s="3">PRESS ▶ NEXT</div>
+</section>
+
+<!-- 1 problem: demand -->
+<section class="slide" id="s1" data-sec="1 · 문제" data-time="20">
+  <h2 class="title">한국어를 배우려는 사람은 계속 늘고 있어요</h2>
+  <div class="cards">
+    <div class="box stat" data-s="1">
+      <h3>세종학당 연간 수강생</h3>
+      <div class="big" data-count="239020" data-fmt="n">0</div>
+      <div class="bars" data-bars>
+        <div class="bar"><div class="v">101,675</div><div class="col" data-h="42"></div><span class="y">2020</span></div>
+        <div class="bar"><div class="v">210,374</div><div class="col" data-h="88"></div><span class="y">2024</span></div>
+        <div class="bar"><div class="v">239,020</div><div class="col" data-h="100"></div><span class="y">2025</span></div>
+      </div>
+      <div class="note">2025년 역대 최고 기록</div>
+    </div>
+    <div class="box stat" data-s="2">
+      <h3>해외 TOPIK 응시자</h3>
+      <div class="big" data-count="279448" data-fmt="n">0</div>
+      <div class="bars" data-bars>
+        <div class="bar"><div class="v">64,057</div><div class="col" data-h="23"></div><span class="y">2020</span></div>
+        <div class="bar"><div class="v">279,448</div><div class="col" data-h="100"></div><span class="y">2024</span></div>
+      </div>
+      <div class="note">4년 만에 약 4.4배</div>
+    </div>
+    <div class="box stat" data-s="3">
+      <h3>한국을 찾은 외국인 관광객</h3>
+      <div class="big" data-count="18.94" data-fmt="m">0</div>
+      <div class="bars" data-bars>
+        <div class="bar"><div class="v">18.94M</div><div class="col" data-h="93"></div><span class="y">2025</span></div>
+        <div class="bar"><div class="v">20M+</div><div class="col" data-h="100"></div><span class="y">2026</span></div>
+      </div>
+      <div class="note">2026년 처음으로 연 2천만 명 돌파</div>
+    </div>
+  </div>
+  <div class="src">출처: Korea Times(2026.2.25, 세종학당) · Asia Business Daily(2025.10.9, 해외 TOPIK) · JoongAng Daily(2026.11.12, 방한 관광객)</div>
+</section>
+
+<!-- 2 problem: gaps -->
+<section class="slide" id="s2" data-sec="1 · 문제" data-time="20">
+  <h2 class="title">그런데, 배우는 방법은?</h2>
+  <div class="pains">
+    <div class="box bub" data-s="1"><span class="e">🔁</span>문장 번역·반복 위주라 금방 지루해요</div>
+    <div class="box bub" data-s="2"><span class="e">🗺️</span>"한국에서 써 보는 느낌"이 없어요</div>
+    <div class="box bub" data-s="3"><span class="e">🏫</span>학원은 비용과 시간 부담이 커요</div>
+  </div>
+  <div class="q" data-s="4"><img src="assets/hero-f-0.png" alt=""><div class="box">한국을 여행하듯<br>배울 수는 없을까?</div></div>
+</section>
+
+<!-- 3 solution -->
+<section class="slide" id="s3" data-sec="2 · 해결" data-time="25">
+  <h2 class="title">K-ADVENTURE</h2>
+  <p class="sub" data-s="1" style="color:#0b1e4a;font-size:28px">도트 RPG로 떠나는 한국어 여행</p>
+  <img class="walker" data-s="1" src="assets/hero-f-0.png" alt="">
+  <div class="modes">
+    <div class="box mode" data-s="2"><div class="lbl">BEGINNER</div><div class="big" data-count="41" data-fmt="n">0</div><h3>한글 익히기</h3><p>자음·모음부터<br>8단계 레슨</p><small>간격 복습 기능 포함</small></div>
+    <div class="box mode" data-s="3"><div class="lbl">ELEMENTARY</div><div class="big" data-count="18" data-fmt="n">0</div><h3>초급 문장</h3><p>문장 조립 · 듣기 · 조사<br>A1–A2</p><small>문장은 원어민 검수 예정</small></div>
+    <div class="box mode" data-s="4"><div class="lbl">TRAVEL MODE</div><div class="big" data-count="24" data-fmt="n">0</div><h3>여행 미션</h3><p>서울 13 · 제주 8 · 부산 3<br>대화 + 단어 게임</p><small>스테이션(장소) 수</small></div>
+  </div>
+  <div class="feats">
+    <div class="box feat" data-s="5"><div class="num" data-count="8" data-fmt="n">0</div><p>가지 머리색 · 5가지 피부색<br>나만의 아바타</p></div>
+    <div class="box feat" data-s="6"><div class="num" data-count="10" data-fmt="n">0</div><p>인테리어 팩으로<br>홈 화면 꾸미기</p></div>
+    <div class="box feat" data-s="7"><div class="num">★★★</div><p>맞힌 정도에 따라<br>별 1~3개 획득</p></div>
+  </div>
+</section>
+
+<!-- 4 demo -->
+<section class="slide" id="s4" data-sec="3 · 시연" data-time="55" data-steps="6">
+  <div class="demo">
+    <div id="phone"><div class="ph" id="phph"><div style="font-family:var(--en)">DEMO</div><div>NEXT를 누르면 게임이 시작돼요</div></div><iframe id="gamef" title="K-ADVENTURE demo" data-src="index.html"></iframe></div>
+    <div class="dside">
+      <h2>LIVE DEMO</h2>
+      <div class="steps" id="dsteps">
+        <div class="box st"><b>1</b>아바타 만들기<em>10초</em></div>
+        <div class="box st"><b>2</b>홈 화면 · 인테리어<em>10초</em></div>
+        <div class="box st"><b>3</b>STUDY · 여행 미션 선택<em>10초</em></div>
+        <div class="box st"><b>4</b>대화 → 단어 게임<em>20초</em></div>
+        <div class="box st"><b>5</b>결과 · 별 획득<em>5초</em></div>
+      </div>
+      <div class="tools"><button id="reload">↻ 게임 다시 시작</button><button id="reset">기록 초기화</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 learned -->
+<section class="slide" id="s5" data-sec="4 · 배운 점" data-time="25">
+  <h2 class="title">만들면서 배운 것</h2>
+  <div class="learn">
+    <div class="box lc" data-s="1"><div class="ic">🎯</div><h3>하나를 끝까지</h3><p>기능을 넓히기보다 여행 미션을 먼저 완성하고, 나머지 모드를 붙였어요.</p></div>
+    <div class="box lc" data-s="2"><div class="ic">🔍</div><h3>AI 결과는 검수 필수</h3><p>AI가 쓴 문장은 틀릴 수 있어요. 원어민 검수 전 상태라는 걸 표시하고 있어요.</p></div>
+    <div class="box lc" data-s="3"><div class="ic">📦</div><h3>그림이 많으면 무겁다</h3><p>첫 로딩이 약 10.9MB. 이미지 압축으로 줄이는 게 다음 숙제예요.</p>
+      <span class="meter"><i data-w="100"></i></span><span class="tag">현재 10.9MB → 목표 절반 이하</span></div>
+    <div class="box lc qr" data-s="4"><div class="ic"><img src="assets/survey-qr.png" alt="survey QR" style="width:170px;image-rendering:pixelated;background:#fff"></div><h3 style="font-size:18px">학습자 설문<br>참여해 주세요</h3></div>
+  </div>
+</section>
+
+<!-- 6 end -->
+<section class="slide" id="s6" data-sec="5 · 마무리" data-time="12">
+  <h2 class="title">다음 단계</h2>
+  <div class="todo">
+    <div class="box td" data-s="1"><i></i>원어민 검수로 문장 다듬기</div>
+    <div class="box td" data-s="2"><i></i>문장 단위 복습 기능</div>
+    <div class="box td" data-s="3"><i></i>이미지 압축으로 빠른 로딩</div>
+  </div>
+  <div class="thanks" data-s="4">함께 만들어 주세요!</div>
+  <div class="box qrbox" data-s="4"><img src="assets/survey-qr.png" alt="survey QR"><p>SCAN ME!</p></div>
+</section>
+
+<div id="hint">→ / Space: 다음 · ←: 이전 · T: 타이머 · F: 전체화면</div>
+<div id="nav"><button class="prev" id="bp">◀</button><button id="bn">NEXT ▶</button></div>
+</div></div>
+<script>
+(()=>{
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+const slides=[...document.querySelectorAll('.slide')];
+const timed=[];slides.forEach(s=>{const k=s.dataset.sec;if(+s.dataset.time&&!timed.find(t=>t.k===k))timed.push({k,t:+s.dataset.time})});
+const segs=document.getElementById('segs');
+const total=timed.reduce((a,b)=>a+b.t,0);
+timed.forEach(t=>{const d=document.createElement('div');d.className='seg';d.style.flex=t.t;d.innerHTML=`<i></i><b>${t.k.split(' · ')[1]} ${t.t}s</b>`;segs.appendChild(d);t.el=d});
+let si=0,st=0,t0=0,tick=null,clockOn=true;
+const maxStep=s=>Math.max(+s.dataset.steps||0,...[...s.querySelectorAll('[data-s]')].map(e=>+e.dataset.s));
+function fmtN(v,f){return f==='m'?v.toFixed(2)+'M':Math.round(v).toLocaleString('en-US')}
+function countUp(el){const to=+el.dataset.count,f=el.dataset.fmt,t=performance.now();cancelAnimationFrame(el._r);const run=n=>{const p=Math.min(1,(n-t)/1500);el.textContent=fmtN(to*(1-Math.pow(1-p,3)),f);if(p<1)el._r=requestAnimationFrame(run)};el._r=requestAnimationFrame(run)}
+function reveal(el,on){
+  el.classList.toggle('in',on);
+  el.querySelectorAll('[data-count]').forEach(c=>{if(on)countUp(c);else c.textContent=fmtN(0,c.dataset.fmt)});
+  if(el.dataset.count!==undefined){if(on)countUp(el);else el.textContent=fmtN(0,el.dataset.fmt)}
+  el.querySelectorAll('.col').forEach(c=>c.style.height=on?c.dataset.h+'%':'0');
+  el.querySelectorAll('.meter i').forEach(c=>c.style.width=on?c.dataset.w+'%':'0');
+}
+function render(){
+  slides.forEach((s,i)=>s.classList.toggle('on',i===si));
+  const s=slides[si];
+  s.querySelectorAll('[data-s]').forEach(e=>{const on=+e.dataset.s<=st;if(on!==e.classList.contains('in'))reveal(e,on)});
+  document.getElementById('sec').textContent=s.dataset.sec;
+  timed.forEach(t=>t.el.classList.remove('done'));
+  const idx=timed.findIndex(t=>t.k===s.dataset.sec);
+  timed.forEach((t,i)=>{t.el.classList.toggle('done',i<idx)});
+  if(s.id==='s4')demoRender();
+}
+/* demo */
+const gf=document.getElementById('gamef');
+function demoRender(){
+  const items=[...document.querySelectorAll('#dsteps .st')];
+  if(st>=1&&!gf.src){gf.src=gf.dataset.src;document.getElementById('phph').style.display='none'}
+  items.forEach((e,i)=>{e.classList.toggle('act',st===i+1);e.classList.toggle('done',st>i+1)});
+}
+document.getElementById('reload').onclick=()=>{gf.src=gf.dataset.src};
+document.getElementById('reset').onclick=()=>{if(!confirm('이 브라우저에 저장된 K-ADVENTURE 플레이 기록(kq.*)을 모두 지울까요?'))return;Object.keys(localStorage).filter(k=>k.startsWith('kq.')).forEach(k=>localStorage.removeItem(k));gf.src=gf.dataset.src};
+/* timer */
+function clock(){if(!t0)return;const e=(Date.now()-t0)/1000;const m=Math.floor(e/60),s=Math.floor(e%60);const c=document.getElementById('clock');c.textContent=`${m}:${String(s).padStart(2,'0')}`;c.classList.toggle('warn',e>140);c.style.visibility=clockOn?'visible':'hidden';
+  let acc=0;timed.forEach(t=>{const p=Math.max(0,Math.min(1,(e-acc)/t.t));t.el.firstChild.style.width=(p*100)+'%';acc+=t.t})}
+function startClock(){if(!t0){t0=Date.now();tick=setInterval(clock,250)}}
+function next(){
+  const s=slides[si];
+  if(st<maxStep(s)){st++}
+  else if(si<slides.length-1){si++;st=0}
+  else return;
+  if(si>0||st>0)startClock();
+  render();
+}
+function prev(){
+  if(st>0)st--;else if(si>0){si--;st=maxStep(slides[si])}else return;
+  render();
+}
+document.getElementById('bn').onclick=e=>{e.stopPropagation();next();e.target.blur()};
+document.getElementById('bp').onclick=e=>{e.stopPropagation();prev();e.target.blur()};
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){e.preventDefault();next()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}
+  else if(e.key==='t'||e.key==='T'){clockOn=!clockOn;clock()}
+  else if(e.key==='r'||e.key==='R'){t0=0;clearInterval(tick);document.getElementById('clock').textContent='0:00'}
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+render();setTimeout(()=>{document.getElementById('hint').style.opacity=0},6000);
+})();
+</script>
+</body>
+</html>
