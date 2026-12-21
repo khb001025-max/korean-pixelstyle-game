@@ -89,9 +89,15 @@
 .pstar{position:absolute;top:-11px;right:6px;font-size:24px;line-height:1;color:#ffd23f;text-shadow:2px 0 0 #0b1e4a,-2px 0 0 #0b1e4a,0 2px 0 #0b1e4a,0 -2px 0 #0b1e4a,2px 2px 0 #0b1e4a,-2px -2px 0 #0b1e4a;pointer-events:none;animation:pstw 1.6s steps(2) infinite}
 @keyframes pstw{50%{transform:scale(1.15) rotate(8deg)}}
 #pstar{margin-top:14px;min-height:18px;font-family:var(--f-en);font-size:10px;color:#fff;text-shadow:2px 2px 0 var(--navy);text-align:center;line-height:1.6}
-#pstar i{font-style:normal;color:#ffd23f}
 #pstar.new{font-size:12px;animation:pstpop .7s cubic-bezier(.3,1.6,.5,1) both}
-#pstar.new i{font-size:26px;display:inline-block;animation:pstw 1s steps(2) infinite}
 #pstar.hint{opacity:.85}
 @keyframes pstpop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
 .st .pstar{right:40px;top:-9px;font-size:22px}
+.pstar u,#pstar u{text-decoration:none;color:#8a93ad;text-shadow:none}
+.pstar{display:flex;font-size:17px;letter-spacing:-1px;top:-12px}
+.st .pstar{right:44px;top:-10px;font-size:15px}
+#pstar .sr{font-size:34px;letter-spacing:4px;line-height:1.2;margin-bottom:4px;color:#ffd23f;text-shadow:3px 3px 0 var(--navy)}
+#pstar small{display:block;margin-top:8px;font-size:8px;opacity:.9}
+#pstar.new .sr{animation:pstpop .7s cubic-bezier(.3,1.6,.5,1) both}
+#skipg{margin-left:6px}
+#rbtns{flex-wrap:wrap;justify-content:center;gap:12px}#rbtns .btn{white-space:nowrap;padding:12px 14px;font-size:11px}
