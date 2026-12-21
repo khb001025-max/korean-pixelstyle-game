@@ -413,10 +413,10 @@
 @media (prefers-reduced-motion:reduce){#s-bz.big #bz-npc,#s-bz.big .bz-intro{animation:none}}
 /* entrance timeline: 0-3s empty background -> 3-5s ground line + top bar fade in -> 5s characters walk in with the start card */
 @keyframes bzFade{from{opacity:0}to{opacity:1}}
-#s-bz.big #bz-top{animation:bzFade 2s linear 3s both}
-#s-bz.big #bz-scene::after{animation:bzFade 2s linear 3s both}
-#s-bz.big #bz-npc{animation:bzNpcIn 1.6s linear 5s both}
-#s-bz.big .bz-intro{animation:bzCardIn 1.6s linear 5s both}
+#s-bz.big #bz-top{animation:bzFade 2s linear 1.5s both}
+#s-bz.big #bz-scene::after{animation:bzFade 2s linear 1.5s both}
+#s-bz.big #bz-npc{animation:bzNpcIn 1.6s linear 3.5s both}
+#s-bz.big .bz-intro{animation:bzCardIn 1.6s linear 3.5s both}
 @media (prefers-reduced-motion:reduce){#s-bz.big #bz-top,#s-bz.big #bz-scene::after{animation:none}}
-#s-bz.big #bz-props{animation:bzFade 2s linear 3s both}
+#s-bz.big #bz-props{animation:bzFade 2s linear 1.5s both}
 @media (prefers-reduced-motion:reduce){#s-bz.big #bz-props{animation:none}}

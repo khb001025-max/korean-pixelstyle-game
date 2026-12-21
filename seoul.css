@@ -88,13 +88,13 @@
 @media (prefers-reduced-motion:reduce){#s-sintro.enter #si-npc,#s-sintro.enter #si-body .bz-intro{animation:none}}
 /* entrance timeline: 0-3s empty background -> 3-5s ground line + top bar fade in -> 5s characters walk in with the start card */
 @keyframes siFade{from{opacity:0}to{opacity:1}}
-#s-sintro.enter #si-top{animation:siFade 2s linear 3s both}
+#s-sintro.enter #si-top{animation:siFade 2s linear 1.5s both}
 #s-sintro #si-scene::after{opacity:0}
-#s-sintro.enter #si-scene::after{animation:siFade 2s linear 3s both}
-#s-sintro.enter #si-npc{animation:siNpc 1.6s linear 5s both}
-#s-sintro.enter #si-body .bz-intro{animation:siCard 1.6s linear 5s both}
+#s-sintro.enter #si-scene::after{animation:siFade 2s linear 1.5s both}
+#s-sintro.enter #si-npc{animation:siNpc 1.6s linear 3.5s both}
+#s-sintro.enter #si-body .bz-intro{animation:siCard 1.6s linear 3.5s both}
 @media (prefers-reduced-motion:reduce){#s-sintro #si-top,#s-sintro #si-scene::after{animation:none!important;opacity:1}}
 #si-props{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:space-around;align-items:flex-end;padding:0 100px}
 #si-props .pp{height:68px;width:68px;image-rendering:pixelated;opacity:.95}
-#s-sintro.enter #si-props{animation:siFade 2s linear 3s both}
+#s-sintro.enter #si-props{animation:siFade 2s linear 1.5s both}
 @media (prefers-reduced-motion:reduce){#s-sintro #si-props{animation:none!important}}
