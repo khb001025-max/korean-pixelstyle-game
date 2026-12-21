@@ -1,0 +1,15 @@
+/* TRAVEL SEOUL mini games (extra styles on top of busan.css mini game styles) */
+.mg-tr{font-size:12px;font-weight:700;color:#cfe3ff;margin-top:2px}
+.pk-opts{display:grid;gap:8px;width:100%}.pk-opts.n3{grid-template-columns:repeat(3,1fr)}.pk-opts.n2{grid-template-columns:repeat(2,1fr)}
+.pk-o{position:relative;background:var(--cream);padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:120px;box-shadow:0 0 0 3px var(--navy),0 4px 0 3px var(--navy)}
+.pk-o b{font-family:var(--f-hg);font-weight:900;font-size:15px}.pk-o i{font-style:normal;font-size:10px;font-weight:700;color:var(--orange-d)}.pk-o em{font-style:normal;font-size:11px;font-weight:800;color:#2b3a6a}
+.pk-o:active{transform:translateY(3px)}.pk-o.ok{background:#e3f5d8;box-shadow:0 0 0 3px #3a9a5a,0 4px 0 3px #3a9a5a}.pk-o.bad{background:#f3d9d9;opacity:.6}
+.pk-o.pulse{animation:pkp .8s infinite alternate}@keyframes pkp{to{transform:scale(1.05);box-shadow:0 0 0 3px #ffb02e,0 4px 0 3px #ffb02e}}
+#stage.bz-reduce .pk-o.pulse{animation:none;box-shadow:0 0 0 3px #ffb02e}
+.pk-final{width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.pk-card{background:#fff7e0;box-shadow:0 0 0 3px var(--navy);padding:12px 20px;display:flex;flex-direction:column;align-items:center;gap:6px;width:80%}
+.pk-card.full{background:#e3f5d8}.pk-amt{font-family:var(--f-en);font-size:18px;color:var(--navy)}.pk-bar{width:100%;height:12px;background:#d8dcea;box-shadow:0 0 0 2px var(--navy)}.pk-bar i{display:block;height:100%;width:0;background:#3a9a5a}
+.pk-card small{font-size:11px;font-weight:800;color:#6b7390}
+.pk-msg{font-family:var(--f-en);font-size:11px;line-height:1.6;color:#ffd23f;text-align:center;margin-bottom:8px;background:#0b1e4a;padding:8px 10px;box-shadow:0 0 0 3px #ffd23f}
+.pk-done{width:100%;text-align:center}.pk-souv{display:flex;gap:10px;align-items:center;background:#fff3b0;padding:8px 12px;box-shadow:0 0 0 3px var(--navy);text-align:left}
+.pk-souv small{font-family:var(--f-en);font-size:8px;color:#d4480a;display:block}.pk-souv b{font-family:var(--f-hg);font-size:16px}.pk-souv em{font-style:normal;font-size:11px;font-weight:700;display:block}

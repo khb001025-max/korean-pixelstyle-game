@@ -92,8 +92,8 @@ B.settingsModal=function(){
 };
 
 /* =================================================== STAGE SESSION =================================================== */
-function newZ(i){
-  const z={idx:i,stage:ST[i],token:0,timers:[],ints:[],offs:[],raf:0,phase:'',npcFirst:[],miniMiss:0,review:[],rushFirst:null,rushPass:0,rushPool:null,turnN:0,hint:0,photo:null};
+function newZ(i,stageObj){
+  const z={idx:i,stage:stageObj||ST[i],token:0,timers:[],ints:[],offs:[],raf:0,phase:'',npcFirst:[],miniMiss:0,review:[],rushFirst:null,rushPass:0,rushPool:null,turnN:0,hint:0,photo:null};
   z.after=(fn,ms)=>{const tk=z.token;const id=setTimeout(()=>{if(Z===z&&z.token===tk)fn()},ms);z.timers.push(id);return id};
   z.every=(fn,ms)=>{const tk=z.token;const id=setInterval(()=>{if(Z===z&&z.token===tk)fn();else clearInterval(id)},ms);z.ints.push(id);return id};
   z.on=(t,ev,fn,o)=>{t.addEventListener(ev,fn,o);z.offs.push(()=>t.removeEventListener(ev,fn,o))};
@@ -107,6 +107,11 @@ function clearPhase(){
 }
 function phase(p){if(!Z)return;clearPhase();Z.token++;Z.phase=p}
 B.stopStage=function(){if(Z){clearPhase();Z.token++}};
+/* Seoul (or any other region) reuses the mini game engines: run one game on the stage screen, then call onFinish */
+B.miniOnly=function(stage,onFinish){
+  B.stopStage();Z=newZ(0,stage);Z.onMiniDone=onFinish;window.RUSH_ONLY=null;
+  go('bz',()=>{buildBz();phaseMini()});
+};
 B.leave=function(){B.stopStage();Z=null;go('map',buildMap)};
 
 B.start=function(i){
@@ -116,10 +121,10 @@ B.start=function(i){
   go('bz',()=>{B.starting=false;buildBz();phaseIntro()});
 };
 function buildBz(){
-  const s=Z.stage,bg=BUSAN_ASSETS.backgrounds[s.backgroundKey]||BUSAN_ASSETS.backgrounds.cheongsapo;
+  const s=Z.stage,bg=s.bg||BUSAN_ASSETS.backgrounds[s.backgroundKey]||BUSAN_ASSETS.backgrounds.cheongsapo;
   const bgEl=$('#bz-bg');bgEl.style.backgroundImage=`url(${bg.img})`;bgEl.style.backgroundPosition=bg.pos;$('#bz-tint').style.background=bg.tint;
-  $('#bz-props').innerHTML=s.props.map(p=>`<img src="${B.icon(p)}" alt="" class="pp">`).join('');
-  $('#bz-npc img').src='assets/npc-'+BUSAN_ASSETS.npcs[s.npcKey]+'.png?v=4';
+  $('#bz-props').innerHTML=(s.props||[]).map(p=>`<img src="${B.icon(p)}" alt="" class="pp">`).join('');
+  $('#bz-npc img').src=s.npcImg||('assets/npc-'+BUSAN_ASSETS.npcs[s.npcKey]+'.png?v=4');
   $('#s-bz').classList.remove('mini','noscene','big');
   $('#bz-react').textContent='';$('#bz-q').classList.remove('on');
   setHero('');
@@ -222,8 +227,8 @@ function phaseMini(){
     bar:t=>{$('#bz-prog').textContent=t},
     after:(fn,ms)=>z.after(fn,ms),every:(fn,ms)=>z.every(fn,ms),on:(t,e,f,o)=>z.on(t,e,f,o),loop:f=>z.loop(f),
     say:(ko,slow)=>B.say(ko,slow),
-    miss:(item)=>{z.miniMiss++;if(item&&item.ko){B.noteResult(s,item,false);if(!z.review.find(r=>r.ko===item.ko))z.review.push({ko:item.ko,rom:item.rom||item.romanization||'',en:item.en})}},
-    done:()=>{if(z.miniDone)return;z.miniDone=true;ctx.after(()=>phaseWords(),ctx.fast?400:1500)}};
+    miss:(item)=>{z.miniMiss++;if(item&&item.ko&&s.seoul){addReview(item.ko,item.rom||item.romanization||'',item.en)}else if(item&&item.ko){B.noteResult(s,item,false);if(!z.review.find(r=>r.ko===item.ko))z.review.push({ko:item.ko,rom:item.rom||item.romanization||'',en:item.en})}},
+    done:()=>{if(z.miniDone)return;z.miniDone=true;ctx.after(()=>{if(z.onMiniDone){const f=z.onMiniDone;B.stopStage();Z=null;f({miss:z.miniMiss})}else phaseWords()},ctx.fast?400:1500)}};
   const g=B.games[s.miniGameType];
   if(!g){body.innerHTML='<p class="bz-err">Mini game missing.</p>';return}
   g(ctx);

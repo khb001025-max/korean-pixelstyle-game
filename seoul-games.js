@@ -1,0 +1,108 @@
+/* TRAVEL SEOUL mini games (one per station). Loaded after busan-*.js: it reuses the Busan stage screen (#s-bz) and mini game runner
+   (BUSAN.miniOnly) so Seoul keeps its own dialogue + Word Rush flow in index.html and only gets the extra mini game in between.
+   Add a station = add an entry to STOPS (keyed by station index in ROUTES.korea) and, if needed, a new engine in B.games. */
+(function(){
+'use strict';
+const B=window.BUSAN;if(!B)return;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=B.esc;
+const S=window.SEOUL={};
+const KEY='kq.seoulInventory';
+
+/* ---------- souvenirs (collectibles only, no real-world function) ---------- */
+const ITEMS={
+  transport_card:{ko:'교통카드',en:'Transport Card',icon:'tcard',place:'Incheon Airport',desc:'Your first Seoul souvenir. A transport card for the subway and buses.',expr:['교통카드 주세요.','gyotongkadeu juseyo.','A transport card, please.']}
+};
+S.items=ITEMS;
+S.inv=()=>B.jget(KEY,{});
+S.award=id=>{const inv=S.inv();if(inv[id])return false;inv[id]=Date.now();B.jset(KEY,inv);return true};
+
+/* ---------- stations that already have a mini game ---------- */
+const BG={'인천공항':'assets/bg-airport.webp','홍대':'assets/bg-hongdae.webp','명동':'assets/bg-myeongdong.webp','경복궁':'assets/bg-gyeongbok.webp','이태원':'assets/bg-itaewon.webp'};
+const STOPS={
+  0:{
+    title:'GET YOUR TRANSPORT CARD',type:'pickSeq',npc:'clerk',props:['tcard','passport','airticket'],
+    cfg:{
+      missions:[
+        {en:'Choose the transport card.',ko:'교통카드 주세요.',rom:'gyotongkadeu juseyo.',tr:'A transport card, please.',ok:'card',
+         options:[{id:'card',ko:'교통카드',rom:'gyotongkadeu',en:'transport card',icon:'tcard'},{id:'passport',ko:'여권',rom:'yeogwon',en:'passport',icon:'passport'},{id:'plane',ko:'비행기 표',rom:'bihaenggi pyo',en:'plane ticket',icon:'airticket'}]},
+        {en:'Choose the amount to add to the card.',ko:'만 원이요.',rom:'man won iyo.',tr:'10,000 won, please.',ok:'m10',
+         options:[{id:'m1',label:'1,000원',ko:'천 원',rom:'cheon won',en:'1,000 won',icon:'bill1'},{id:'m5',label:'5,000원',ko:'오천 원',rom:'ocheon won',en:'5,000 won',icon:'bill5'},{id:'m10',label:'10,000원',ko:'만 원',rom:'man won',en:'10,000 won',icon:'bill10'}]}
+      ],
+      final:{type:'charge',amount:10000,icon:'tcard',msg:"You're ready to explore Seoul!",reward:'transport_card'}
+    }
+  }
+};
+S.has=li=>!!STOPS[li];
+S.bg=ko=>BG[ko]||'assets/bg-street.webp';
+
+S.run=function(li,onFinish){
+  const st=(typeof MODES!=='undefined'&&MODES.real.levels[li].station)||{ko:''},d=STOPS[li];
+  const stage={id:'seoul_'+li,seoul:true,nameKo:st.ko,bg:{img:BG[st.ko]||'assets/bg-street.webp',pos:'center',tint:'rgba(0,0,0,0)'},
+    npcImg:'assets/npc-'+d.npc+'.png?v=4',props:d.props||[],miniGameType:d.type,miniGameTitle:d.title,miniGameConfig:d.cfg};
+  B.miniOnly(stage,onFinish);
+};
+
+/* ---------- ENGINE: pickSeq = a few "pick the right picture" missions, then an animation + reward ---------- */
+const hear=(ko,slow)=>B.say(ko,slow);
+function fb(msg,ok){const f=$('#mg-fb');if(!f)return;f.className=ok?'ok':'bad';f.innerHTML=(ok?'✔ ':'✘ ')+esc(msg)}
+B.games.pickSeq=function(ctx){
+  const cfg=ctx.cfg,ms=cfg.missions;let mi=0,wrong=0,locked=false,hint=false;
+  function bar(){return `<div class="mg-bar"><button class="btn navy small" data-g="listen">♪ LISTEN</button><button class="btn navy small" data-g="hint">HINT</button></div>`}
+  function show(){
+    const m=ms[mi];wrong=0;locked=false;hint=false;
+    ctx.bar(`MISSION ${mi+1}/${ms.length}`);
+    ctx.body.innerHTML=`<div class="mg-ins"><b>MISSION ${mi+1}/${ms.length}</b><div class="mg-en">${esc(m.en)}</div>
+      <div class="mg-ko">${esc(m.ko)}</div><div class="mg-rom show" style="display:block">${esc(m.rom)}</div><div class="mg-tr">= ${esc(m.tr)}</div></div>
+     <div class="pk-opts n${m.options.length}">${B.shuffle(m.options).map(o=>`<button class="pk-o" data-g="opt" data-id="${o.id}" aria-label="${esc(o.en)}"><span class="pk-ic">${B.ico(o.icon,48)}</span><b>${esc(o.label||o.ko)}</b><i>${esc(o.rom)}</i><em>${esc(o.en)}</em></button>`).join('')}</div>
+     <div id="mg-fb" aria-live="polite"></div>${bar()}`;
+    ctx.after(()=>hear(m.ko),400);
+  }
+  function pulse(on){const m=ms[mi],b=$(`.pk-o[data-id="${m.ok}"]`);if(b)b.classList.toggle('pulse',on)}
+  function pick(b){
+    if(locked)return;const m=ms[mi],o=m.options.find(x=>x.id===b.dataset.id);
+    if(o.id===m.ok){
+      locked=true;b.classList.add('ok');$$('.pk-o').forEach(x=>x.disabled=true);
+      fb(`${o.ko}! ${o.en}.`,true);hear(o.ko);
+      ctx.after(()=>{mi++;if(mi>=ms.length)final();else show()},1300);
+    }else{
+      wrong++;b.classList.add('bad');b.disabled=true;
+      ctx.miss({ko:m.ko,rom:m.rom,en:m.tr});
+      fb(`Not quite! ${o.ko} means ${o.en}. Try again!`,false);
+      if(wrong>=2)pulse(true);
+    }
+  }
+  function final(){
+    const f=cfg.final,item=B.seoulItem(f.reward),isNew=S.award(f.reward);
+    ctx.bar('DONE');
+    ctx.body.innerHTML=`<div class="pk-final"><div class="pk-card" id="pk-card">${B.ico(f.icon,96)}<div class="pk-amt"><span id="pk-n">0</span>원</div><div class="pk-bar"><i id="pk-fill"></i></div><small id="pk-st">Charging…</small></div>
+      <div class="pk-done" id="pk-done" style="display:none"><div class="pk-msg">${esc(f.msg)}</div>
+       <div class="pk-souv">${B.ico(item.icon,40)}<span><small>${isNew?'NEW SOUVENIR!':'SOUVENIR'}</small><b>${item.ko}</b><em>${esc(item.en)}</em></span></div>
+       <div class="bi-btns"><button class="btn" data-g="cont">WORD RUSH ▶</button></div></div></div>`;
+    const n=$('#pk-n'),fill=$('#pk-fill');let v=0;const steps=B.reduced()?1:20;
+    const tick=()=>{v=Math.min(f.amount,v+f.amount/steps);n.textContent=Math.round(v).toLocaleString();fill.style.width=(v/f.amount*100)+'%';
+      if(v>=f.amount){$('#pk-st').textContent='Charged!';$('#pk-card').classList.add('full');hear('충전 완료');$('#pk-done').style.display='';return}
+      ctx.after(tick,B.reduced()?0:70)};
+    ctx.after(tick,300);
+  }
+  ctx.on(ctx.body,'click',e=>{
+    const b=e.target.closest('[data-g]');if(!b||b.disabled||ctx.z.miniDone)return;const g=b.dataset.g;
+    if(g==='listen')hear(ms[Math.min(mi,ms.length-1)].ko);
+    else if(g==='hint'){hint=!hint;pulse(hint);b.textContent=hint?'HIDE HINT':'HINT'}
+    else if(g==='opt')pick(b);
+    else if(g==='cont'){ctx.fast=true;ctx.done()}
+  });
+  show();
+};
+B.seoulItem=id=>ITEMS[id];
+
+/* ---------- bag: SEOUL BOX ---------- */
+let sel=null;
+S.bagHTML=function(){
+  const inv=S.inv(),keys=Object.keys(ITEMS);
+  let h=`<div class="bv-sum">SEOUL SOUVENIRS ${Object.keys(inv).length}/${keys.length}</div><div class="bv-grid">${keys.map(k=>{const I=ITEMS[k],has=!!inv[k];return `<button class="bv ${has?'on':''} ${sel===k?'sel':''}" data-ssv="${k}" aria-label="${has?esc(I.en):'Not collected yet'}">${has?B.ico(I.icon,34):B.ico('lock',24,'gray')}</button>`}).join('')}</div>`;
+  if(sel&&inv[sel]){const I=ITEMS[sel];h+=`<div class="bv-det">${B.ico(I.icon,56)}<div><b>${I.ko}</b><em>${esc(I.en)}</em><small>From: ${esc(I.place)}</small><p>${esc(I.desc)}</p><div class="bv-ex"><b>${esc(I.expr[0])}</b><i>${esc(I.expr[1])}</i><span>${esc(I.expr[2])}</span></div></div></div>`}
+  else h+='<div class="bag-empty">Tap a souvenir to see its story.</div>';
+  return h;
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ssv]');if(!b||!b.classList.contains('on'))return;sel=b.dataset.ssv;const bb=document.querySelector('#bag-info .bi-b');if(bb)bb.innerHTML=S.bagHTML()});
+})();

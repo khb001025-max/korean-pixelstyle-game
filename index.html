@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="street.css?v=29">
 <link rel="stylesheet" href="home.css?v=14">
 <link rel="stylesheet" href="busan.css?v=9">
+<link rel="stylesheet" href="seoul.css?v=2">
 <style>
 :root{
   --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
@@ -35,6 +36,9 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
 #stage.ver-jeju #bg-korea,#stage.ver-busan #bg-korea{opacity:0}
 #stage.ver-jeju #bg-jeju{opacity:1}
 #stage.ver-busan #bg-busan{opacity:1}
+#bg-stage{opacity:0;background-position:center}
+#stage.s-play.sbg #bg-stage{opacity:1}#stage.s-play.sbg #bg-korea,#stage.s-play.sbg #bg-jeju,#stage.s-play.sbg #bg-busan{opacity:0}
+#stage.s-play.sbg #bgveil{opacity:1;background:linear-gradient(rgba(10,24,60,.18),rgba(255,255,255,.12))}
 #bgwrap{position:absolute;inset:0;animation:breathe 18s ease-in-out infinite alternate}
 @keyframes breathe{0%{transform:scale(1.02) translateX(-8px)}100%{transform:scale(1.1) translateX(8px)}}
 #stage.s-play #bgwrap{animation:none}
@@ -425,7 +429,7 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
 </head>
 <body>
 <div id="stage" class="s-title ver-korea">
-  <div id="bgwrap"><div class="bgl" id="bg-korea"></div><div class="bgl" id="bg-jeju"></div><div class="bgl" id="bg-busan"></div></div>
+  <div id="bgwrap"><div class="bgl" id="bg-korea"></div><div class="bgl" id="bg-jeju"></div><div class="bgl" id="bg-busan"></div><div class="bgl" id="bg-stage"></div></div>
   <div id="bgveil"></div>
   <div id="deco"></div>
 
@@ -858,16 +862,16 @@ const NPC={
 };
 const ROUTES={
  korea:{title:'SEOUL · 서울',stations:[
-  ST('인천공항','Incheon Airport','Get a transport card','clerk',[
-   TURN('Welcome. How can I help you?','어서 오세요. 무엇을 도와 드릴까요?','eoseo oseyo. mueoseul dowa deurilkkayo?','Say you want a transport card.',
-    [C('교통카드 주세요','gyotongkadeu juseyo','Transport card, please.',1),C('물 주세요','mul juseyo','Water, please.'),C('화장실 어디예요?','hwajangsil eodiyeyo','Where is the bathroom?')]),
-   TURN('How much would you like to load on it?','얼마를 충전해 드릴까요?','eolmareul chungjeonhae deurilkkayo?','Say 10,000 won.',
-    [C('만 원이요','man won iyo','10,000 won.',1),C('천 원이요','cheon won iyo','1,000 won.'),C('십만 원이요','sipman won iyo','100,000 won.')]),
-   TURN('Here you go. Have a nice trip!','여기 있어요. 좋은 여행 되세요!','yeogi isseoyo. joeun yeohaeng doeseyo!','Say thank you.',
-    [C('감사합니다','gamsahamnida','Thank you.',1),C('죄송합니다','joesonghamnida','I am sorry.'),C('처음 뵙겠습니다','cheoeum boepgetseumnida','Nice to meet you (first time).')])],
-   [W('공항','gonghang','airport'),W('교통카드','gyotongkadeu','transport card',['transit card','metro card','t money']),W('충전','chungjeon','top up',['charge','recharge','reload']),
-    W('지하철','jihacheol','subway',['metro']),W('표','pyo','ticket'),W('출구','chulgu','exit'),W('입구','ipgu','entrance'),W('환승','hwanseung','transfer',['transfer lines']),
-    W('여권','yeogwon','passport'),W('짐','jim','luggage',['baggage','bags'])]),
+  ST('인천공항','Incheon Airport','Buy a transport card.','clerk',[
+   TURN('Welcome!','어서 오세요!','eoseo oseyo!','Say hello.',
+    [C('안녕하세요','annyeonghaseyo','Hello.',1),C('감사합니다','gamsahamnida','Thank you.'),C('안녕히 가세요','annyeonghi gaseyo','Goodbye (to the one leaving).')]),
+   TURN('What do you need?','뭐 필요하세요?','mwo piryohaseyo?','Ask for a transport card.',
+    [C('교통카드 주세요','gyotongkadeu juseyo','A transport card, please.',1),C('물 주세요','mul juseyo','Water, please.'),C('커피 주세요','keopi juseyo','Coffee, please.')]),
+   TURN('How much would you like to add?','얼마 충전해 드릴까요?','eolma chungjeonhae deurilkkayo?','Ask to add 10,000 won.',
+    [C('만 원이요','man won iyo','10,000 won, please.',1),C('천 원이요','cheon won iyo','1,000 won, please.'),C('오천 원이요','ocheon won iyo','5,000 won, please.')])],
+   [W('공항','gonghang','airport'),W('교통카드','gyotongkadeu','transport card',['transit card','metro card','t money']),W('여권','yeogwon','passport'),
+    W('지하철','jihacheol','subway',['metro']),W('표','pyo','ticket'),W('돈','don','money'),W('천 원','cheon won','1000 won',['1,000 won','one thousand won','thousand won','1000']),
+    W('만 원','man won','10000 won',['10,000 won','ten thousand won','10000']),W('충전','chungjeon','top up',['charge','recharge','reload']),W('감사합니다','gamsahamnida','thank you',['thanks'])]),
   ST('홍대','Hongdae','Order food at a restaurant','barista',[
    TURN('Welcome! How many people?','어서 오세요! 몇 분이세요?','eoseo oseyo! myeot buniseyo?','Say there are two of you.',
     [C('두 명이에요','du myeong ieyo','There are two of us.',1),C('세 명이에요','se myeong ieyo','There are three of us.'),C('한 명이에요','han myeong ieyo','There is one of us.')]),
@@ -1410,8 +1414,20 @@ function hud(){
   $('#score').textContent='SCORE '+G.score;$('#wordc').textContent=`WORD ${Math.min(G.handled+G.live().length,G.total)}/${G.total}`;
   const sb=$('#slowb');sb.classList.toggle('on',G.slow>0);sb.textContent=`SLOW ${Math.ceil(G.slow/1000)}s`;
 }
+function stageBg(li){
+  let u='',pos='center';
+  try{
+    if(curMode==='realbusan'&&typeof BUSAN_STAGES!=='undefined'){const b=BUSAN_ASSETS.backgrounds[BUSAN_STAGES[li].backgroundKey];if(b){u=b.img;pos=b.pos||'center'}}
+    else if(curMode==='real'&&window.SEOUL)u=SEOUL.bg(MODES.real.levels[li].station.ko);
+    else if(curMode==='realjeju')u='assets/bg-jeju.webp';
+  }catch(e){}
+  const el=$('#bg-stage'),st=$('#stage');
+  if(u){el.style.backgroundImage=`url(${u})`;el.style.backgroundPosition=pos}
+  st.classList.toggle('sbg',!!u);
+}
 function startGame(li){
   curLevel=li;const m=MODES[curMode],lv=m.levels[li];
+  stageBg(li);
   go('play',()=>{
     field.querySelectorAll('.pos,.fl').forEach(e=>e.remove());
     // dedupe by Korean text, then take 20
@@ -1611,7 +1627,7 @@ function pickChoice(bt,c,t){
   if(c.ok){
     T.answered=true;bt.classList.add('ok');$$('#choices .ch').forEach(x=>{x.disabled=true;x.classList.add('show')});
     $('#talkfb').textContent=`✔ ${c.en}`;speak(c.k);npcHappy(true);
-    const last=T.i>=T.st.turns.length-1,nx=$('#talknext');nx.textContent=last?(T.st.scene?'FIND THE WAY ▶':'WORD RUSH ▶'):'NEXT ▶';nx.style.display='';
+    const last=T.i>=T.st.turns.length-1,nx=$('#talknext');nx.textContent=last?(T.st.scene?'FIND THE WAY ▶':(window.SEOUL&&SEOUL.has(T.li))?'MINI GAME ▶':'WORD RUSH ▶'):'NEXT ▶';nx.style.display='';
     if(last)$('#talkfb').textContent+=`  ·  ${'★'.repeat(Math.max(1,3-T.mistakes))}${'☆'.repeat(Math.min(2,T.mistakes))}`;
   }else{
     bt.classList.add('bad');bt.disabled=true;T.mistakes++;
@@ -1621,7 +1637,7 @@ function pickChoice(bt,c,t){
 }
 function talkNext(){
   if(!T)return;
-  if(T.i<T.st.turns.length-1){T.i++;renderTurn()}else if(T.st.scene&&window.streetQuest){const li=T.li;window.streetQuest(()=>startGame(li))}else startGame(T.li);
+  if(T.i<T.st.turns.length-1){T.i++;renderTurn()}else if(T.st.scene&&window.streetQuest){const li=T.li;window.streetQuest(()=>startGame(li))}else if(window.SEOUL&&SEOUL.has(T.li)){const li=T.li;SEOUL.run(li,()=>startGame(li))}else startGame(T.li);
 }
 function showReview(){
   const list=lsj('kq.review',[]);
@@ -1746,10 +1762,11 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="maker.js?v=14"></script>
 <script src="street.js?v=10"></script>
 <script src="opts-part.js?v=2"></script>
-<script src="home.js?v=16"></script>
-<script src="busan-core.js?v=3"></script>
-<script src="busan-flow.js?v=6"></script>
+<script src="home.js?v=17"></script>
+<script src="busan-core.js?v=4"></script>
+<script src="busan-flow.js?v=7"></script>
 <script src="busan-games.js?v=6"></script>
+<script src="seoul-games.js?v=3"></script>
 <script src="tutorial.js?v=6"></script>
 </body>
 </html>
