@@ -94,14 +94,14 @@
 #s-bz.big #bz-props{padding:0 100px}#s-bz.big #bz-props .pp{height:68px;width:68px}
 #bz-npc{position:absolute;right:12px;bottom:6px}
 #bz-npc img{height:176px;width:auto;image-rendering:pixelated;display:block;filter:drop-shadow(0 4px 0 rgba(11,30,74,.35))}
-#s-bz.big #bz-npc img{height:290px}
+#s-bz.big #bz-npc img{height:203px}
 #bz-npc.happy{animation:npchop .5s steps(4) 1}
 #bz-npc.shake{animation:shake .35s}
 #bz-q{position:absolute;top:-6px;right:14px;font-style:normal;font-family:var(--f-en);font-size:20px;color:#ffd23f;text-shadow:3px 3px 0 var(--navy);display:none}
 #bz-q.on{display:block;animation:arr .7s steps(2) infinite}
 #bz-hero{position:absolute;left:14px;bottom:6px}
 #bz-hero img{height:150px;width:auto;image-rendering:pixelated;display:block;filter:drop-shadow(0 4px 0 rgba(11,30,74,.35))}
-#s-bz.big #bz-hero img{height:250px}
+#s-bz.big #bz-hero img{height:175px}
 #bz-hero img.hop{animation:mhop .5s steps(1,end) 2}
 #bz-fx{position:absolute;top:0;right:-4px;font-style:normal;font-size:20px;display:none;text-shadow:2px 2px 0 var(--navy)}
 #bz-fx.ok{display:block;color:#ffd23f}#bz-fx.ok::before{content:'✦'}
