@@ -19,6 +19,17 @@ const INFO=[
  {rom:'Gangnam-yeok',sit:'It is evening at Gangnam Station. Your friend is coming, so decide where and when to meet.'},
  {rom:'Yeouido Hangang Gongwon',sit:'Han River Park is perfect for a picnic. Your chicken delivery is on its way, so meet your friend by the river.'}
 ];
+const INFO_JEJU=[
+ {rom:'Jeju-gonghang',sit:'You just landed on Jeju Island. To explore the island, you need a car, so ask at the rental counter.'},
+ {rom:'Dongmun Sijang',sit:'Dongmun Market is full of tangerines and snacks from Jeju. Ask for the price, and try to bargain a little.'},
+ {rom:'Seongsan Ilchulbong',sit:'This giant crater rises from the sea and is famous for its sunrise. Buy your tickets and get ready to climb.'},
+ {rom:'Udo',sit:'Udo is a small island a short ferry ride away. Take the ferry and rent an e-bike to ride around the island.'},
+ {rom:'Seongeup Minsokchon',sit:'In this folk village, people still live in traditional Jeju houses. Ask a local about the old houses.'},
+ {rom:'Cheonjiyeon Pokpo',sit:'A beautiful waterfall hides in a green valley. Ask a ranger to take your photo in front of it.'},
+ {rom:'Jungmun Jusangjeolli',sit:'Tall stone columns line the coast, shaped by lava long ago. Ask a guide to tell you about the cliff.'},
+ {rom:'Hyeopjae Haesuyokjang',sit:'Clear blue water and soft white sand. You are thirsty, so order a cold drink at the beach cafe.'}
+];
+const JBG={'협재해수욕장':'assets/bg-jeju-hyeopjae.webp','동문시장':'assets/bg-jeju-dongmun.webp'};
 trBefore();
 function trBefore(){
   const tr=document.getElementById('tr');
@@ -33,16 +44,16 @@ function trBefore(){
 let iv=null,tm=null,tm2=null;
 function stopAnim(){clearInterval(iv);clearTimeout(tm);clearTimeout(tm2);iv=tm=tm2=null}
 S.intro=function(li){
-  const lv=MODES.real.levels[li],st=lv.station,inf=INFO[li]||{rom:'',sit:''};
+  const jeju=curMode==='realjeju',M=MODES[curMode],lv=M.levels[li],st=lv.station,inf=(jeju?INFO_JEJU:INFO)[li]||{rom:'',sit:''};
   stopAnim();
   go('sintro',()=>{
     const q=s=>document.querySelector(s);
     const sc=q('#s-sintro');sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter');
-    q('#si-bg').style.backgroundImage=`url(${S.bg(st.ko)})`;
-    q('#si-props').innerHTML=((S.STOPS[li]&&S.STOPS[li].props)||[]).map(p=>`<img src="${B.icon(p)}" alt="" class="pp">`).join('');
+    q('#si-bg').style.backgroundImage=`url(${jeju?(JBG[st.ko]||'assets/bg-jeju.webp'):S.bg(st.ko)})`;
+    q('#si-props').innerHTML=((!jeju&&S.STOPS[li]&&S.STOPS[li].props)||[]).map(p=>`<img src="${B.icon(p)}" alt="" class="pp">`).join('');
     q('#si-npc img').src='assets/npc-'+st.npc+'.png?v=4';
     q('#si-ttl').textContent='STOP '+String(li+1).padStart(2,'0');
-    q('#si-prog').textContent=(li+1)+'/'+MODES.real.levels.length;
+    q('#si-prog').textContent=(li+1)+'/'+M.levels.length;
     const h=q('#si-hero'),im=h.firstChild;
     const red=B.reduced();
     h.style.transition='none';h.style.left=red?'20px':'-140px';void h.offsetWidth;

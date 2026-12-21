@@ -1595,7 +1595,7 @@ function buildMap(){
     const b=document.createElement('button');b.className='card-i'+(open?'':' locked');b.style.animationDelay=i*100+'ms';
     b.setAttribute('aria-label',`${lv.place} ${lv.en}`+(open?'':' locked'));
     b.innerHTML=`<div class="sic"><img src="${window.stationIcon?stationIcon(lv.name):''}" alt=""></div><div class="mt"><div class="lve">${esc(lv.en)}</div><div class="lvn">${esc(lv.name)} · ${esc(lv.place)}</div></div>${got?'<span class="pstar">'+'★'.repeat(got)+'<u>'+'★'.repeat(3-got)+'</u></span>':''}${open?'<div class="arrow">▶</div>':'<div class="lock">LOCK</div>'}`;
-    b.onclick=()=>{if(open)(curMode==='real'&&window.SEOUL&&SEOUL.intro)?SEOUL.intro(i):startTalk(i)};row.appendChild(b);R.appendChild(row)});
+    b.onclick=()=>{if(open)((curMode==='real'||curMode==='realjeju')&&window.SEOUL&&SEOUL.intro)?SEOUL.intro(i):startTalk(i)};row.appendChild(b);R.appendChild(row)});
   $('#mapsub').textContent=m.routeTitle;
   $('#stampc').textContent=`PASSPORT STAMPS ${done}/${m.levels.length}  ·  ★ ${m.levels.reduce((a,_,i)=>a+(+ls('kq.star.'+curMode+'.'+i)||0),0)}/${m.levels.length*3}`;
   $('#maptitle').textContent='MISSION MAP';
@@ -1777,7 +1777,7 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="seoul-games.js?v=13"></script>
 <script src="seoul-stops.js?v=9"></script>
 <script src="seoul-ddakji.js?v=4"></script>
-<script src="seoul-intro.js?v=7"></script>
+<script src="seoul-intro.js?v=8"></script>
 <script src="tutorial.js?v=6"></script>
 </body>
 </html>
