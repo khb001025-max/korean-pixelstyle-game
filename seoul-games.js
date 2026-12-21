@@ -10,7 +10,8 @@ const KEY='kq.seoulInventory';
 
 /* ---------- souvenirs (collectibles only, no real-world function) ---------- */
 const ITEMS={
-  transport_card:{ko:'교통카드',en:'Transport Card',icon:'tcard',place:'Incheon Airport',desc:'Your first Seoul souvenir. A transport card for the subway and buses.',expr:['교통카드 주세요.','gyotongkadeu juseyo.','A transport card, please.']}
+  transport_card:{ko:'교통카드',en:'Transport Card',icon:'tcard',place:'Incheon Airport',desc:'Your first Seoul souvenir. A transport card for the subway and buses.',expr:['교통카드 주세요.','gyotongkadeu juseyo.','A transport card, please.']},
+  bibimbap:{ko:'비빔밥',en:'Bibimbap',icon:'bibimbap',place:'Hongdae',desc:'Food Dex: rice topped with vegetables and egg, mixed together. Ask for it not spicy if you like.',expr:['비빔밥 하나 주세요.','bibimbap hana juseyo.','One bibimbap, please.']}
 };
 S.items=ITEMS;
 S.inv=()=>B.jget(KEY,{});
@@ -29,6 +30,18 @@ const STOPS={
          options:[{id:'m1',label:'1,000원',ko:'천 원',rom:'cheon won',en:'1,000 won',icon:'bill1'},{id:'m5',label:'5,000원',ko:'오천 원',rom:'ocheon won',en:'5,000 won',icon:'bill5'},{id:'m10',label:'10,000원',ko:'만 원',rom:'man won',en:'10,000 won',icon:'bill10'}]}
       ],
       final:{type:'charge',amount:10000,icon:'tcard',msg:"You're ready to explore Seoul!",reward:'transport_card'}
+    }
+  },
+  1:{
+    title:'ORDER MY MEAL',type:'pickSeq',npc:'cook',props:['bibimbap','gimbap','ramen'],
+    cfg:{
+      missions:[
+        {en:'Touch the right dish on the menu.',ko:'비빔밥 하나 주세요.',rom:'bibimbap hana juseyo.',tr:'One bibimbap, please.',ok:'bibim',
+         options:[{id:'gimbap',ko:'김밥',rom:'gimbap',en:'gimbap',icon:'gimbap'},{id:'ramen',ko:'라면',rom:'ramyeon',en:'ramyeon',icon:'ramen'},{id:'bibim',ko:'비빔밥',rom:'bibimbap',en:'bibimbap',icon:'bibimbap'},{id:'bulgogi',ko:'불고기',rom:'bulgogi',en:'bulgogi',icon:'bulgogi'}]},
+        {en:'Choose your drink.',ko:'물 주세요.',rom:'mul juseyo.',tr:'Water, please.',ok:'water',
+         options:[{id:'water',ko:'물',rom:'mul',en:'water',icon:'water'},{id:'coffee',ko:'커피',rom:'keopi',en:'coffee',icon:'coffee'},{id:'juice',ko:'주스',rom:'juseu',en:'juice',icon:'juice'}]}
+      ],
+      final:{type:'table',icons:['bibimbap','water'],msg:'Enjoy your first Korean meal!',reward:'bibimbap',word:'맛있게 드세요!'}
     }
   }
 };
@@ -74,6 +87,7 @@ B.games.pickSeq=function(ctx){
   function final(){
     const f=cfg.final,item=B.seoulItem(f.reward),isNew=S.award(f.reward);
     ctx.bar('DONE');
+    if(f.type==='table'){tableEnd(f,item,isNew);return}
     ctx.body.innerHTML=`<div class="pk-final"><div class="pk-card" id="pk-card">${B.ico(f.icon,96)}<div class="pk-amt"><span id="pk-n">0</span>원</div><div class="pk-bar"><i id="pk-fill"></i></div><small id="pk-st">Charging…</small></div>
       <div class="pk-done" id="pk-done" style="display:none"><div class="pk-msg">${esc(f.msg)}</div>
        <div class="pk-souv">${B.ico(item.icon,40)}<span><small>${isNew?'NEW SOUVENIR!':'SOUVENIR'}</small><b>${item.ko}</b><em>${esc(item.en)}</em></span></div>
@@ -83,6 +97,13 @@ B.games.pickSeq=function(ctx){
       if(v>=f.amount){$('#pk-st').textContent='Charged!';$('#pk-card').classList.add('full');hear('충전 완료');$('#pk-done').style.display='';return}
       ctx.after(tick,B.reduced()?0:70)};
     ctx.after(tick,300);
+  }
+  function tableEnd(f,item,isNew){
+    ctx.body.innerHTML=`<div class="pk-final"><div class="pk-table" id="pk-table">${f.icons.map(i=>`<span class="pk-dish">${B.ico(i,64)}</span>`).join('')}</div>
+      <div class="pk-done"><div class="pk-msg">${esc(f.msg)}</div>
+       <div class="pk-souv">${B.ico(item.icon,40)}<span><small>${isNew?'NEW FOOD DEX ENTRY!':'FOOD DEX'}</small><b>${item.ko}</b><em>${esc(item.en)}</em></span></div>
+       <div class="bi-btns"><button class="btn" data-g="cont">WORD RUSH ▶</button></div></div></div>`;
+    hear(f.word);
   }
   ctx.on(ctx.body,'click',e=>{
     const b=e.target.closest('[data-g]');if(!b||b.disabled||ctx.z.miniDone)return;const g=b.dataset.g;

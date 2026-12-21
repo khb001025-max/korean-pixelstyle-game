@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="street.css?v=29">
 <link rel="stylesheet" href="home.css?v=14">
 <link rel="stylesheet" href="busan.css?v=9">
-<link rel="stylesheet" href="seoul.css?v=2">
+<link rel="stylesheet" href="seoul.css?v=3">
 <style>
 :root{
   --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
@@ -872,15 +872,15 @@ const ROUTES={
    [W('공항','gonghang','airport'),W('교통카드','gyotongkadeu','transport card',['transit card','metro card','t money']),W('여권','yeogwon','passport'),
     W('지하철','jihacheol','subway',['metro']),W('표','pyo','ticket'),W('돈','don','money'),W('천 원','cheon won','1000 won',['1,000 won','one thousand won','thousand won','1000']),
     W('만 원','man won','10000 won',['10,000 won','ten thousand won','10000']),W('충전','chungjeon','top up',['charge','recharge','reload']),W('감사합니다','gamsahamnida','thank you',['thanks'])]),
-  ST('홍대','Hongdae','Order food at a restaurant','barista',[
-   TURN('Welcome! How many people?','어서 오세요! 몇 분이세요?','eoseo oseyo! myeot buniseyo?','Say there are two of you.',
-    [C('두 명이에요','du myeong ieyo','There are two of us.',1),C('세 명이에요','se myeong ieyo','There are three of us.'),C('한 명이에요','han myeong ieyo','There is one of us.')]),
-   TURN('Would you like to order?','주문하시겠어요?','jumunhasigesseoyo?','Order one bibimbap.',
-    [C('비빔밥 하나 주세요','bibimbap hana juseyo','One bibimbap, please.',1),C('비빔밥 먹었어요','bibimbap meogeosseoyo','I ate bibimbap.'),C('비빔밥 어디예요?','bibimbap eodiyeyo','Where is the bibimbap?')]),
-   TURN('Would you like it spicy?','맵게 해 드릴까요?','maepge hae deurilkkayo?','Say not spicy, please.',
-    [C('안 맵게 해 주세요','an maepge hae juseyo','Not spicy, please.',1),C('맵게 해 주세요','maepge hae juseyo','Spicy, please.'),C('많이 주세요','mani juseyo','A lot, please.')])],
-   [W('메뉴','menyu','menu'),W('주문','jumun','order'),W('비빔밥','bibimbap','bibimbap'),W('김치','gimchi','kimchi'),W('맵다','maepda','spicy',['hot']),
-    W('반찬','banchan','side dish',['side dishes']),W('계산','gyesan','payment',['bill','check','paying']),W('영수증','yeongsujeung','receipt'),W('젓가락','jeotgarak','chopsticks'),W('숟가락','sutgarak','spoon')]),
+  ST('홍대','Hongdae','Order food at a Korean restaurant.','cook',[
+    TURN('How many people?','몇 분이세요?','myeot buniseyo?','Say there are two people.',
+     [C('두 명이에요','du myeong ieyo','There are two of us.',1),C('세 명이에요','se myeong ieyo','There are three of us.'),C('한 명이에요','han myeong ieyo','There is one of us.')]),
+    TURN('What would you like to eat?','뭐 드시겠어요?','mwo deusigesseoyo?','Order one bibimbap.',
+     [C('비빔밥 하나 주세요','bibimbap hana juseyo','One bibimbap, please.',1),C('비빔밥 먹었어요','bibimbap meogeosseoyo','I ate bibimbap.'),C('비빔밥 어디예요?','bibimbap eodiyeyo','Where is the bibimbap?')]),
+    TURN('Would you like it spicy?','맵게 해 드릴까요?','maepge hae deurilkkayo?','Ask for a mild meal.',
+     [C('안 맵게 해 주세요','an maepge hae juseyo','Not spicy, please.',1),C('맵게 해 주세요','maepge hae juseyo','Spicy, please.'),C('많이 주세요','mani juseyo','A lot, please.')])],
+    [W('식당','sikdang','restaurant'),W('메뉴','menyu','menu'),W('밥','bap','rice',['meal','cooked rice']),W('비빔밥','bibimbap','bibimbap'),W('김밥','gimbap','gimbap',['kimbap','seaweed rice roll']),
+     W('라면','ramyeon','ramyeon',['ramen','instant noodles','noodles']),W('물','mul','water'),W('하나','hana','one'),W('두 명','du myeong','two people',['two persons','2 people']),W('맵다','maepda','spicy',['hot'])]),
   ST('명동','Myeongdong','Shop and bargain at a street stall','vendor',[
    TURN('This is delicious. Want one?','이거 맛있어요. 하나 드릴까요?','igeo masisseoyo. hana deurilkkayo?','Say yes, one please.',
     [C('네, 하나 주세요','ne, hana juseyo','Yes, one please.',1),C('아니요, 괜찮아요','aniyo, gwaenchanayo','No, thank you.'),C('네, 열 개 주세요','ne, yeol gae juseyo','Yes, ten please.')]),
@@ -1763,10 +1763,10 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="street.js?v=10"></script>
 <script src="opts-part.js?v=2"></script>
 <script src="home.js?v=17"></script>
-<script src="busan-core.js?v=4"></script>
+<script src="busan-core.js?v=5"></script>
 <script src="busan-flow.js?v=7"></script>
 <script src="busan-games.js?v=6"></script>
-<script src="seoul-games.js?v=3"></script>
+<script src="seoul-games.js?v=4"></script>
 <script src="tutorial.js?v=6"></script>
 </body>
 </html>
