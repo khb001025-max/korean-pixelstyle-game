@@ -56,10 +56,10 @@
 .dd-cult,.dd-how{font-size:12px;font-weight:700;line-height:1.5;text-align:left;background:#fff;padding:8px;width:100%;box-shadow:0 0 0 2px var(--navy)}.dd-cult b{display:block;color:#d4480a}.dd-how b{color:#d4480a}
 .dd-field{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0;background:rgba(0,0,0,.25);padding:8px;box-shadow:0 0 0 3px var(--navy)}
 .dd-opp{display:flex;gap:14px;justify-content:center}.dd-slot{display:inline-block;perspective:200px}
-.dd-tile{position:relative;display:inline-flex;width:56px;height:56px;background:#e0482e;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--navy);transition:transform .5s}
-.dd-tile i{position:absolute;font-style:normal;font-weight:900;color:#fff;font-size:26px;opacity:0}.dd-tile.mine{background:#2b6ad8}
-.dd-slot.flip .dd-tile{transform:rotateY(180deg);background:#9aa3b8}.dd-slot.flip .dd-tile img{opacity:.25}.dd-slot.flip .dd-tile i{opacity:1;transform:rotateY(180deg)}
+.dd-tile{position:relative;display:inline-flex;width:64px;height:64px;align-items:center;justify-content:center;transition:transform .5s}.dd-tile img{width:100%;height:100%;image-rendering:pixelated}
+.dd-tile i{position:absolute;font-style:normal;font-weight:900;color:#fff;font-size:26px;opacity:0}.dd-slot.flip .dd-tile{transform:rotateY(180deg)}.dd-slot.flip .dd-tile img{filter:grayscale(.8) brightness(.8);opacity:.7}.dd-slot.flip .dd-tile i{opacity:1;transform:rotateY(180deg)}
 .dd-me{transition:transform .5s}.dd-me.throw{transform:translateY(-70px) rotate(300deg) scale(1.15)}
 #stage.bz-reduce .dd-me.throw{transform:none}#stage.bz-reduce .dd-tile{transition:none}
 .dd-card{background:#fff7e0;box-shadow:0 0 0 3px var(--navy);padding:8px;text-align:center;margin-bottom:6px}.dd-ko{font-family:var(--f-hg);font-size:30px;font-weight:900}.dd-rom{color:#d4480a;font-size:13px;font-weight:800}
 .dd-opt{font-size:15px!important}.dd-combo{color:#ffd23f;font-family:var(--f-en);font-size:11px}
+.dd-field{width:100%;box-sizing:border-box}.dd-opp{flex-wrap:nowrap}.dd-slot{flex:none}

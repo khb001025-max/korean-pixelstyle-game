@@ -22,7 +22,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-jsv]');if(
 const SEOUL_OPT={npc:'hood',key:'real',n:12,badge:'ddakji_king',bg:null,where:'Seoul'};
 
 const poolOf=(key,n)=>{const seen=new Set(),a=[];(typeof MODES!=='undefined'?MODES[key].levels.slice(0,n):[]).forEach(l=>(l.words||[]).forEach(w=>{const k=String(w.m).toLowerCase();if(!seen.has(k)){seen.add(k);a.push(w)}}));return a};
-const tile=cls=>`<span class="dd-tile ${cls||''}">${B.ico('ddakji',40)}<i>✓</i></span>`;
+const tile=cls=>`<span class="dd-tile ${cls||''}"><img src="assets/ddakji-${cls==='mine'?'blue':'red'}.png?v=1" alt=""><i>✓</i></span>`;
 
 /* ---------- 제안 + 놀이 문화 팝업 ---------- */
 let wt=0;
