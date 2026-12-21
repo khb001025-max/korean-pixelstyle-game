@@ -422,3 +422,8 @@
 @media (prefers-reduced-motion:reduce){#s-bz.big #bz-props{animation:none}}
 /* feet stand right on top of the ground line (intro screen; line is 10px tall) */
 #s-bz.big #bz-npc,#s-bz.big #bz-hero{bottom:10px}
+/* no ground line on the intro: characters stand directly on top of the start card */
+#s-bz.big #bz-scene::after{display:none}
+#s-bz.big #bz-npc,#s-bz.big #bz-hero{bottom:0}
+#s-bz.big #bz-props{bottom:6px}
+#s-bz.big #bz-body{padding-top:0}

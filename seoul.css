@@ -101,3 +101,8 @@
 /* feet stand right on top of the ground line (line is 10px tall) */
 #si-npc,#si-hero{bottom:10px}
 #si-npc img[src*="npc-bukchon"],#si-npc img[src*="npc-friend"]{margin-bottom:-7px}
+/* no ground line: characters stand directly on top of the start card */
+#si-scene::after,#s-sintro.enter #si-scene::after{display:none}
+#si-npc,#si-hero{bottom:0}
+#si-props{bottom:6px}
+#si-body{padding-top:0}
