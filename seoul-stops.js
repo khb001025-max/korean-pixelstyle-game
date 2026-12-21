@@ -184,7 +184,7 @@ B.games.seoulSeq=function(ctx){
 /* ---------- STOP 4~13 데이터 ---------- */
 const O=(id,ko,rom,en,icon,extra)=>Object.assign({id,ko,rom,en,icon},extra||{});
 const reg=(li,d)=>{S.STOPS[li]=d};
-Object.assign(S.BG,{'이태원':'assets/bg-itaewon.webp','북촌 한옥마을':'assets/bg-gyeongbok.webp','주택가':'assets/bg-street.webp','광장시장':'assets/bg-street.webp','동대문':'assets/bg-street.webp','남산':'assets/bg-street.webp','코엑스':'assets/bg-coex.webp','강남역':'assets/bg-street.webp','여의도 한강공원':'assets/bg-hangang.webp'});
+Object.assign(S.BG,{'이태원':'assets/bg-itaewon.webp','북촌 한옥마을':'assets/bg-gyeongbok.webp','주택가':'assets/bg-street.webp','광장시장':'assets/bg-street.webp','동대문':'assets/bg-street.webp','남산':'assets/bg-street.webp','코엑스':'assets/bg-coex.webp','강남역':'assets/bg-gangnam.webp','여의도 한강공원':'assets/bg-hangang.webp'});
 
 /* STOP 4 경복궁 */
 reg(3,{title:'TICKET PLEASE',type:'seoulSeq',npc:'guard',props:['ticket2'],cfg:{shelfLabel:'TICKET HOLDER',missions:[
@@ -251,7 +251,7 @@ reg(10,{title:'FIND THE LIBRARY',type:'seoulSeq',npc:'barista',props:['book'],cf
 ],final:{icons:['bookmark'],msg:'You found the library!',reward:'bookmark',word:'감사합니다'}}});
 
 /* STOP 12 강남역 */
-reg(11,{title:'MEET MY FRIEND',type:'seoulSeq',npc:'cafe',props:['arrowout','coffee'],cfg:{missions:[
+reg(11,{title:'MEET MY FRIEND',type:'seoulSeq',npc:'gangnam',props:['arrowout','coffee'],cfg:{missions:[
   {from:'FRIEND',en:'Your friend sent a message. Choose the exit.',ko:'10번 출구에서 만나요!',say:'십 번 출구에서 만나요!',rom:'sip beon chulgueseo mannayo!',tr:"Let's meet at exit 10!",ok:'e10',
    options:[O('e8','8번 출구','pal beon chulgu','exit 8','arrowout',{say:'팔 번 출구'}),O('e9','9번 출구','gu beon chulgu','exit 9','arrowout',{say:'구 번 출구'}),O('e10','10번 출구','sip beon chulgu','exit 10','arrowout',{say:'십 번 출구'})]},
   {from:'FRIEND',en:'Another message. Choose the time.',ko:'일곱 시에 만나요!',rom:'ilgop sie mannayo!',tr:"Let's meet at seven!",ok:'t7',
@@ -277,10 +277,10 @@ reg(12,{title:'HAN RIVER PICNIC',type:'seoulSeq',npc:'friend',props:['bench','tr
 /* NPC 'friend'(여의도): 말할 때(대화 줄 표시·LISTEN) 앞으로 걸어오는 모션 */
 let wt=0;
 function walkTalk(){
-  const im=$('#npcimg');if(!im||typeof T==='undefined'||!T||T.st.npc!=='friend'||screen!=='talk')return;
-  clearInterval(wt);const base='assets/npc-friend.png?v=4',F=['assets/npc-friend-w1.png?v=4',base,'assets/npc-friend-w2.png?v=4',base];let n=0,t0=Date.now();
+  const im=$('#npcimg');if(!im||typeof T==='undefined'||!T||!/^(friend|gangnam)$/.test(T.st.npc)||screen!=='talk')return;
+  clearInterval(wt);const nk=T.st.npc,base='assets/npc-'+nk+'.png?v=4',F=['assets/npc-'+nk+'-w1.png?v=4',base,'assets/npc-'+nk+'-w2.png?v=4',base];let n=0,t0=Date.now();
   wt=setInterval(()=>{if(T.answered||screen!=='talk'||Date.now()-t0>2400){clearInterval(wt);if(!T.answered)im.src=base;return}im.src=F[n++%4]},170);
 }
 const rt0=window.renderTurn;if(typeof rt0==='function')window.renderTurn=function(){rt0.apply(this,arguments);walkTalk()};
-const sp0=window.speak;if(typeof sp0==='function')window.speak=function(k){const r=sp0.apply(this,arguments);try{if(T&&T.st&&T.st.npc==='friend'&&k===T.st.turns[T.i].npc.ko)walkTalk()}catch(e){}return r};
+const sp0=window.speak;if(typeof sp0==='function')window.speak=function(k){const r=sp0.apply(this,arguments);try{if(T&&T.st&&/^(friend|gangnam)$/.test(T.st.npc)&&k===T.st.turns[T.i].npc.ko)walkTalk()}catch(e){}return r};
 })();

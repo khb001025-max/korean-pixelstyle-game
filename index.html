@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <link rel="stylesheet" href="hangul.css?v=97">
 <link rel="stylesheet" href="maker.css?v=2">
-<link rel="stylesheet" href="street.css?v=31">
+<link rel="stylesheet" href="street.css?v=32">
 <link rel="stylesheet" href="home.css?v=14">
 <link rel="stylesheet" href="busan.css?v=9">
 <link rel="stylesheet" href="seoul.css?v=10">
@@ -969,7 +969,7 @@ const ROUTES={
     [W('도서관','doseogwan','library'),W('서점','seojeom','bookstore',['book store','bookshop']),W('쇼핑몰','syopingmol','shopping mall',['mall']),W('안내판','annaepan','directory',['sign','information board','guide board']),W('층','cheung','floor',['story']),
      W('지하','jiha','basement',['underground']),W('엘리베이터','ellibeiteo','elevator',['lift']),W('에스컬레이터','eseukeolleiteo','escalator'),W('책','chaek','book'),W('화장실','hwajangsil','restroom',['bathroom','toilet'])]),
 
-  ST('강남역','Gangnam Station','Make plans with a friend.','cafe',[
+  ST('강남역','Gangnam Station','Make plans with a friend.','gangnam',[
     TURN('Where should we meet?','어디서 만날까요?','eodiseo mannalkkayo?','Suggest meeting at exit 10.',
      [Object.assign(C('10번 출구에서 만나요','sip beon chulgueseo mannayo','Let us meet at exit 10.',1),{t:'십 번 출구에서 만나요'}),Object.assign(C('8번 출구에서 만나요','pal beon chulgueseo mannayo','Let us meet at exit 8.'),{t:'팔 번 출구에서 만나요'}),Object.assign(C('9번 출구에서 만나요','gu beon chulgueseo mannayo','Let us meet at exit 9.'),{t:'구 번 출구에서 만나요'})]),
     TURN('What time should we meet?','몇 시에 만날까요?','myeot sie mannalkkayo?','Suggest meeting at seven.',
@@ -1768,14 +1768,14 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="elem-data.js?v=1"></script>
 <script src="hangul.js?v=6"></script>
 <script src="maker.js?v=14"></script>
-<script src="street.js?v=13"></script>
+<script src="street.js?v=14"></script>
 <script src="opts-part.js?v=2"></script>
 <script src="home.js?v=18"></script>
 <script src="busan-core.js?v=8"></script>
 <script src="busan-flow.js?v=7"></script>
 <script src="busan-games.js?v=6"></script>
 <script src="seoul-games.js?v=13"></script>
-<script src="seoul-stops.js?v=5"></script>
+<script src="seoul-stops.js?v=6"></script>
 <script src="seoul-ddakji.js?v=4"></script>
 <script src="tutorial.js?v=6"></script>
 </body>
