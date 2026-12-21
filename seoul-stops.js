@@ -18,7 +18,7 @@ Object.assign(S.items,{
   outfit:{ko:'의류 컬렉션',en:'Outfit Collection',icon:'tshirt_b',place:'Dongdaemun',desc:'A blue T-shirt from the fashion district.',expr:['파란색 티셔츠 주세요.','paransaek tisyeocheu juseyo.','A blue T-shirt, please.']},
   tower_photo:{ko:'서울타워 여행 사진',en:'Seoul Tower Photo',icon:'photo',place:'Namsan',desc:'The view of Seoul from the cable car.',bg:'assets/bg.webp',expr:['정말 예뻐요.','jeongmal yeppeoyo.','It is really pretty.']},
   bookmark:{ko:'책갈피',en:'Bookmark',icon:'bookmark',place:'COEX Mall',desc:'A bookmark from the library you found.',expr:['도서관이 어디예요?','doseogwani eodiyeyo?','Where is the library?']},
-  friend_photo:{ko:'친구와 찍은 여행 사진',en:'Photo with a Friend',icon:'photo',place:'Gangnam Station',desc:'A photo with your new friend.',bg:'assets/bg-itaewon.webp',expr:['10번 출구에서 만나요.','sip beon chulgueseo mannayo.',"Let's meet at exit 10."]},
+  friend_photo:{ko:'친구와 찍은 여행 사진',en:'Photo with a Friend',icon:'photo',place:'Gangnam Station',desc:'A photo with your new friend.',bg:'assets/bg-gangnam.webp',expr:['10번 출구에서 만나요.','sip beon chulgueseo mannayo.',"Let's meet at exit 10."]},
   picnic_photo:{ko:'한강 피크닉 여행 사진',en:'Han River Picnic Photo',icon:'photo',place:'Yeouido Han River Park',desc:'A sunset picnic with chicken.',bg:'assets/bg-hangang.webp',expr:['또 오고 싶어요!','tto ogo sipeoyo!','I want to come again!']}
 });
 
