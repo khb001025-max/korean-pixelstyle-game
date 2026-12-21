@@ -366,13 +366,67 @@ function render(){
   if(s.id==='s4')demoRender();
 }
 /* demo */
+/* auto demo: drives the embedded game in step with the checklist (0/10/20/30/50 s) */
+let demoTok=0,demoRunning=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function runDemo(){
+  const tok=++demoTok,T0=Date.now();demoRunning=true;
+  const live=()=>{if(tok!==demoTok)throw 0};
+  const wait=async ms=>{await sleep(ms);live()};
+  const until=async s=>{const d=s*1000-(Date.now()-T0);if(d>0)await sleep(d);live()};
+  try{
+    Object.keys(localStorage).filter(k=>k.startsWith('kq.')).forEach(k=>delete localStorage[k]);
+    localStorage.setItem('kq.tut','1');
+    document.getElementById('phph').style.display='none';
+    await new Promise(r=>{gf.onload=r;gf.src=gf.dataset.src+'?demo='+T0});live();
+    const W=gf.contentWindow,D=W.document,$=s=>D.querySelector(s),$$=s=>[...D.querySelectorAll(s)];
+    const scr=()=>W.eval('screen');
+    const st0=D.createElement('style');st0.textContent='.tapr{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border:5px solid #ff7a1a;border-radius:50%;z-index:99999;pointer-events:none;animation:tapr .6s ease-out forwards}@keyframes tapr{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}';D.head.appendChild(st0);
+    const tap=el=>{if(!el)return;const r=el.getBoundingClientRect(),d=D.createElement('div');d.className='tapr';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';D.body.appendChild(d);setTimeout(()=>d.remove(),700);el.click()};
+    const until2=async(f,ms=8000)=>{const t=Date.now();while(!f()){if(Date.now()-t>ms)return false;await wait(150)}return true};
+    const nav=async(get,target,ms=2600)=>{for(let i=0;i<4;i++){tap(get());if(await until2(()=>scr()===target,ms))return true}return false};
+    // 1. avatar: default brown -> black hair only (skin untouched), then straight to home
+    W.eval("window.mkReturn='home'");
+    await wait(500);await nav(()=>$('#startbtn'),'make');
+    await until2(()=>$$('#mk-hair > *').length>1);await wait(500);
+    tap($$('#mk-hair > *')[1]);await wait(1000);
+    await nav(()=>$('#mk-done'),'home',6000);
+    // 2. home + interior pack
+    await until(10.2);
+    await nav(()=>$('[data-act=hbag]'),'bag');await wait(600);
+    tap($('.slot[data-slot=pack4]'));await wait(1700);
+    await nav(()=>$('[data-act=roomapply]'),'home');
+    // 3. study -> travel -> first mission
+    await until(20.2);
+    await nav(()=>$('[data-act=hstudy]'),'skill');await wait(700);
+    await nav(()=>$$('#skilllist .sk').find(b=>/TRAVEL/.test(b.getAttribute('aria-label'))),'map');
+    await until(27.5);
+    await nav(()=>$('#s-map .card-i'),'talk');
+    // 4. talk, then word game
+    await until(30.2);
+    const rd=[1100,900,700];
+    for(let i=0;i<3&&scr()==='talk';i++){
+      await wait(rd[i]);
+      const k=W.eval('T.st.turns[T.i].choices.find(c=>c.ok).k');
+      tap($$('#choices button').find(b=>b.querySelector('.k').textContent===k));await wait(1000);
+      const nx=$('#talknext');if(nx&&nx.style.display!=='none'){tap(nx);await wait(1300)}
+    }
+    await until2(()=>scr()==='play',6000);
+    while(scr()==='play'){
+      W.eval("(()=>{const c=G.cards.filter(c=>c.state==='live').sort((a,b)=>b.p-a.p)[0];if(c){inp.value=c.w.m;trySubmit(true)}})()");
+      await wait(600);
+    }
+    // 5. the result screen with stars stays on
+  }catch(e){if(e!==0)console.error(e)}
+  if(tok===demoTok)demoRunning=false;
+}
 const gf=document.getElementById('gamef');
 function demoRender(){
   const items=[...document.querySelectorAll('#dsteps .st')];
-  if(st>=1&&!gf.src){gf.src=gf.dataset.src;document.getElementById('phph').style.display='none'}
+  if(s4on()&&st===1&&!demoRunning)runDemo();
   items.forEach((e,i)=>{e.classList.toggle('act',st===i+1);e.classList.toggle('done',st>i+1)});
 }
-document.getElementById('reload').onclick=()=>{gf.src=gf.dataset.src};
+document.getElementById('reload').onclick=()=>{play()};
 document.getElementById('reset').onclick=()=>{if(!confirm('이 브라우저에 저장된 K-ADVENTURE 플레이 기록(kq.*)을 모두 지울까요?'))return;Object.keys(localStorage).filter(k=>k.startsWith('kq.')).forEach(k=>localStorage.removeItem(k));gf.src=gf.dataset.src};
 /* timer */
 function clock(){if(!t0)return;const e=(Date.now()-t0)/1000;const m=Math.floor(e/60),s=Math.floor(e%60);const c=document.getElementById('clock');c.textContent=`${m}:${String(s).padStart(2,'0')}`;c.classList.toggle('warn',e>140);c.style.visibility=clockOn?'visible':'hidden';
@@ -380,7 +434,8 @@ function clock(){if(!t0)return;const e=(Date.now()-t0)/1000;const m=Math.floor(e
 function startClock(){if(!t0){t0=Date.now();tick=setInterval(clock,250)}}
 /* each slide plays by itself like a video; NEXT / PREV change slides */
 let timers=[];
-function play(){
+function s4on(){return slides[si]&&slides[si].id==='s4'}
+function play(){demoTok++;demoRunning=false;
   timers.forEach(clearTimeout);timers=[];st=0;render();
   const s=slides[si],n=maxStep(s);
   const custom=(s.dataset.delays||'').split(',').filter(Boolean).map(Number);
