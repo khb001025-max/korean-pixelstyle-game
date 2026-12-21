@@ -40,16 +40,12 @@ h1,h2,h3,p{margin:0}
 .src{position:absolute;left:60px;right:60px;bottom:10px;font-size:13px;color:#2b4a7a}
 .lbl{font-family:var(--en);font-size:14px;color:var(--navy)}
 /* cover */
-#s0{text-align:center;padding-top:14px}
-#s0 .logo{width:430px;display:block;margin:0 auto;animation:drop .9s steps(8) both}
+#s0{text-align:center;padding-top:90px}
+#s0 img{width:560px;display:block;margin:0 auto;animation:drop .9s steps(8) both}
 @keyframes drop{from{transform:translateY(-200px);opacity:0}to{transform:none;opacity:1}}
-#s0 .sub{font-size:24px;margin-top:14px;background:var(--or);color:#fff;display:inline-block;padding:14px 28px;border:5px solid var(--navy);box-shadow:8px 8px 0 rgba(11,30,74,.35)}
-#s0 .by{margin-top:12px;font-size:20px}
-.press{font-family:var(--en);font-size:15px;margin-top:14px;animation:blink 1s steps(2) infinite}
-#scene{position:relative;width:1160px;height:290px;margin:4px auto 0;overflow:hidden}
-#scene:before{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:repeating-linear-gradient(90deg,#6ccb5f 0 24px,#62c257 24px 48px);border-top:6px solid #8fe07f;box-shadow:inset 0 -8px 0 rgba(47,143,78,.5)}
-#tw{position:absolute;left:50%;bottom:48px;width:108px;height:288px;margin-left:-54px;image-rendering:pixelated;z-index:1}
-#wk{position:absolute;height:84px;width:auto;image-rendering:pixelated;z-index:50;pointer-events:none}
+#s0 .sub{font-size:28px;margin-top:32px;background:var(--or);color:#fff;display:inline-block;padding:14px 28px;border:5px solid var(--navy);box-shadow:8px 8px 0 rgba(11,30,74,.35)}
+#s0 .by{margin-top:26px;font-size:20px}
+.press{font-family:var(--en);font-size:16px;margin-top:40px;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 /* stats */
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:20px}
@@ -155,11 +151,7 @@ h1,h2,h3,p{margin:0}
 
 <!-- 0 cover -->
 <section class="slide" id="s0" data-sec="START" data-time="0">
-  <img class="logo" src="assets/logo.png" alt="K-ADVENTURE">
-  <div id="scene">
-    <canvas id="tw" width="36" height="96"></canvas>
-    <img id="wk" src="assets/hero-f-0.png" alt="">
-  </div>
+  <img src="assets/logo.png" alt="K-ADVENTURE">
   <div class="sub" data-s="1">한국을 여행하며 배우는 도트 한국어 게임</div>
   <div class="by" data-s="2">고혜림</div>
   <div class="press" data-s="3">PRESS ▶ NEXT</div>
@@ -363,56 +355,6 @@ addEventListener('keydown',e=>{
   else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
 });
 render();setTimeout(()=>{document.getElementById('hint').style.opacity=0},6000);
-})();
-</script>
-<script>
-/* cover scene: Namsan Tower + a character wandering randomly on flat ground */
-(()=>{
-const tw=document.getElementById('tw'),g=tw.getContext('2d');
-const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
-// hill
-px(0,84,36,12,'#4fb04a');px(3,80,30,4,'#5cc055');px(8,77,20,3,'#6ccb5f');px(0,92,36,4,'#3f9a3d');
-px(5,86,2,1,'#3f9a3d');px(22,88,3,1,'#6ccb5f');px(12,90,2,1,'#6ccb5f');
-// shaft (tapered)
-for(let y=36;y<80;y++){const t=(y-36)/44,w=Math.round(4+t*3.4),x=18-Math.floor(w/2);px(x,y,w,1,'#e8edf5');px(x+w-2,y,2,1,'#b8c2d4')}
-// lower bulge + deck
-px(13,33,10,3,'#c9d2e2');px(12,30,12,3,'#9fb0c8');
-px(9,24,18,6,'#f5f7fb');px(9,24,18,1,'#ffffff');px(9,28,18,2,'#d3dbea');
-px(10,25,16,3,'#6d8fc7');px(10,25,16,1,'#8fb0e6');
-for(let x=11;x<26;x+=3)px(x,26,1,2,'#0b1e4a');
-px(11,22,14,2,'#e8edf5');px(13,21,10,1,'#e8edf5');
-px(9,29,18,1,'#ff7a00');
-// antenna
-px(17,6,2,15,'#cfd6e0');px(17,12,2,1,'#ff5a4e');px(17,16,2,1,'#ff5a4e');px(17,2,2,4,'#e5e9f0');px(17,0,2,2,'#ff5a4e');
-// outline
-const d=g.getImageData(0,0,36,96),a=d.data,o=g.createImageData(36,96);
-const on=(x,y)=>x>=0&&y>=0&&x<36&&y<96&&a[(y*36+x)*4+3]>0;
-for(let y=0;y<96;y++)for(let x=0;x<36;x++){const i=(y*36+x)*4;if(a[i+3]>0){for(let k=0;k<4;k++)o.data[i+k]=a[i+k]}else if(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)){o.data[i]=11;o.data[i+1]=30;o.data[i+2]=74;o.data[i+3]=255}}
-g.putImageData(o,0,0);
-// walker
-const scene=document.getElementById('scene'),wk=document.getElementById('wk');
-const FR={down:{w:[1,0,2,0],s:0},right:{w:[15,3,12,3],s:3},up:{w:[5,4,6,4],s:4},left:{w:[9,8,10,8],s:8}};
-let x=300,y=24,tx=x,ty=y,dir='down',wait=.6,t=0,last=0,cur='';
-const W=1160,Y0=4,Y1=58;
-function set(n){if(n!==cur){cur=n;wk.src='assets/hero-f-'+n+'.png'}}
-function pick(){tx=40+Math.random()*(W-80);ty=Y0+Math.random()*(Y1-Y0)}
-function loop(now){
-  requestAnimationFrame(loop);
-  const s0=document.getElementById('s0');if(!s0.classList.contains('on')){last=0;return}
-  const dt=last?Math.min(.1,(now-last)/1000):0;last=now;t+=dt;
-  if(wait>0){wait-=dt;set(FR[dir].s);if(wait<=0)pick()}
-  else{
-    const dx=tx-x,dy=ty-y,dist=Math.hypot(dx,dy);
-    if(dist<3){wait=.6+Math.random()*1.8}
-    else{
-      const sp=70*dt;x+=dx/dist*sp;y+=dy/dist*sp*.6;
-      dir=Math.abs(dx)>Math.abs(dy)*1.6?(dx>0?'right':'left'):(dy>0?'up':'down');
-      set(FR[dir].w[Math.floor(t/.16)%4]);
-    }
-  }
-  wk.style.left=(x-wk.offsetWidth/2)+'px';wk.style.bottom=y+'px';wk.style.zIndex=100-Math.round(y);
-}
-requestAnimationFrame(loop);
 })();
 </script>
 </body>
