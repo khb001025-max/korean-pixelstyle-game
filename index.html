@@ -979,7 +979,7 @@ const ROUTES={
     [W('친구','chingu','friend'),W('약속','yaksok','plans',['appointment','promise','arrangement']),W('시간','sigan','time'),W('오늘','oneul','today'),W('내일','naeil','tomorrow'),
      W('만나다','mannada','meet',['to meet']),W('출구','chulgu','exit'),W('여섯 시','yeoseot si','six o\'clock',['6 o\'clock','six oclock','6:00']),W('일곱 시','ilgop si','seven o\'clock',['7 o\'clock','seven oclock','7:00']),W('여덟 시','yeodeol si','eight o\'clock',['8 o\'clock','eight oclock','8:00'])]),
 
-  ST('여의도 한강공원','Yeouido Han River Park','Receive a chicken delivery and enjoy a picnic.','driver',[
+  ST('여의도 한강공원','Yeouido Han River Park','Receive a chicken delivery and enjoy a picnic.','friend',[
     TURN('Where are you?','어디에 계세요?','eodie gyeseyo?','Say that you are next to the bench.',
      [C('벤치 옆에 있어요','benchi yeope isseoyo','I am next to the bench.',1),C('나무 옆에 있어요','namu yeope isseoyo','I am next to the tree.'),C('다리 옆에 있어요','dari yeope isseoyo','I am next to the bridge.')]),
     TURN('Is this the right place?','여기 맞아요?','yeogi majayo?','Confirm the location.',
@@ -1775,7 +1775,7 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="busan-flow.js?v=7"></script>
 <script src="busan-games.js?v=6"></script>
 <script src="seoul-games.js?v=11"></script>
-<script src="seoul-stops.js?v=3"></script>
+<script src="seoul-stops.js?v=4"></script>
 <script src="tutorial.js?v=6"></script>
 </body>
 </html>

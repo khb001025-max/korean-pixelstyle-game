@@ -260,7 +260,7 @@ reg(11,{title:'MEET MY FRIEND',type:'seoulSeq',npc:'cafe',props:['arrowout','cof
 ],final:{icons:['coffee','coffee'],msg:'You made a friend in Seoul!',reward:'friend_photo',word:'반가워요'}}});
 
 /* STOP 13 여의도 한강공원 */
-reg(12,{title:'HAN RIVER PICNIC',type:'seoulSeq',npc:'driver',props:['bench','tree','bridge'],cfg:{total:4,shelfLabel:'PICNIC',missions:[
+reg(12,{title:'HAN RIVER PICNIC',type:'seoulSeq',npc:'friend',props:['bench','tree','bridge'],cfg:{total:4,shelfLabel:'PICNIC',missions:[
   {num:1,en:'Find the meeting point.',ko:'벤치 옆에 있어요.',rom:'benchi yeope isseoyo.',tr:"I'm next to the bench.",ok:'bench',
    options:[O('tree','나무','namu','tree','tree'),O('bench','벤치','benchi','bench','bench'),O('bike','자전거','jajeongeo','bicycle','bike'),O('bridge','다리','dari','bridge','bridge')]},
   {num:2,kind:'tap',en:'Your delivery is here! Open the bag.',ko:'치킨 왔어요!',rom:'chikin wasseoyo!',tr:'Your chicken is here!',label:'OPEN THE BAG',icon:'bag',okMsg:'치킨 왔어요! Your chicken is here!',sayOk:'치킨 왔어요'},
@@ -273,4 +273,14 @@ reg(12,{title:'HAN RIVER PICNIC',type:'seoulSeq',npc:'driver',props:['bench','tr
   {num:4,kind:'free',en:'Enjoy the Han River! Choose how you feel (no wrong answer).',ko:'한강이 어때요?',rom:'hangangi eottaeyo?',tr:'How do you like the Han River?',
    options:[O('happy','행복해요','haengbokhaeyo',"I'm happy.",'sun',{sz:36}),O('good','정말 좋아요','jeongmal joayo',"It's really nice.",'sun',{sz:36}),O('again','또 오고 싶어요','tto ogo sipeoyo','I want to come again.','sun',{sz:36})]}
 ],final:{icons:['mat','chicken','juice'],msg:'A perfect evening by the Han River!',reward:'picnic_photo',word:'또 오고 싶어요'}}});
+
+/* NPC 'friend'(여의도): 말할 때(대화 줄 표시·LISTEN) 앞으로 걸어오는 모션 */
+let wt=0;
+function walkTalk(){
+  const im=$('#npcimg');if(!im||typeof T==='undefined'||!T||T.st.npc!=='friend'||screen!=='talk')return;
+  clearInterval(wt);const base='assets/npc-friend.png?v=4',F=['assets/npc-friend-w1.png?v=4',base,'assets/npc-friend-w2.png?v=4',base];let n=0,t0=Date.now();
+  wt=setInterval(()=>{if(T.answered||screen!=='talk'||Date.now()-t0>2400){clearInterval(wt);if(!T.answered)im.src=base;return}im.src=F[n++%4]},170);
+}
+const rt0=window.renderTurn;if(typeof rt0==='function')window.renderTurn=function(){rt0.apply(this,arguments);walkTalk()};
+const sp0=window.speak;if(typeof sp0==='function')window.speak=function(k){const r=sp0.apply(this,arguments);try{if(T&&T.st&&T.st.npc==='friend'&&k===T.st.turns[T.i].npc.ko)walkTalk()}catch(e){}return r};
 })();
