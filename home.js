@@ -123,7 +123,8 @@
   const ITEMS=[{id:'passport',n:'PASSPORT',d:'여권 · Stamps from every city you visit.',img:'it-passport.png'},{id:'review',n:'REVIEW NOTE',d:'복습 노트 · Words you missed.',img:'it-review.png'},
     ...ROOMS.map((r,i)=>({id:'pack'+(i+1),n:r.n,d:r.ko+' 인테리어 팩 · Interior pack',img:'it-pack-'+(i+1)+'.png',pack:i+1})),
     {id:'busan',n:'BUSAN BOX',d:'부산 기념품 · Souvenirs and titles from Busan.',get url(){return window.BUSAN?BUSAN.icon('postcard'):''}},
-    {id:'seoul',n:'SEOUL BOX',d:'서울 기념품 · Souvenirs from Seoul.',get url(){return window.BUSAN?BUSAN.icon('tcard'):''}}];
+    {id:'seoul',n:'SEOUL BOX',d:'서울 기념품 · Souvenirs from Seoul.',get url(){return window.BUSAN?BUSAN.icon('tcard'):''}},
+    {id:'jeju',n:'JEJU BOX',d:'제주 기념품 · Souvenirs from Jeju.',get url(){return window.BUSAN?BUSAN.icon('ddakji'):''}}];
   const isrc=it=>it.url||('assets/'+it.img+'?v=2');
   let bagSel='passport';
   function bagInfo(id){
@@ -133,6 +134,7 @@
         h+=`<div class="bag-row"><span>${n}</span><span class="stamps">${Array.from({length:tot},(_,i)=>`<i class="${i<got?'on':''}"></i>`).join('')}</span><em>${got}/${tot}</em></div>`});
     }else if(it.id==='busan'){h+=window.BUSAN?BUSAN.bagHTML():'';
     }else if(it.id==='seoul'){h+=window.SEOUL?SEOUL.bagHTML():'';
+    }else if(it.id==='jeju'){h+=window.SEOUL?SEOUL.jejuBagHTML():'';
     }else if(it.pack){
       const r=ROOMS[it.pack-1],on=roomIdx()===it.pack;
       h+=`<div class="pk-row"><img class="pk-prev" src="assets/room-${it.pack}.png?v=3" alt=""><div class="pk-side"><div class="pk-chips">${r.c.map(c=>'<i style="background:'+c+'"></i>').join('')}</div>${on?'<div class="bag-empty">✔ Applied!</div><button class="btn small navy" data-act="roombasic">BASIC ROOM</button>':'<button class="btn small" data-act="roomapply" data-p="'+it.pack+'">APPLY</button>'}</div></div>`;

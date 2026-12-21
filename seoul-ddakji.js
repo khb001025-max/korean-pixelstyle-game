@@ -5,7 +5,20 @@
 const B=window.BUSAN,S=window.SEOUL;if(!B||!S)return;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=B.esc;
 S.items.ddakji_king={ko:'딱지왕 배지',en:'Ddakji King Badge',icon:'ddakji',place:'Gangnam Station (hidden mission)',desc:'You flipped every tile in a game of ddakji!',expr:['딱지 한 판 할래요?','ddakji han pan hallaeyo?','Want to play a round of ddakji?']};
-S.items.jeju_ddakji_king={ko:'제주 딱지왕 배지',en:'Jeju Ddakji King Badge',icon:'ddakji',place:'Seongeup Folk Village (hidden mission)',desc:'You flipped every tile with Jeju words!',expr:['딱지 한 판 할래요?','ddakji han pan hallaeyo?','Want to play a round of ddakji?']};
+S.jejuItems={jeju_ddakji_king:{ko:'제주 딱지왕 배지',en:'Jeju Ddakji King Badge',icon:'ddakji',place:'Seongeup Folk Village (hidden mission)',desc:'You flipped every tile with Jeju words!',expr:['딱지 한 판 할래요?','ddakji han pan hallaeyo?','Want to play a round of ddakji?']}};
+const JKEY='kq.jejuInventory';
+S.jejuInv=()=>B.jget(JKEY,{});
+S.jejuAward=id=>{const inv=S.jejuInv();if(inv[id])return false;inv[id]=Date.now();B.jset(JKEY,inv);return true};
+const itemOf=id=>S.items[id]||S.jejuItems[id];
+let jsel=null;
+S.jejuBagHTML=function(){
+  const inv=S.jejuInv(),keys=Object.keys(S.jejuItems),IT=S.jejuItems;
+  let h=`<div class="bv-sum">JEJU SOUVENIRS ${Object.keys(inv).length}/${keys.length}</div><div class="bv-grid">${keys.map(k=>{const I=IT[k],has=!!inv[k];return `<button class="bv ${has?'on':''} ${jsel===k?'sel':''}" data-jsv="${k}" aria-label="${has?esc(I.en):'Not collected yet'}">${has?B.ico(I.icon,34):B.ico('lock',24,'gray')}</button>`}).join('')}</div>`;
+  if(jsel&&inv[jsel]){const I=IT[jsel];h+=`<div class="bv-det">${B.ico(I.icon,56)}<div><b>${I.ko}</b><em>${esc(I.en)}</em><small>From: ${esc(I.place)}</small><p>${esc(I.desc)}</p><div class="bv-ex"><b>${esc(I.expr[0])}</b><i>${esc(I.expr[1])}</i><span>${esc(I.expr[2])}</span></div></div></div>`}
+  else h+='<div class="bag-empty">Tap a souvenir to see its story.</div>';
+  return h;
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-jsv]');if(!b||!b.classList.contains('on'))return;jsel=b.dataset.jsv;const bb=document.querySelector('#bag-info .bi-b');if(bb)bb.innerHTML=S.jejuBagHTML()});
 const SEOUL_OPT={npc:'hood',key:'real',n:12,badge:'ddakji_king',bg:null,where:'Seoul'};
 
 const poolOf=(key,n)=>{const seen=new Set(),a=[];(typeof MODES!=='undefined'?MODES[key].levels.slice(0,n):[]).forEach(l=>(l.words||[]).forEach(w=>{const k=String(w.m).toLowerCase();if(!seen.has(k)){seen.add(k);a.push(w)}}));return a};
@@ -14,7 +27,7 @@ const tile=cls=>`<span class="dd-tile ${cls||''}">${B.ico('ddakji',40)}<i>✓</i
 /* ---------- 제안 + 놀이 문화 팝업 ---------- */
 let wt=0;
 S.hidden=function(onFinish,o){
-  o=Object.assign({},SEOUL_OPT,o||{});const NP='assets/npc-'+o.npc,badge=S.items[o.badge];
+  o=Object.assign({},SEOUL_OPT,o||{});const NP='assets/npc-'+o.npc,badge=itemOf(o.badge);
   const prev=$('#dd-pop');if(prev)prev.parentNode.removeChild(prev);
   const d=document.createElement('div');d.id='dd-pop';
   d.innerHTML=`<div class="dd-box"><small class="dd-tag">HIDDEN MISSION!</small>
@@ -66,7 +79,7 @@ B.games.ddakji=function(ctx){
       ctx.after(()=>{if(flips>=need)win();else nextWord()},reduce?300:1100)},reduce?100:600);
   }
   function win(){
-    const bk=ctx.cfg.badge||'ddakji_king',isNew=S.award(bk),it=S.items[bk];
+    const bk=ctx.cfg.badge||'ddakji_king',jj=!!S.jejuItems[bk],isNew=(jj?S.jejuAward:S.award)(bk),it=itemOf(bk);
     ctx.bar('WIN!');
     ctx.body.innerHTML=`<div class="pk-final"><div class="dd-opp done">${Array.from({length:need},()=>`<span class="dd-slot flip">${tile()}</span>`).join('')}</div>
       <div class="pk-done"><div class="pk-msg">You flipped them all! 딱지왕!</div>
