@@ -146,9 +146,9 @@ function phaseIntro(){
   const reduced=B.reduced();
   h.style.transition='none';h.style.left=reduced?'20px':'-140px';void h.offsetWidth;
   if(!reduced){
-    im.src=B.heroSrc('');h.style.transition='left 1.6s linear .5s';h.style.left='20px';let n=0;
-    z.after(()=>{im.src=B.heroWalk('right',0);z.every(()=>{n++;im.src=B.heroWalk('right',n)},150)},500);
-    z.after(()=>{clearPhaseInts();setHero('');hop(h)},2150);
+    im.src=B.heroSrc('');let n=0;setTimeout(()=>{h.style.transition='left 1.6s linear 5s';h.style.left='20px'},80);
+    z.after(()=>{im.src=B.heroWalk('right',0);z.every(()=>{n++;im.src=B.heroWalk('right',n)},150)},5000);
+    z.after(()=>{clearPhaseInts();setHero('');hop(h)},6650);
   }else setHero('');
   $('#bz-body').innerHTML=`<div class="bz-intro"><div class="in-stop">STOP ${String(s.stop).padStart(2,'0')} · ${s.nameEn.toUpperCase()}</div>
     <div class="in-ko">${s.nameKo}</div><div class="in-rom">${esc(s.romanization)}</div>
