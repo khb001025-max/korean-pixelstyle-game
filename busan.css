@@ -405,3 +405,9 @@
 .cs-add{margin-top:2px;padding:3px 8px;background:#ff9a2e;color:#fff;font-family:var(--f-en);font-size:8px;box-shadow:0 0 0 2px var(--navy)}.cs-add:active{transform:translateY(2px)}
 .cs-ph{display:block}
 .cs-it.lc{min-height:78px;padding:4px 2px 3px}.lc .cs-ph{height:30px;line-height:30px;font-size:22px}.lc .cs-ic svg,.lc .cs-ic img{height:34px;width:auto}
+/* stage intro entrance: background first, then characters and card slide in */
+@keyframes bzNpcIn{from{transform:translateX(160%);opacity:0}to{transform:none;opacity:1}}
+@keyframes bzCardIn{from{transform:translateY(120%);opacity:0}to{transform:none;opacity:1}}
+#s-bz.big #bz-npc{animation:bzNpcIn .6s steps(10,end) .5s both}
+#s-bz.big .bz-intro{animation:bzCardIn .6s steps(10,end) .9s both}
+@media (prefers-reduced-motion:reduce){#s-bz.big #bz-npc,#s-bz.big .bz-intro{animation:none}}

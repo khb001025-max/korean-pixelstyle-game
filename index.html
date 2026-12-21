@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="maker.css?v=2">
 <link rel="stylesheet" href="street.css?v=35">
 <link rel="stylesheet" href="home.css?v=14">
-<link rel="stylesheet" href="busan.css?v=10">
-<link rel="stylesheet" href="seoul.css?v=10">
+<link rel="stylesheet" href="busan.css?v=11">
+<link rel="stylesheet" href="seoul.css?v=12">
 <style>
 :root{
   --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
@@ -1595,7 +1595,7 @@ function buildMap(){
     const b=document.createElement('button');b.className='card-i'+(open?'':' locked');b.style.animationDelay=i*100+'ms';
     b.setAttribute('aria-label',`${lv.place} ${lv.en}`+(open?'':' locked'));
     b.innerHTML=`<div class="sic"><img src="${window.stationIcon?stationIcon(lv.name):''}" alt=""></div><div class="mt"><div class="lve">${esc(lv.en)}</div><div class="lvn">${esc(lv.name)} · ${esc(lv.place)}</div></div>${got?'<span class="pstar">'+'★'.repeat(got)+'<u>'+'★'.repeat(3-got)+'</u></span>':''}${open?'<div class="arrow">▶</div>':'<div class="lock">LOCK</div>'}`;
-    b.onclick=()=>{if(open)startTalk(i)};row.appendChild(b);R.appendChild(row)});
+    b.onclick=()=>{if(open)(curMode==='real'&&window.SEOUL&&SEOUL.intro)?SEOUL.intro(i):startTalk(i)};row.appendChild(b);R.appendChild(row)});
   $('#mapsub').textContent=m.routeTitle;
   $('#stampc').textContent=`PASSPORT STAMPS ${done}/${m.levels.length}  ·  ★ ${m.levels.reduce((a,_,i)=>a+(+ls('kq.star.'+curMode+'.'+i)||0),0)}/${m.levels.length*3}`;
   $('#maptitle').textContent='MISSION MAP';
@@ -1772,11 +1772,12 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="opts-part.js?v=2"></script>
 <script src="home.js?v=18"></script>
 <script src="busan-core.js?v=8"></script>
-<script src="busan-flow.js?v=8"></script>
+<script src="busan-flow.js?v=9"></script>
 <script src="busan-games.js?v=6"></script>
 <script src="seoul-games.js?v=13"></script>
 <script src="seoul-stops.js?v=9"></script>
 <script src="seoul-ddakji.js?v=4"></script>
+<script src="seoul-intro.js?v=2"></script>
 <script src="tutorial.js?v=6"></script>
 </body>
 </html>
