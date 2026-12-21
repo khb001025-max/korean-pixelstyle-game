@@ -10,7 +10,7 @@
     [[438,640],[520,600],[598,640],[598,725],[520,748],[438,712]],        // night stand
     [[1075,880],[1130,866],[1196,884],[1196,926],[1135,937],[1078,920]]   // suitcase: only its footprint blocks, so you can walk behind it
   ];
-  let CASE={x:1072,y:709,w:121,h:210,base:905};   // suitcase cut-out (home-suitcase.png), drawn over the hero when the hero is behind it
+  let CASE={x:1068,y:709,w:129,h:210,base:905};   // suitcase cut-out (home-suitcase.png), drawn over the hero when the hero is behind it
   function inPoly(p,pts){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];
     if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
   const walkable=(x,y)=>inPoly([x,y],FLOOR)&&!BLOCK.some(b=>inPoly([x,y],b));
@@ -25,7 +25,7 @@
   stg.insertAdjacentHTML('afterend',`
   <section class="screen" id="s-home">
     <div id="home-tag" aria-label="Current region">SEOUL</div>
-    <div id="home-room"><img id="home-roomimg" src="assets/home-room.png?v=2" alt="Your room"><div id="home-hero"><img id="home-heroimg" alt=""></div><img id="home-case" src="assets/home-suitcase.png?v=2" alt=""></div>
+    <div id="home-room"><img id="home-roomimg" src="assets/home-room.png?v=3" alt="Your room"><div id="home-hero"><img id="home-heroimg" alt=""></div><img id="home-case" src="assets/home-suitcase.png?v=3" alt=""></div>
     <div id="home-msg"><b>WELCOME HOME</b><span>오늘도 한국어 공부해요!</span></div>
     <nav id="home-menu" aria-label="Home menu">
       <button class="hm" data-act="hmap"><i><img src="assets/pin.png?v=2" alt=""></i><span>MAP</span></button>
@@ -99,22 +99,22 @@
 
   /* ---- interior packs: each pack swaps the room picture (assets/room-N.png) and its suitcase cut-out ---- */
   const ROOMS=[
-    {n:'MODERN BLACK',ko:'모던 블랙',c:['#ece4de','#3a3a40','#8d8a94','#bcbcc4'],cs:[1062,746,134,144,890]},
-    {n:'MODERN GALLERY',ko:'모던 갤러리',c:['#eee6df','#45454b','#a49ea6','#4f9a4a'],cs:[1058,744,134,148,892]},
-    {n:'ROSE PRINCESS',ko:'로즈 프린세스',c:['#f6c3cf','#e3c070','#f3e3d5','#d9879b'],cs:[1062,750,134,146,896]},
-    {n:'PINK BOW',ko:'핑크 리본',c:['#f7c6d2','#fbeee0','#f5e6da','#e58aa5'],cs:[1060,744,132,144,888]},
-    {n:'PASTEL DREAM',ko:'파스텔 드림',c:['#cfe7d6','#f5d9b8','#e6efd8','#b9a3dc'],cs:[1062,750,134,144,894]},
-    {n:'PASTEL DUCK',ko:'파스텔 덕',c:['#cfe7d6','#f5d9b8','#f2dcdc','#f3a8c3'],cs:[1074,750,134,144,894]},
-    {n:'FOREST STUDY',ko:'포레스트 스터디',c:['#a9b595','#8a5a3a','#d99a63','#7d9a76'],cs:[1062,754,134,142,896]},
-    {n:'COZY CABIN',ko:'코지 캐빈',c:['#aebb9b','#8a5a3a','#d79b66','#d97a55'],cs:[1066,756,132,140,896]},
-    {n:'HANOK CLASSIC',ko:'한옥 클래식',c:['#efe3d0','#8a4f22','#c98a4e','#7a8a58'],cs:[1108,750,124,130,880]},
-    {n:'HANOK LIGHT',ko:'한옥 라이트',c:['#f0e2cb','#7a4a2a','#e0b283','#d2bd96'],cs:[1108,750,124,130,880]}];
-  const CASE0={x:1072,y:709,w:121,h:210,base:905};
+    {n:'MODERN BLACK',ko:'모던 블랙',c:['#ece4de','#3a3a40','#8d8a94','#bcbcc4'],cs:[1056,678,144,234,890]},
+    {n:'MODERN GALLERY',ko:'모던 갤러리',c:['#eee6df','#45454b','#a49ea6','#4f9a4a'],cs:[1056,676,150,244,892]},
+    {n:'ROSE PRINCESS',ko:'로즈 프린세스',c:['#f6c3cf','#e3c070','#f3e3d5','#d9879b'],cs:[1056,682,144,234,896]},
+    {n:'PINK BOW',ko:'핑크 리본',c:['#f7c6d2','#fbeee0','#f5e6da','#e58aa5'],cs:[1054,676,142,230,888]},
+    {n:'PASTEL DREAM',ko:'파스텔 드림',c:['#cfe7d6','#f5d9b8','#e6efd8','#b9a3dc'],cs:[1056,682,142,230,894]},
+    {n:'PASTEL DUCK',ko:'파스텔 덕',c:['#cfe7d6','#f5d9b8','#f2dcdc','#f3a8c3'],cs:[1070,682,142,230,894]},
+    {n:'FOREST STUDY',ko:'포레스트 스터디',c:['#a9b595','#8a5a3a','#d99a63','#7d9a76'],cs:[1062,702,132,214,896]},
+    {n:'COZY CABIN',ko:'코지 캐빈',c:['#aebb9b','#8a5a3a','#d79b66','#d97a55'],cs:[1070,702,132,214,896]},
+    {n:'HANOK CLASSIC',ko:'한옥 클래식',c:['#efe3d0','#8a4f22','#c98a4e','#7a8a58'],cs:[1112,708,116,190,880]},
+    {n:'HANOK LIGHT',ko:'한옥 라이트',c:['#f0e2cb','#7a4a2a','#e0b283','#d2bd96'],cs:[1112,706,116,190,880]}];
+  const CASE0={x:1068,y:709,w:129,h:210,base:905};
   const roomIdx=()=>Math.min(ROOMS.length,Math.max(0,+localStorage.getItem('kq.room')||0));
   function applyRoom(){
     const i=roomIdx(),ri=$('#home-roomimg'),ci=$('#home-case');if(!ri)return;
-    ri.src=i?`assets/room-${i}.png?v=3`:'assets/home-room.png?v=2';
-    ci.src=i?`assets/case-${i}.png?v=3`:'assets/home-suitcase.png?v=2';
+    ri.src=i?`assets/room-${i}.png?v=4`:'assets/home-room.png?v=3';
+    ci.src=i?`assets/case-${i}.png?v=4`:'assets/home-suitcase.png?v=3';
     if(i){const c=ROOMS[i-1].cs;CASE={x:c[0],y:c[1],w:c[2],h:c[3],base:c[4]}}else CASE=Object.assign({},CASE0);
     place();
   }
@@ -129,7 +129,7 @@
         h+=`<div class="bag-row"><span>${n}</span><span class="stamps">${Array.from({length:tot},(_,i)=>`<i class="${i<got?'on':''}"></i>`).join('')}</span><em>${got}/${tot}</em></div>`});
     }else if(it.pack){
       const r=ROOMS[it.pack-1],on=roomIdx()===it.pack;
-      h+=`<div class="pk-row"><img class="pk-prev" src="assets/room-${it.pack}.png?v=3" alt=""><div class="pk-side"><div class="pk-chips">${r.c.map(c=>'<i style="background:'+c+'"></i>').join('')}</div>${on?'<div class="bag-empty">✔ Applied!</div><button class="btn small navy" data-act="roombasic">BASIC ROOM</button>':'<button class="btn small" data-act="roomapply" data-p="'+it.pack+'">APPLY</button>'}</div></div>`;
+      h+=`<div class="pk-row"><img class="pk-prev" src="assets/room-${it.pack}.png?v=4" alt=""><div class="pk-side"><div class="pk-chips">${r.c.map(c=>'<i style="background:'+c+'"></i>').join('')}</div>${on?'<div class="bag-empty">✔ Applied!</div><button class="btn small navy" data-act="roombasic">BASIC ROOM</button>':'<button class="btn small" data-act="roomapply" data-p="'+it.pack+'">APPLY</button>'}</div></div>`;
     }else{
       const l=lsj('kq.review',[]);
       h+=l.length?l.slice(0,40).map(x=>`<div class="rv"><span class="k">${esc(x.k)}</span> <span class="e">${esc(x.en)}</span></div>`).join(''):'<div class="bag-empty">No mistakes yet. Nice!</div>';
