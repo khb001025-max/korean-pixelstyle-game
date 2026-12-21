@@ -59,7 +59,7 @@ const STOPS={
   }
 };
 S.STOPS=STOPS;
-S.has=li=>!!STOPS[li];
+S.has=li=>(typeof curMode==='undefined'||curMode==='real')&&!!STOPS[li];
 S.bg=ko=>BG[ko]||'assets/bg-street.webp';
 
 S.run=function(li,onFinish){
@@ -182,6 +182,7 @@ S.hear=(k,s)=>B.say(k,s);S.esc=esc;
 const norm=k=>String(k).replace(/[?!.]/g,'').trim();
 S.gramClose=()=>{const o=$('#gram');if(o)o.remove()};
 S.gram=function(k,en,ok){
+  if(typeof curMode!=='undefined'&&curMode!=='real')return;
   S.gramClose();let rows=GR[norm(k)];if(!rows)return;
   if(typeof rows==='string')rows=rows.split(';').map(x=>x.split('='));
   const d=document.createElement('div');d.id='gram';d.className=ok?'ok':'bad';

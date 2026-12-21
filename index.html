@@ -1635,7 +1635,7 @@ function pickChoice(bt,c,t){
   if(c.ok){
     T.answered=true;bt.classList.add('ok');$$('#choices .ch').forEach(x=>{x.disabled=true;x.classList.add('show')});
     $('#talkfb').textContent=`✔ ${c.en}`;speak(c.t||c.k);npcHappy(true);window.SEOUL&&SEOUL.gram(c.k,c.en,1);
-    const last=T.i>=T.st.turns.length-1,nx=$('#talknext');nx.textContent=last?(T.st.scene?'FIND THE WAY ▶':(window.SEOUL&&SEOUL.has(T.li))?'MINI GAME ▶':'WORD RUSH ▶'):'NEXT ▶';nx.style.display='';
+    const last=T.i>=T.st.turns.length-1,nx=$('#talknext');nx.textContent=last?(T.st.scene?'FIND THE WAY ▶':(window.SEOUL&&SEOUL.has(T.li))?'MINI GAME ▶':(curMode==='realjeju'&&T.li===4&&window.SEOUL&&SEOUL.hiddenJeju)?'HIDDEN MISSION ▶':'WORD RUSH ▶'):'NEXT ▶';nx.style.display='';
     if(last)$('#talkfb').textContent+=`  ·  ${'★'.repeat(Math.max(1,3-T.mistakes))}${'☆'.repeat(Math.min(2,T.mistakes))}`;
   }else{
     bt.classList.add('bad');bt.disabled=true;T.mistakes++;
@@ -1645,7 +1645,7 @@ function pickChoice(bt,c,t){
 }
 function talkNext(){window.SEOUL&&SEOUL.gramClose();
   if(!T)return;
-  if(T.i<T.st.turns.length-1){T.i++;renderTurn()}else if(T.st.scene&&window.streetQuest){const li=T.li;window.streetQuest(()=>{window.SEOUL&&SEOUL.award('explorer_badge')&&window.BUSAN&&BUSAN.toast('NEW SOUVENIR! 동네 탐험가 배지');startGame(li)})}else if(window.SEOUL&&SEOUL.has(T.li)){const li=T.li;SEOUL.run(li,()=>startGame(li))}else startGame(T.li);
+  if(T.i<T.st.turns.length-1){T.i++;renderTurn()}else if(T.st.scene&&window.streetQuest){const li=T.li;window.streetQuest(()=>{window.SEOUL&&SEOUL.award('explorer_badge')&&window.BUSAN&&BUSAN.toast('NEW SOUVENIR! 동네 탐험가 배지');startGame(li)})}else if(window.SEOUL&&SEOUL.has(T.li)){const li=T.li;SEOUL.run(li,()=>startGame(li))}else if(curMode==='realjeju'&&T.li===4&&window.SEOUL&&SEOUL.hiddenJeju){const li=T.li;SEOUL.hiddenJeju(()=>startGame(li))}else startGame(T.li);
 }
 function showReview(){
   const list=lsj('kq.review',[]);
@@ -1774,9 +1774,9 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="busan-core.js?v=8"></script>
 <script src="busan-flow.js?v=7"></script>
 <script src="busan-games.js?v=6"></script>
-<script src="seoul-games.js?v=12"></script>
+<script src="seoul-games.js?v=13"></script>
 <script src="seoul-stops.js?v=5"></script>
-<script src="seoul-ddakji.js?v=1"></script>
+<script src="seoul-ddakji.js?v=2"></script>
 <script src="tutorial.js?v=6"></script>
 </body>
 </html>

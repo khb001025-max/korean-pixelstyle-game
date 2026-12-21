@@ -5,45 +5,49 @@
 const B=window.BUSAN,S=window.SEOUL;if(!B||!S)return;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=B.esc;
 S.items.ddakji_king={ko:'딱지왕 배지',en:'Ddakji King Badge',icon:'ddakji',place:'Gangnam Station (hidden mission)',desc:'You flipped every tile in a game of ddakji!',expr:['딱지 한 판 할래요?','ddakji han pan hallaeyo?','Want to play a round of ddakji?']};
+S.items.jeju_ddakji_king={ko:'제주 딱지왕 배지',en:'Jeju Ddakji King Badge',icon:'ddakji',place:'Seongeup Folk Village (hidden mission)',desc:'You flipped every tile with Jeju words!',expr:['딱지 한 판 할래요?','ddakji han pan hallaeyo?','Want to play a round of ddakji?']};
+const SEOUL_OPT={npc:'hood',key:'real',n:12,badge:'ddakji_king',bg:null,where:'Seoul'};
 
-const pool=()=>{const seen=new Set(),a=[];(typeof MODES!=='undefined'?MODES.real.levels.slice(0,12):[]).forEach(l=>(l.words||[]).forEach(w=>{const k=String(w.m).toLowerCase();if(!seen.has(k)){seen.add(k);a.push(w)}}));return a};
+const poolOf=(key,n)=>{const seen=new Set(),a=[];(typeof MODES!=='undefined'?MODES[key].levels.slice(0,n):[]).forEach(l=>(l.words||[]).forEach(w=>{const k=String(w.m).toLowerCase();if(!seen.has(k)){seen.add(k);a.push(w)}}));return a};
 const tile=cls=>`<span class="dd-tile ${cls||''}">${B.ico('ddakji',40)}<i>✓</i></span>`;
 
 /* ---------- 제안 + 놀이 문화 팝업 ---------- */
 let wt=0;
-S.hidden=function(onFinish){
+S.hidden=function(onFinish,o){
+  o=Object.assign({},SEOUL_OPT,o||{});const NP='assets/npc-'+o.npc,badge=S.items[o.badge];
   const prev=$('#dd-pop');if(prev)prev.parentNode.removeChild(prev);
   const d=document.createElement('div');d.id='dd-pop';
   d.innerHTML=`<div class="dd-box"><small class="dd-tag">HIDDEN MISSION!</small>
-    <div class="dd-npc"><img id="dd-npcimg" src="assets/npc-hood.png?v=1" alt=""></div>
+    <div class="dd-npc"><img id="dd-npcimg" src="${NP}.png?v=1" alt=""></div>
     <div class="dd-say"><div class="en">Want to play one round of ddakji?</div><div class="ko">딱지 한 판 할래요?</div><div class="rm">ddakji han pan hallaeyo?</div><button class="btn navy small" data-d="listen">♪ LISTEN</button></div>
     <div class="dd-cult"><b>WHAT IS DDAKJI?</b>Ddakji is a traditional Korean children's game. Players fold paper into thick square tiles. You throw your tile down so that the wind flips the other player's tile over. Flip it and you win!</div>
-    <div class="dd-how"><b>HOW TO PLAY HERE:</b> Answer each word question to power up your throw. Flip all 3 tiles to win the <b>Ddakji King badge</b>. No hearts, no time limit!</div>
+    <div class="dd-how"><b>HOW TO PLAY HERE:</b> Answer each word question to power up your throw. Flip all 3 tiles to win the <b>${badge.en}</b>.${o.key==='realjeju'?' The words come from Jeju!':''} No hearts, no time limit!</div>
     <div class="bi-btns"><button class="btn" data-d="play">PLAY! ▶</button><button class="btn navy" data-d="no">NO THANKS</button></div></div>`;
   $('#stage').appendChild(d);
-  const walk=()=>{clearInterval(wt);const im=$('#dd-npcimg'),F=['assets/npc-hood-w1.png?v=1','assets/npc-hood.png?v=1','assets/npc-hood-w2.png?v=1','assets/npc-hood.png?v=1'];let n=0,t0=Date.now();
+  const walk=()=>{clearInterval(wt);const im=$('#dd-npcimg'),F=[NP+'-w1.png?v=1',NP+'.png?v=1',NP+'-w2.png?v=1',NP+'.png?v=1'];let n=0,t0=Date.now();
     wt=setInterval(()=>{if(!im||!im.isConnected||Date.now()-t0>2400){clearInterval(wt);if(im&&im.isConnected)im.src=F[1];return}im.src=F[n++%4]},170)};
   const say=()=>{B.say('딱지 한 판 할래요?');walk()};
   setTimeout(say,500);
   d.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const g=b.dataset.d;
     if(g==='listen')say();
-    else{clearInterval(wt);d.parentNode.removeChild(d);if(g==='play')S.playDdakji(onFinish);else onFinish()}});
+    else{clearInterval(wt);d.parentNode.removeChild(d);if(g==='play')S.playDdakji(onFinish,o);else onFinish()}});
 };
-S.playDdakji=function(onFinish){
-  const stage={id:'seoul_ddakji',seoul:true,nameKo:'강남역',bg:{img:S.BG['강남역']||'assets/bg-street.webp',pos:'center',tint:'rgba(0,0,0,0)'},
-    npcImg:'assets/npc-hood.png?v=1',props:[],miniGameType:'ddakji',miniGameTitle:'DDAKJI BATTLE',miniGameConfig:{need:3}};
+S.playDdakji=function(onFinish,o){
+  o=Object.assign({},SEOUL_OPT,o||{});
+  const stage={id:'seoul_ddakji',seoul:true,nameKo:'강남역',bg:{img:o.bg||S.BG['강남역']||'assets/bg-street.webp',pos:'center',tint:'rgba(0,0,0,0)'},
+    npcImg:'assets/npc-'+o.npc+'.png?v=1',props:[],miniGameType:'ddakji',miniGameTitle:'DDAKJI BATTLE',miniGameConfig:{need:3,pool:poolOf(o.key,o.n),badge:o.badge}};
   B.miniOnly(stage,onFinish);
 };
 
 /* ---------- 엔진: ddakji (단어 뜻 맞히기 = 던질 힘) ---------- */
 B.games.ddakji=function(ctx){
   const need=ctx.cfg.need||3,reduce=B.reduced&&B.reduced();
-  let flips=0,streak=0,wrong=0,locked=false,cur=null,hint=false,deck=B.shuffle(pool());
+  let flips=0,streak=0,wrong=0,locked=false,cur=null,hint=false,POOL=ctx.cfg.pool||[],deck=B.shuffle(POOL.slice());
   const fb=(m,ok)=>{const f=$('#mg-fb');if(f){f.className=ok?'ok':'bad';f.innerHTML=(ok?'✓ ':'✘ ')+esc(m)}};
   function nextWord(){
-    if(!deck.length)deck=B.shuffle(pool());
+    if(!deck.length)deck=B.shuffle(POOL.slice());
     cur=deck.pop();wrong=0;locked=false;hint=false;
-    const others=B.shuffle(pool().filter(w=>String(w.m).toLowerCase()!==String(cur.m).toLowerCase())).slice(0,2);
+    const others=B.shuffle(POOL.filter(w=>String(w.m).toLowerCase()!==String(cur.m).toLowerCase())).slice(0,2);
     const opts=B.shuffle([cur,...others]);
     ctx.bar(`FLIP ${flips}/${need}`);
     ctx.body.innerHTML=`<div class="mg-ins"><b>HIDDEN MISSION · FLIP ${flips}/${need}</b><div class="mg-en">Pick the meaning to power up your throw!</div></div>
@@ -62,7 +66,7 @@ B.games.ddakji=function(ctx){
       ctx.after(()=>{if(flips>=need)win();else nextWord()},reduce?300:1100)},reduce?100:600);
   }
   function win(){
-    const isNew=S.award('ddakji_king'),it=S.items.ddakji_king;
+    const bk=ctx.cfg.badge||'ddakji_king',isNew=S.award(bk),it=S.items[bk];
     ctx.bar('WIN!');
     ctx.body.innerHTML=`<div class="pk-final"><div class="dd-opp done">${Array.from({length:need},()=>`<span class="dd-slot flip">${tile()}</span>`).join('')}</div>
       <div class="pk-done"><div class="pk-msg">You flipped them all! 딱지왕!</div>
@@ -82,4 +86,5 @@ B.games.ddakji=function(ctx){
   });
   nextWord();
 };
+S.hiddenJeju=function(onFinish){S.hidden(onFinish,{npc:'harubang',key:'realjeju',n:5,badge:'jeju_ddakji_king',bg:'assets/bg-jeju.webp'})};
 })();
