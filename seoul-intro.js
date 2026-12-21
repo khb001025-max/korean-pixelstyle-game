@@ -26,7 +26,7 @@ function trBefore(){
 <section class="screen" id="s-sintro">
   <div id="si-bg"></div><div id="si-tint"></div>
   <div id="si-top"><button class="btn small" data-si="exit" aria-label="Back to the Seoul map">◀ MAP</button><b id="si-ttl"></b><span id="si-prog"></span></div>
-  <div id="si-scene"><div id="si-npc"><img alt=""></div><div id="si-hero"><img alt=""></div></div>
+  <div id="si-scene"><div id="si-props"></div><div id="si-npc"><img alt=""></div><div id="si-hero"><img alt=""></div></div>
   <div id="si-body"></div>
 </section>`);
 }
@@ -39,6 +39,7 @@ S.intro=function(li){
     const q=s=>document.querySelector(s);
     const sc=q('#s-sintro');sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter');
     q('#si-bg').style.backgroundImage=`url(${S.bg(st.ko)})`;
+    q('#si-props').innerHTML=((S.STOPS[li]&&S.STOPS[li].props)||[]).map(p=>`<img src="${B.icon(p)}" alt="" class="pp">`).join('');
     q('#si-npc img').src='assets/npc-'+st.npc+'.png?v=4';
     q('#si-ttl').textContent='STOP '+String(li+1).padStart(2,'0');
     q('#si-prog').textContent=(li+1)+'/'+MODES.real.levels.length;

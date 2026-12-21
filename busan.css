@@ -418,3 +418,5 @@
 #s-bz.big #bz-npc{animation:bzNpcIn 1.6s linear 5s both}
 #s-bz.big .bz-intro{animation:bzCardIn 1.6s linear 5s both}
 @media (prefers-reduced-motion:reduce){#s-bz.big #bz-top,#s-bz.big #bz-scene::after{animation:none}}
+#s-bz.big #bz-props{animation:bzFade 2s linear 3s both}
+@media (prefers-reduced-motion:reduce){#s-bz.big #bz-props{animation:none}}
