@@ -46,6 +46,7 @@ function cartGame(ctx,market){
   const n=nextRun(ctx.stage.id),order=n===0?cfg.orders[0]:B.pick(cfg.orders.filter((_,i)=>i!==(runs[ctx.stage.id+'o']||0)));
   runs[ctx.stage.id+'o']=cfg.orders.indexOf(order);
   const need=order,cart={};
+  const known=new Set(),rev=id=>!listen||known.has(id);
   const line=(id,q)=>{const it=byId[id];return {ko:`${it.ko} ${B.ko(q)} ${cfg.counter.ko}`,rom:`${it.rom} ${B.koRom(q)} ${cfg.counter.rom}`,en:`${q} × ${it.en}`}};
   const lines=Object.keys(need).map(id=>line(id,need[id]));
   const sayKo=lines.map(l=>l.ko).join(', ')+' 주세요.';
@@ -53,21 +54,24 @@ function cartGame(ctx,market){
   const sum=Object.keys(need).reduce((a,id)=>a+need[id]*(byId[id].price||0),0);
   ctx.body.innerHTML=`${listen?insBox(market?'Listen to the order. Put exactly that in the cart. Stay within your budget.':'Listen to the order. Put exactly that in the cart.','','')+`<div class="cs-sheet ls"><b>주문 듣기 · LISTEN TO THE ORDER</b><div class="cs-lbtns"><button class="btn navy" data-g="listen">♪ LISTEN</button><button class="btn navy" data-g="slow">♪ SLOW</button></div><div class="hid cs-hintlines">${lines.map(l=>`<div>${esc(l.ko)} <small>${esc(l.rom)}</small> <em>${esc(l.en)}</em></div>`).join('')}</div></div>`:insBox(market?'Buy the seafood on the order sheet. Stay within your budget.':'Buy exactly what the order sheet says.',sayKo,'')+`<div class="cs-sheet"><b>주문서 · ORDER</b>${lines.map(l=>`<div class="cs-l"><span class="k">${esc(l.ko)}</span><i class="hid">${esc(l.rom)}</i><em class="hid">${esc(l.en)}</em></div>`).join('')}</div>`}
    ${market?`<div class="cs-bud"><span>BUDGET <b>${cfg.budget.toLocaleString()}</b></span><span>TOTAL <b id="cs-tot">0</b></span><span>REMAINING <b id="cs-rem">${cfg.budget.toLocaleString()}</b></span></div>`:''}
-   <div class="cs-shelf">${items.map(it=>`<button class="cs-it" data-g="add" data-id="${it.id}" aria-label="Add ${esc(it.en)}">${listen?`<span class="cs-ph">?</span><span class="cs-ic hid">${B.ico(it.id,44)}</span>`:B.ico(it.id,44)}<b>${it.ko}</b><i${listen?' class="hid"':''}>${it.rom}</i>${listen?`<small class="hid cs-en">${esc(it.en)}</small>`:''}${market?`<em>${it.price.toLocaleString()}원</em>`:''}<span class="cs-q" id="q-${it.id}"></span></button>`).join('')}</div>
+   <div class="cs-shelf">${items.map(it=>listen?`<div class="cs-it lc" id="card-${it.id}"><button class="cs-play" data-g="play" data-id="${it.id}" aria-label="Listen to this item">♪</button><span class="cs-ph">?</span><span class="cs-ic">${B.ico(it.id,44)}</span><b>${it.ko}</b><i>${it.rom}</i>${market?`<em>${it.price.toLocaleString()}원</em>`:''}<button class="cs-add" data-g="add" data-id="${it.id}" aria-label="Add to cart">+ ADD</button><span class="cs-q" id="q-${it.id}"></span></div>`:`<button class="cs-it" data-g="add" data-id="${it.id}" aria-label="Add ${esc(it.en)}">${listen?`<span class="cs-ph">?</span><span class="cs-ic hid">${B.ico(it.id,44)}</span>`:B.ico(it.id,44)}<b>${it.ko}</b><i${listen?' class="hid"':''}>${it.rom}</i>${listen?`<small class="hid cs-en">${esc(it.en)}</small>`:''}${market?`<em>${it.price.toLocaleString()}원</em>`:''}<span class="cs-q" id="q-${it.id}"></span></button>`).join('')}</div>
    <div class="cs-cart"><b>장바구니 · CART</b><div id="cs-rows"><span class="cs-empty">Tap items to add them.</span></div></div>
    <div id="mg-fb" aria-live="polite"></div>
    ${bar('<button class="btn small" data-g="check" id="cs-check">CHECK ORDER</button>')}
    <p class="mg-note">${market?esc(cfg.note):'Tap an item to add it. Use − (or tap it in the cart) to remove.'}</p>`;
   function paint(){
+    if(listen)Object.keys(need).forEach(id=>{if((cart[id]||0)===need[id])known.add(id)});
+    if(listen)items.forEach(it=>{const cd=$('#card-'+it.id);if(cd)cd.classList.toggle('rev',known.has(it.id))});
     items.forEach(it=>{const q=cart[it.id]||0,e=$('#q-'+it.id);if(e){e.textContent=q?'×'+q:'';e.parentNode.classList.toggle('has',!!q)}});
     const ids=Object.keys(cart).filter(k=>cart[k]>0);
-    $('#cs-rows').innerHTML=ids.length?ids.map(id=>{const it=byId[id];return `<div class="cs-r"><button class="cs-name" data-g="rem" data-id="${id}">${B.ico(id,28)} ${it.ko}</button><span class="cs-qty">${cart[id]}</span><button class="cs-m" data-g="rem" data-id="${id}" aria-label="Remove one ${esc(it.en)}">−</button><button class="cs-m" data-g="add" data-id="${id}" aria-label="Add one ${esc(it.en)}">+</button></div>`}).join(''):'<span class="cs-empty">Tap items to add them.</span>';
+    $('#cs-rows').innerHTML=ids.length?ids.map(id=>{const it=byId[id];return `<div class="cs-r"><button class="cs-name" data-g="rem" data-id="${id}">${rev(id)?B.ico(id,28)+' '+it.ko:'? ? ?'}</button><span class="cs-qty">${cart[id]}</span><button class="cs-m" data-g="rem" data-id="${id}" aria-label="Remove one ${esc(it.en)}">−</button><button class="cs-m" data-g="add" data-id="${id}" aria-label="Add one ${esc(it.en)}">+</button></div>`}).join(''):'<span class="cs-empty">Tap items to add them.</span>';
     if(market){const t=total();$('#cs-tot').textContent=t.toLocaleString();const r=cfg.budget-t,re=$('#cs-rem');re.textContent=r.toLocaleString();re.parentNode.classList.toggle('over',r<0);$('#cs-tot').parentNode.classList.toggle('over',r<0)}
   }
   wireClicks(ctx,ctx.body,(g,b)=>{
     if(ctx.z.miniDone)return;
     if(g==='listen')hear(sayKo);
     else if(g==='slow')hear(sayKo,true);
+    else if(g==='play')hear(byId[b.dataset.id].ko);
     else if(g==='hint')hintToggle(ctx);
     else if(g==='add'){cart[b.dataset.id]=Math.min(9,(cart[b.dataset.id]||0)+1);fbClear();paint();hear(byId[b.dataset.id].ko)}
     else if(g==='rem'){const id=b.dataset.id;cart[id]=Math.max(0,(cart[id]||0)-1);fbClear();paint()}
