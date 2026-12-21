@@ -11,11 +11,16 @@
 #tut .hand{position:absolute;width:34px;height:48px;pointer-events:none;animation:tuthand .7s ease-in-out infinite alternate;transition:left .35s,top .35s}
 #tut .hand img{width:100%;height:100%;display:block;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 rgba(11,30,74,.45))}
 @keyframes tuthand{from{transform:translateY(0)}to{transform:translateY(-12px)}}
-#tut .box{position:absolute;left:25px;width:400px;background:#fff7e0;box-shadow:0 0 0 4px #0b1e4a;padding:16px 18px 14px;display:flex;flex-direction:column;gap:12px;color:#0b1e4a}
-#tut .box.top{top:64px}#tut .box.bottom{bottom:26px}
-#tut .tt{font-family:var(--f-sans);font-weight:800;font-size:18px;line-height:1.5;word-break:keep-all}
+#tut .box{position:absolute;left:29px;width:392px;background:linear-gradient(#fffdf2,#fff2cf);padding:24px 18px 14px;display:flex;flex-direction:column;gap:12px;color:#0b1e4a;border-radius:0;
+  box-shadow:0 -4px 0 0 #0b1e4a,0 4px 0 0 #0b1e4a,-4px 0 0 0 #0b1e4a,4px 0 0 0 #0b1e4a,0 10px 0 0 #0b1e4a,inset 0 4px 0 0 #fff,inset 0 -5px 0 0 #ecd08c,inset 4px 0 0 0 #fffdf2,inset -4px 0 0 0 #f0d9a0}
+#tut .box::after{content:"KOREAN GUIDE";position:absolute;left:14px;top:-17px;font-family:var(--f-en);font-size:9px;letter-spacing:1px;color:#fff;background:#ff7a00;padding:6px 10px 5px;text-shadow:1px 1px 0 #0b1e4a;
+  box-shadow:0 -3px 0 0 #0b1e4a,0 3px 0 0 #0b1e4a,-3px 0 0 0 #0b1e4a,3px 0 0 0 #0b1e4a,inset 0 3px 0 0 #ffa347,inset 0 -3px 0 0 #c85a00}
+#tut .tt{font-family:var(--f-sans);font-weight:800;font-size:18px;line-height:1.55;word-break:keep-all;text-shadow:1px 1px 0 rgba(255,255,255,.8)}
+#tut .tt b{color:#d8570a}
+#tut .dots{font-family:var(--f-en);font-size:9px;color:#6b7390;letter-spacing:1px}
+#tut .row{border-top:3px dotted #d9bd7a;padding-top:10px}
+#tut .box.top{top:84px}#tut .box.bottom{bottom:26px}
 #tut .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#tut .dots{font-family:var(--f-en);font-size:9px;color:#6b7390}
 #tut .skip{background:none;border:0;color:#6b7390;font-family:var(--f-sans);font-weight:800;font-size:14px;text-decoration:underline;cursor:pointer}
 #tut .btn{font-size:12px;padding:10px 16px}
 `;
