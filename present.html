@@ -107,6 +107,15 @@ h1,h2,h3,p{margin:0}
 .lc .meter i{position:absolute;left:0;top:0;bottom:0;background:var(--or);width:0;transition:width 1.6s steps(16)}
 .lc .tag{display:block;font-size:14px;color:#5a3b22;margin-top:6px;text-align:center}
 .trip{display:flex;gap:34px;margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:6px}
+.col{display:flex;flex-direction:column;gap:11px}
+.lbl2{font-size:26px;font-weight:700;color:#fff;padding:8px 18px;border:5px solid var(--navy);width:max-content;box-shadow:5px 5px 0 rgba(11,30,74,.35)}
+.lbl2.up{background:#2f8f4e}.lbl2.fix{background:var(--or)}
+.ef{display:flex;align-items:center;gap:18px;padding:9px 20px}
+.ef em{font-style:normal;font-size:44px}
+.ef h3{font-size:26px}
+.ef p{font-size:18px;line-height:1.4;margin-top:2px}
+.ef.fx{background:#fff7e3}
 .phones{display:flex;gap:22px;flex:none}
 .phones figure{margin:0;width:210px;text-align:center}
 .pf{width:210px;height:420px;border:6px solid var(--navy);border-radius:16px;overflow:hidden;background:#000;box-shadow:6px 6px 0 rgba(11,30,74,.35)}
@@ -247,13 +256,22 @@ h1,h2,h3,p{margin:0}
   </div>
 </section>
 
-<!-- 5 learned -->
-<section class="slide" id="s5" data-sec="4 · 배운 점" data-time="25">
-  <h2 class="title">만들면서 배운 것</h2>
-  <div class="learn">
-    <div class="box lc" data-s="1"><div class="ic">🎯</div><h3>하나를 끝까지</h3><p>기능을 넓히기보다 여행 미션을 먼저 완성하고, 나머지 모드를 붙였어요.</p></div>
-    <div class="box lc" data-s="2"><div class="ic">🔍</div><h3>AI 결과는 검수 필수</h3><p>AI가 쓴 문장은 틀릴 수 있어요. 원어민 검수 전 상태라는 걸 표시하고 있어요.</p></div>
-    <div class="box lc" data-s="3"><div class="ic">🎨</div><h3>디자인은 AI와 함께</h3><p>핀터레스트·게티이미지 등에서 분위기를 참고하고, ChatGPT로 도트 스타일 그림을 제작했어요.</p></div>
+<!-- 5 effects & improvements -->
+<section class="slide" id="s5" data-sec="4 · 기대효과·개선점" data-time="25">
+  <h2 class="title">기대 효과 &amp; 개선점</h2>
+  <div class="two">
+    <div class="col">
+      <div class="lbl2 up" data-s="1">기대 효과</div>
+      <div class="box ef" data-s="1"><em>🎒</em><div><h3>학습자</h3><p>여행 상황 표현을 장면과 함께 기억하고,<br>링크 한 번으로 부담 없이 입문해요</p></div></div>
+      <div class="box ef" data-s="2"><em>🏫</em><div><h3>교육 현장</h3><p>수업 도입·복습 도구,<br>지역(제주·부산) 문화 소개 자료</p></div></div>
+      <div class="box ef" data-s="3"><em>🗺️</em><div><h3>지역 · 관광</h3><p>게임 속 여행지로 소개되어<br>방문 전 관심과 기대를 만들어요</p></div></div>
+    </div>
+    <div class="col">
+      <div class="lbl2 fix" data-s="4">개선점</div>
+      <div class="box ef fx" data-s="4"><em>✅</em><div><h3>표현 검수</h3><p>제주어·부산 사투리·여행 문장을<br>원어민이 검수해서 정확도 높이기</p></div></div>
+      <div class="box ef fx" data-s="5"><em>🔁</em><div><h3>복습 기능 강화</h3><p>틀린 표현을 간격 반복으로 다시 출제,<br>듣기·말하기 확장</p></div></div>
+      <div class="box ef fx" data-s="6"><em>☁️</em><div><h3>콘텐츠 · 저장 확장</h3><p>전주·경주 등 새 도시 오픈,<br>계정 저장으로 기록 유실 막기</p></div></div>
+    </div>
   </div>
 </section>
 
