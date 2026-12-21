@@ -427,3 +427,4 @@
 #s-bz.big #bz-npc,#s-bz.big #bz-hero{bottom:0}
 #s-bz.big #bz-props{bottom:6px}
 #s-bz.big #bz-body{padding-top:0}
+#s-bz.big #bz-body{padding:3px 14px 0;overflow:hidden}

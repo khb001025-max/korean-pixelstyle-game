@@ -106,3 +106,4 @@
 #si-npc,#si-hero{bottom:0}
 #si-props{bottom:6px}
 #si-body{padding-top:0}
+#si-body{padding:3px 14px 0;overflow:hidden}
