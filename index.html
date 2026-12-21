@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <link rel="stylesheet" href="hangul.css?v=97">
 <link rel="stylesheet" href="maker.css?v=2">
-<link rel="stylesheet" href="street.css?v=25">
+<link rel="stylesheet" href="street.css?v=27">
 <link rel="stylesheet" href="home.css?v=10">
 <style>
 :root{
@@ -629,6 +629,7 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
     <div id="grade"></div>
     <div id="stats"></div>
     <div id="newb"></div>
+    <div id="pstar"></div>
     <div id="rbtns">
       <button class="btn" data-act="retry">RETRY</button>
       <button class="btn navy" data-act="levels">LEVELS</button>
@@ -1245,12 +1246,13 @@ function unlocked(modeId){return DEV?99:(+ls('kq.unlock.'+modeId)||0)}
 const hiKey=(m,l)=>`kq.hi.${m}.${l}`;
 function buildLevels(){
   const m=MODES[curMode],L=$('#levellist'),u=unlocked(curMode);L.innerHTML='';
+  $('#s-level .h2').textContent='레벨 선택 · ★ '+MODES[curMode].levels.filter((_,i)=>ls('kq.star.'+curMode+'.'+i)).length+'/'+MODES[curMode].levels.length;
   m.levels.forEach((lv,i)=>{
-    const open=i<=u,best=+ls(hiKey(curMode,i))||0;
+    const open=i<=u,best=+ls(hiKey(curMode,i))||0,got=!!ls('kq.star.'+curMode+'.'+i);
     const b=document.createElement('button');b.className='card-i'+(open?'':' locked');b.style.animationDelay=i*100+'ms';
     b.setAttribute('aria-label',`${lv.badge[0]} ${lv.badge[1]} ${lv.name}`+(open?'':' locked'));
     b.innerHTML=`<div class="badge" style="background:${lv.color}"><small>${lv.badge[0]}</small><b>${lv.badge[1]}</b></div>
-      <div class="mt"><div class="lve">${lv.en}</div><div class="lvn">${lv.name}</div><div class="star">${'★'.repeat(lv.stars)}<span class="off">${'★'.repeat(5-lv.stars)}</span></div>${best?`<div class="best">BEST ${best}</div>`:''}</div>
+      <div class="mt"><div class="lve">${lv.en}</div><div class="lvn">${lv.name}</div><div class="star">${'★'.repeat(lv.stars)}<span class="off">${'★'.repeat(5-lv.stars)}</span></div>${best?`<div class="best">BEST ${best}</div>`:''}</div>${got?'<span class="pstar" title="Perfect">★</span>':''}
       ${open?'<div class="arrow">▶</div>':'<div class="lock">LOCK</div>'}`;
     b.onclick=()=>{if(open)startGame(i)};L.appendChild(b)});
 }
@@ -1553,6 +1555,7 @@ function showResult(clear){
   const prevCombo=+ls('kq.maxcombo')||0;if(g.maxCombo>prevCombo)ls('kq.maxcombo',g.maxCombo);
   if(clear)ls('kq.unlock.'+g.mode,Math.max(+ls('kq.unlock.'+g.mode)||0,g.li+1));
   const gk=`kq.grade.${g.mode}.${g.li}`,oldG=ls(gk);if(!oldG||'CBAS'.indexOf(grade)>'CBAS'.indexOf(oldG))ls(gk,grade);
+  const perfect=clear&&g.total>0&&g.correct>=g.total,sk=`kq.star.${g.mode}.${g.li}`,hadStar=!!ls(sk);if(perfect)ls(sk,'1');
   g.res={clear};
   go('result',()=>{
     const r=$('#rtitle');r.textContent=clear?'CLEAR!':'GAME OVER';r.className=clear?'clear':'over';
@@ -1561,6 +1564,7 @@ function showResult(clear){
     $('#stats').innerHTML=[['MODE',m.name],['LEVEL',`${g.lv.badge[0]} ${g.lv.badge[1]} · ${g.lv.name}`],['WORDS',`${g.correct}/${g.total}`],['ACCURACY',acc+'%'],
       ['SCORE',g.score],['HEARTS',`${g.lives}/${LIVES}`],['BEST',Math.max(prev,g.score)],['MAX COMBO',g.maxCombo]].map(([a,b])=>`<div><span>${a}</span><span>${esc(b)}</span></div>`).join('');
     $('#newb').textContent=isNew&&g.score>0?'★ NEW HIGH SCORE ★':'';
+    const ps=$('#pstar');ps.className=perfect?(hadStar?'again':'new'):(clear?'hint':'');ps.innerHTML=perfect?(hadStar?'<i>★</i> PERFECT AGAIN!':'<i>★</i> PERFECT! STAR COLLECTED!'):(clear?'Get every word right to earn a <i>★</i>':'');
   });
 }
 function toLevels(){MODES[curMode].travel?go('map',buildMap):go('level',buildLevels)}
@@ -1577,15 +1581,15 @@ function buildMap(){
   const m=MODES[curMode],u=unlocked(curMode),R=$('#route');R.innerHTML='';R.classList.toggle('dense',m.levels.length>6);R.classList.toggle('many',m.levels.length>10);
   let done=0;
   m.levels.forEach((lv,i)=>{
-    const g=ls(`kq.grade.${curMode}.${i}`),cleared=i<(+ls('kq.unlock.'+curMode)||0),open=i<=u;if(cleared)done++;
+    const got=!!ls('kq.star.'+curMode+'.'+i),g=ls(`kq.grade.${curMode}.${i}`),cleared=i<(+ls('kq.unlock.'+curMode)||0),open=i<=u;if(cleared)done++;
     const row=document.createElement('div');row.className='st';
     row.innerHTML=`<div class="node ${cleared?'done':open?'':'lock'}">${cleared?(g||'✓'):i+1}</div>`;
     const b=document.createElement('button');b.className='card-i'+(open?'':' locked');b.style.animationDelay=i*100+'ms';
     b.setAttribute('aria-label',`${lv.place} ${lv.en}`+(open?'':' locked'));
-    b.innerHTML=`<div class="sic"><img src="${window.stationIcon?stationIcon(lv.name):''}" alt=""></div><div class="mt"><div class="lve">${esc(lv.en)}</div><div class="lvn">${esc(lv.name)} · ${esc(lv.place)}</div></div>${open?'<div class="arrow">▶</div>':'<div class="lock">LOCK</div>'}`;
+    b.innerHTML=`<div class="sic"><img src="${window.stationIcon?stationIcon(lv.name):''}" alt=""></div><div class="mt"><div class="lve">${esc(lv.en)}</div><div class="lvn">${esc(lv.name)} · ${esc(lv.place)}</div></div>${got?'<span class="pstar" title="Perfect">★</span>':''}${open?'<div class="arrow">▶</div>':'<div class="lock">LOCK</div>'}`;
     b.onclick=()=>{if(open)startTalk(i)};row.appendChild(b);R.appendChild(row)});
   $('#mapsub').textContent=m.routeTitle;
-  $('#stampc').textContent=`PASSPORT STAMPS ${done}/${m.levels.length}`;
+  $('#stampc').textContent=`PASSPORT STAMPS ${done}/${m.levels.length}  ·  ★ ${m.levels.filter((_,i)=>ls('kq.star.'+curMode+'.'+i)).length}`;
   $('#maptitle').textContent='MISSION MAP';
 }
 let T=null;
