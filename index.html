@@ -77,7 +77,8 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
 .qcard{margin-top:6px;width:240px;height:170px;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;
   box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 8px 0 0 var(--navy)}
 #qk{font-family:var(--f-hg);font-weight:bold;font-size:88px;line-height:1.1}
-#qk.w{font-size:64px}
+#qk.w{font-size:64px;white-space:nowrap}
+#qk{max-width:100%}
 .lvbox{margin-top:34px;width:340px;background:var(--cream);padding:24px 20px;box-shadow:0 0 0 4px var(--navy);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
 .lvp{font-size:19px;line-height:1.5;color:var(--navy)}
 .lvul{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;font-size:17px;color:var(--navy)}
@@ -1368,6 +1369,7 @@ function nextQ(){
   Q.lock=false;
   $('#qnum').textContent=`${Math.min(Q.done+1,Q.total)}/${Q.total}`;$('#qfill').style.width=Q.done/Q.total*100+'%';
   const qk=$('#qk');qk.textContent=it.k;qk.className=it.t==='s'?'s':(it.k.length>1?'w':'');$('#qs').textContent=it.q||(word?'What does it mean?':'How do you read this?');
+  if(it.t!=='s'){qk.style.fontSize='';const cw=qk.parentElement.clientWidth-24;let fs=parseFloat(getComputedStyle(qk).fontSize);qk.style.whiteSpace='nowrap';while(qk.scrollWidth>cw&&fs>24){fs-=2;qk.style.fontSize=fs+'px'}}else{qk.style.fontSize='';qk.style.whiteSpace=''}
   const ans=it.a!==undefined?it.a:(word?it.h:it.r),pool=it.pool?it.pool.filter(x=>x!==ans):[...new Set(Q.pool.map(x=>word?x.h:x.r))].filter(x=>x!==ans);
   const opts=shuffled([ans,...shuffled(pool).slice(0,3)]);
   const O=$('#qopts');O.innerHTML='';
