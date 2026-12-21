@@ -105,3 +105,4 @@
 #s-talk[data-bg=coex]{background:linear-gradient(rgba(8,10,30,.25),rgba(8,10,30,.08)),url(assets/bg-coex.webp?v=2) center/cover no-repeat,#6a6ab0}
 #s-talk[data-bg=gangnam]{background:linear-gradient(rgba(8,10,30,.25),rgba(8,10,30,.08)),url(assets/bg-gangnam.webp?v=1) center/cover no-repeat,#4a5aa0}
 #s-talk[data-bg=namsan]{background:linear-gradient(rgba(8,10,30,.2),rgba(8,10,30,.05)),url(assets/bg-namsan.webp?v=1) center/cover no-repeat,#4a90d0}
+#s-talk[data-bg=bukchon]{background:linear-gradient(rgba(8,10,30,.15),rgba(8,10,30,.05)),url(assets/bg-bukchon.webp?v=1) center/cover no-repeat,#2a6ad0}

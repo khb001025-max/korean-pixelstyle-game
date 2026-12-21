@@ -12,7 +12,7 @@ const hear=(k,s)=>B.say(k,s);
 Object.assign(S.items,{
   palace_ticket:{ko:'경복궁 입장권',en:'Palace Ticket',icon:'ticket2',place:'Gyeongbokgung Palace',desc:'A ticket to the old royal palace. (Training item: not a real ticket.)',expr:['두 장 주세요.','du jang juseyo.','Two tickets, please.']},
   iced_americano:{ko:'아이스 아메리카노',en:'Iced Americano',icon:'icedcoffee',place:'Itaewon',desc:'Food Dex: espresso with cold water and ice. Say "aiseuro" for iced.',expr:['아이스로 주세요.','aiseuro juseyo.','Iced, please.']},
-  hanok_photo:{ko:'한옥마을 여행 사진',en:'Hanok Village Photo',icon:'photo',place:'Bukchon Hanok Village',desc:'Your photo of a hanok in Bukchon.',bg:'assets/bg-gyeongbok.webp',expr:['한옥 사진을 찍어요.','hanok sajineul jjigeoyo.','Take a photo of a hanok.']},
+  hanok_photo:{ko:'한옥마을 여행 사진',en:'Hanok Village Photo',icon:'photo',place:'Bukchon Hanok Village',desc:'Your photo of a hanok in Bukchon.',bg:'assets/bg-bukchon.webp',expr:['한옥 사진을 찍어요.','hanok sajineul jjigeoyo.','Take a photo of a hanok.']},
   explorer_badge:{ko:'동네 탐험가 배지',en:'Neighborhood Explorer Badge',icon:'badge',place:'Residential Street',desc:'You asked for directions and found the subway station.',expr:['지하철역이 어디예요?','jihacheolyeogi eodiyeyo?','Where is the subway station?']},
   street_food:{ko:'길거리 음식 세트',en:'Street Food Set',icon:'tteokbokki',place:'Gwangjang Market',desc:'Food Dex: gimbap and fish cake from a market stall.',expr:['김밥 두 줄 주세요.','gimbap du jul juseyo.','Two rolls of gimbap, please.']},
   outfit:{ko:'의류 컬렉션',en:'Outfit Collection',icon:'tshirt_b',place:'Dongdaemun',desc:'A blue T-shirt from the fashion district.',expr:['파란색 티셔츠 주세요.','paransaek tisyeocheu juseyo.','A blue T-shirt, please.']},
@@ -184,7 +184,7 @@ B.games.seoulSeq=function(ctx){
 /* ---------- STOP 4~13 데이터 ---------- */
 const O=(id,ko,rom,en,icon,extra)=>Object.assign({id,ko,rom,en,icon},extra||{});
 const reg=(li,d)=>{S.STOPS[li]=d};
-Object.assign(S.BG,{'이태원':'assets/bg-itaewon.webp','북촌 한옥마을':'assets/bg-gyeongbok.webp','주택가':'assets/bg-street.webp','광장시장':'assets/bg-street.webp','동대문':'assets/bg-street.webp','남산':'assets/bg-namsan.webp','코엑스':'assets/bg-coex.webp','강남역':'assets/bg-gangnam.webp','여의도 한강공원':'assets/bg-hangang.webp'});
+Object.assign(S.BG,{'이태원':'assets/bg-itaewon.webp','북촌 한옥마을':'assets/bg-bukchon.webp','주택가':'assets/bg-street.webp','광장시장':'assets/bg-street.webp','동대문':'assets/bg-street.webp','남산':'assets/bg-namsan.webp','코엑스':'assets/bg-coex.webp','강남역':'assets/bg-gangnam.webp','여의도 한강공원':'assets/bg-hangang.webp'});
 
 /* STOP 4 경복궁 */
 reg(3,{title:'TICKET PLEASE',type:'seoulSeq',npc:'guard',props:['ticket2'],cfg:{shelfLabel:'TICKET HOLDER',missions:[
@@ -205,7 +205,7 @@ reg(4,{title:'MY COFFEE ORDER',type:'seoulSeq',npc:'cafe',props:['coffee','juice
 ],final:{icons:['icedcoffee'],msg:'Your coffee is ready!',reward:'iced_americano',word:'맛있게 드세요'}}});
 
 /* STOP 6 북촌 */
-reg(5,{title:'PHOTO WALK',type:'seoulSeq',npc:'clerk',props:['house','flower','tree'],cfg:{shelfLabel:'PHOTO COLLECTION',missions:[
+reg(5,{title:'PHOTO WALK',type:'seoulSeq',npc:'bukchon',props:['house','flower','tree'],cfg:{shelfLabel:'PHOTO COLLECTION',missions:[
   {en:'Pick a hanok, then press the camera.',ko:'한옥 사진을 찍어요.',rom:'hanok sajineul jjigeoyo.',tr:'Take a photo of a hanok.',ok:'hanok',camera:true,add:{photo:true,label:'한옥'},
    options:[O('hanok','한옥','hanok','traditional house','house'),O('flower','꽃','kkot','flowers','flower'),O('tree','나무','namu','tree','tree'),O('sky','하늘','haneul','sky','sky')]},
   {en:'Pick the flowers, then press the camera.',ko:'꽃 사진을 찍어요.',rom:'kkot sajineul jjigeoyo.',tr:'Take a photo of flowers.',ok:'flower',camera:true,add:{photo:true,label:'꽃'},
@@ -277,10 +277,10 @@ reg(12,{title:'HAN RIVER PICNIC',type:'seoulSeq',npc:'friend',props:['bench','tr
 /* NPC 'friend'(여의도): 말할 때(대화 줄 표시·LISTEN) 앞으로 걸어오는 모션 */
 let wt=0;
 function walkTalk(){
-  const im=$('#npcimg');if(!im||typeof T==='undefined'||!T||!/^(friend|gangnam)$/.test(T.st.npc)||screen!=='talk')return;
+  const im=$('#npcimg');if(!im||typeof T==='undefined'||!T||!/^(friend|gangnam|bukchon)$/.test(T.st.npc)||screen!=='talk')return;
   clearInterval(wt);const nk=T.st.npc,base='assets/npc-'+nk+'.png?v=4',F=['assets/npc-'+nk+'-w1.png?v=4',base,'assets/npc-'+nk+'-w2.png?v=4',base];let n=0,t0=Date.now();
   wt=setInterval(()=>{if(T.answered||screen!=='talk'||Date.now()-t0>2400){clearInterval(wt);if(!T.answered)im.src=base;return}im.src=F[n++%4]},170);
 }
 const rt0=window.renderTurn;if(typeof rt0==='function')window.renderTurn=function(){rt0.apply(this,arguments);walkTalk()};
-const sp0=window.speak;if(typeof sp0==='function')window.speak=function(k){const r=sp0.apply(this,arguments);try{if(T&&T.st&&/^(friend|gangnam)$/.test(T.st.npc)&&k===T.st.turns[T.i].npc.ko)walkTalk()}catch(e){}return r};
+const sp0=window.speak;if(typeof sp0==='function')window.speak=function(k){const r=sp0.apply(this,arguments);try{if(T&&T.st&&/^(friend|gangnam|bukchon)$/.test(T.st.npc)&&k===T.st.turns[T.i].npc.ko)walkTalk()}catch(e){}return r};
 })();
