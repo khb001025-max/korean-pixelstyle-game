@@ -28,7 +28,7 @@ B.lastIdx=()=>{const i=B.idx(localStorage.getItem(K.last)||'');if(i>=0)return i;
 B.titles=()=>BUSAN_TITLES.filter(t=>t.stamps?B.stampCount()>=t.stamps:B.starTotal()>=t.stars);
 B.hasMarine=()=>B.hasItem('marine_blue');
 B.hasPalette=()=>B.stampCount()>=7;
-B.settings=()=>Object.assign({hideEn:false,hideRom:false,reduce:false,cutSeen:false},jget(K.set,{}));
+B.settings=()=>Object.assign({hideEn:false,hideRom:false,reduce:false,listenOrder:true,cutSeen:false},jget(K.set,{}));
 B.setSetting=(k,v)=>{const s=B.settings();s[k]=v;jset(K.set,s);applyReduce()};
 B.reduced=()=>B.settings().reduce||(typeof REDUCED!=='undefined'&&REDUCED);
 function applyReduce(){const st=document.getElementById('stage');if(st)st.classList.toggle('bz-reduce',B.reduced())}

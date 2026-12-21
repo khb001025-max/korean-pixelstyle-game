@@ -41,7 +41,8 @@ const DPAD='<div class="dp" aria-label="Move"><button data-d="up" aria-label="Up
 
 /* =============================== CART ENGINE: streetFood + seafoodMarket =============================== */
 function cartGame(ctx,market){
-  const cfg=ctx.cfg,items=cfg.items,byId=Object.fromEntries(items.map(i=>[i.id,i]));
+  const listen=!!B.settings().listenOrder&&B.hasVoice();
+  const cfg=ctx.cfg,items=listen?B.shuffle(cfg.items):cfg.items,byId=Object.fromEntries(items.map(i=>[i.id,i]));
   const n=nextRun(ctx.stage.id),order=n===0?cfg.orders[0]:B.pick(cfg.orders.filter((_,i)=>i!==(runs[ctx.stage.id+'o']||0)));
   runs[ctx.stage.id+'o']=cfg.orders.indexOf(order);
   const need=order,cart={};
@@ -50,10 +51,9 @@ function cartGame(ctx,market){
   const sayKo=lines.map(l=>l.ko).join(', ')+' 주세요.';
   const total=()=>Object.keys(cart).reduce((a,id)=>a+(cart[id]||0)*(byId[id].price||0),0);
   const sum=Object.keys(need).reduce((a,id)=>a+need[id]*(byId[id].price||0),0);
-  ctx.body.innerHTML=`${insBox(market?'Buy the seafood on the order sheet. Stay within your budget.':'Buy exactly what the order sheet says.',sayKo,'')}
-   <div class="cs-sheet"><b>${market?'주문서 · ORDER':'주문서 · ORDER'}</b>${lines.map(l=>`<div class="cs-l"><span class="k">${esc(l.ko)}</span><i class="hid">${esc(l.rom)}</i><em class="hid">${esc(l.en)}</em></div>`).join('')}</div>
+  ctx.body.innerHTML=`${listen?insBox(market?'Listen to the order. Put exactly that in the cart. Stay within your budget.':'Listen to the order. Put exactly that in the cart.','','')+`<div class="cs-sheet ls"><b>주문 듣기 · LISTEN TO THE ORDER</b><div class="cs-lbtns"><button class="btn navy" data-g="listen">♪ LISTEN</button><button class="btn navy" data-g="slow">♪ SLOW</button></div><div class="hid cs-hintlines">${lines.map(l=>`<div>${esc(l.ko)} <small>${esc(l.rom)}</small> <em>${esc(l.en)}</em></div>`).join('')}</div></div>`:insBox(market?'Buy the seafood on the order sheet. Stay within your budget.':'Buy exactly what the order sheet says.',sayKo,'')+`<div class="cs-sheet"><b>주문서 · ORDER</b>${lines.map(l=>`<div class="cs-l"><span class="k">${esc(l.ko)}</span><i class="hid">${esc(l.rom)}</i><em class="hid">${esc(l.en)}</em></div>`).join('')}</div>`}
    ${market?`<div class="cs-bud"><span>BUDGET <b>${cfg.budget.toLocaleString()}</b></span><span>TOTAL <b id="cs-tot">0</b></span><span>REMAINING <b id="cs-rem">${cfg.budget.toLocaleString()}</b></span></div>`:''}
-   <div class="cs-shelf">${items.map(it=>`<button class="cs-it" data-g="add" data-id="${it.id}" aria-label="Add ${esc(it.en)}">${B.ico(it.id==='hotteok'?'hotteok':it.id,44)}<b>${it.ko}</b><i>${it.rom}</i>${market?`<em>${it.price.toLocaleString()}원</em>`:''}<span class="cs-q" id="q-${it.id}"></span></button>`).join('')}</div>
+   <div class="cs-shelf">${items.map(it=>`<button class="cs-it" data-g="add" data-id="${it.id}" aria-label="Add ${esc(it.en)}">${listen?`<span class="cs-ph">?</span><span class="cs-ic hid">${B.ico(it.id,44)}</span>`:B.ico(it.id,44)}<b>${it.ko}</b><i${listen?' class="hid"':''}>${it.rom}</i>${listen?`<small class="hid cs-en">${esc(it.en)}</small>`:''}${market?`<em>${it.price.toLocaleString()}원</em>`:''}<span class="cs-q" id="q-${it.id}"></span></button>`).join('')}</div>
    <div class="cs-cart"><b>장바구니 · CART</b><div id="cs-rows"><span class="cs-empty">Tap items to add them.</span></div></div>
    <div id="mg-fb" aria-live="polite"></div>
    ${bar('<button class="btn small" data-g="check" id="cs-check">CHECK ORDER</button>')}
@@ -67,6 +67,7 @@ function cartGame(ctx,market){
   wireClicks(ctx,ctx.body,(g,b)=>{
     if(ctx.z.miniDone)return;
     if(g==='listen')hear(sayKo);
+    else if(g==='slow')hear(sayKo,true);
     else if(g==='hint')hintToggle(ctx);
     else if(g==='add'){cart[b.dataset.id]=Math.min(9,(cart[b.dataset.id]||0)+1);fbClear();paint();hear(byId[b.dataset.id].ko)}
     else if(g==='rem'){const id=b.dataset.id;cart[id]=Math.max(0,(cart[id]||0)-1);fbClear();paint()}
@@ -76,7 +77,7 @@ function cartGame(ctx,market){
     const probs=[];
     items.forEach(it=>{const h=cart[it.id]||0,w=need[it.id]||0;
       if(w&&h<w)probs.push(h?`You need ${w} × ${it.en} (${line(it.id,w).ko}) but have ${h}.`:`${it.en} (${it.ko}) is missing.`);
-      else if(h>w)probs.push(w?`You have ${h} × ${it.en} but the order says ${w}.`:`${it.en} (${it.ko}) is not on the order sheet.`)});
+      else if(h>w)probs.push(w?`You have ${h} × ${it.en} but the order was ${w}.`:`${it.en} (${it.ko}) is not in the order you heard.`)});
     if(market&&total()>cfg.budget)probs.unshift(`Over budget! ${total().toLocaleString()} > ${cfg.budget.toLocaleString()} won.`);
     if(probs.length){ctx.miss(lines[0]&&{ko:lines[0].ko+' 주세요.',rom:lines[0].rom+' juseyo.',en:lines[0].en});fb(probs[0],false);setHeroFx('bad');ctx.after(()=>setHeroFx(''),1500);return}
     if(!market){fb('Perfect order! 맛있겠다!',true);hear('맛있겠다');ctx.done();return}
@@ -101,6 +102,7 @@ function cartGame(ctx,market){
       }
     });
   }
+  if(listen)ctx.body.classList.add('listen');
   ctx.body.insertAdjacentHTML('afterbegin',`<div class="mg-hero"><img id="mg-hero" src="${B.heroSrc('')}" alt=""></div>`);
   paint();ctx.bar('ORDER');setTimeout(()=>hear(sayKo),400);
 }

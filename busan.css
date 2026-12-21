@@ -391,3 +391,10 @@
 .bv-det b{font-family:var(--f-hg);font-size:15px;display:block}.bv-det em{font-style:normal;font-size:12px;font-weight:800;color:#2b3a6a;display:block}.bv-det small{font-size:10px;color:#6b7390;font-weight:700}.bv-det p{font-size:11px;font-weight:600;margin:4px 0;line-height:1.35}
 .bv-ex{background:#fff;padding:4px 6px;box-shadow:0 0 0 2px var(--navy)}.bv-ex b{font-size:13px}.bv-ex i{display:block;font-style:normal;font-size:10px;color:var(--orange-d);font-weight:700}.bv-ex span{font-size:10px;font-weight:700}
 .bv-tt{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}.bv-tt span{background:#2b4a9a;color:#ffd23f;font-family:var(--f-sans);font-size:10px;font-weight:800;padding:2px 6px}.bv-tt .no{background:#e9eaf2;color:#8a90a2}
+
+/* ---------- listen-only shop orders ---------- */
+.cs-sheet.ls{text-align:center}.cs-lbtns{display:flex;gap:8px;justify-content:center;margin:6px 0}.cs-lbtns .btn{flex:1;min-width:0}
+.cs-hintlines{font-size:13px;font-weight:800;text-align:left;line-height:1.5}.cs-hintlines small{color:var(--orange-d)}.cs-hintlines em{font-style:normal;color:#2b3a6a}
+.cs-ph{font-family:var(--f-en);font-size:26px;color:#9aa4b8;height:44px;line-height:44px;display:block}
+.cs-ic.hid{display:none!important}.hint .cs-ic.hid.show{display:block!important}.hint .cs-ph{display:none}
+.cs-en{font-size:10px;font-weight:700;color:#2b3a6a}

@@ -85,6 +85,7 @@ B.settingsModal=function(){
   B.modal(`<h3>BUSAN SETTINGS</h3>
     ${row('hideEn','HIDE ENGLISH','Hide English meanings until you press HINT.')}
     ${row('hideRom','HIDE ROMANIZATION','Hide romanization until you press HINT.')}
+    ${row('listenOrder','LISTEN-ONLY ORDERS','Shop games: hear the order, no written sheet or pictures. Needs a Korean voice.')}
     ${row('reduce','REDUCE MOTION','Fewer animations and no screen shake.')}
     <button class="set-row" data-bz="introbtn"><span><b>REPLAY INTRO</b><small>Watch the train cutscene again.</small></span><em>▶</em></button>
     <div class="bi-btns"><button class="btn navy" data-bz="mclose">CLOSE</button></div>`,'set');
