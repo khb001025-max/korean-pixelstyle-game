@@ -184,7 +184,7 @@ B.games.seoulSeq=function(ctx){
 /* ---------- STOP 4~13 데이터 ---------- */
 const O=(id,ko,rom,en,icon,extra)=>Object.assign({id,ko,rom,en,icon},extra||{});
 const reg=(li,d)=>{S.STOPS[li]=d};
-Object.assign(S.BG,{'이태원':'assets/bg-itaewon.webp','북촌 한옥마을':'assets/bg-gyeongbok.webp','주택가':'assets/bg-street.webp','광장시장':'assets/bg-street.webp','동대문':'assets/bg-street.webp','남산':'assets/bg-street.webp','코엑스':'assets/bg-street.webp','강남역':'assets/bg-street.webp','여의도 한강공원':'assets/bg-hangang.webp'});
+Object.assign(S.BG,{'이태원':'assets/bg-itaewon.webp','북촌 한옥마을':'assets/bg-gyeongbok.webp','주택가':'assets/bg-street.webp','광장시장':'assets/bg-street.webp','동대문':'assets/bg-street.webp','남산':'assets/bg-street.webp','코엑스':'assets/bg-coex.webp','강남역':'assets/bg-street.webp','여의도 한강공원':'assets/bg-hangang.webp'});
 
 /* STOP 4 경복궁 */
 reg(3,{title:'TICKET PLEASE',type:'seoulSeq',npc:'guard',props:['ticket2'],cfg:{shelfLabel:'TICKET HOLDER',missions:[
