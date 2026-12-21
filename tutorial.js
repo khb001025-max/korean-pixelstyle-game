@@ -32,7 +32,7 @@
 
   const STEPS=[
     {s:'home',pos:'top',t:'Welcome! 🎉<br>Let\'s have a fun day in Korea!'},
-    {s:'home',pos:'top',t:'This is the home where we\'ll stay.<br>You can collect all kinds of items to decorate your home.',target:'#home-room'},
+    {s:'home',pos:'top',t:'This is the home where we\'ll stay.<br>You can swap in different interior packs to restyle your home.',target:'#home-room'},
     {s:'home',pos:'top',t:'There are lots of features at the bottom right.<br>In <b>STUDY</b> mode, you can play all kinds of Korean games.',target:'[data-act=hstudy]',hand:'left',go:()=>go('skill',buildSkill),goS:'skill'},
     {s:'skill',pos:'bottom',t:'Enjoy Korean games that fit your level!',target:'#skilllist .sk:nth-child(-n+3)',span:'#skilllist .sk:nth-child(1)|#skilllist .sk:nth-child(3)',hand:'in'},
     {s:'skill',pos:'bottom',t:'In <b>TRAVEL MODE</b>, you\'ll learn everyday travel conversation.<br>Explore the many cities of Korea!',target:'#skilllist .sk:nth-child(4)',hand:'in',go:()=>go('home',homeEnter),goS:'home'},

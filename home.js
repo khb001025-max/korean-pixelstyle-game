@@ -10,7 +10,7 @@
     [[438,640],[520,600],[598,640],[598,725],[520,748],[438,712]],        // night stand
     [[1075,880],[1130,866],[1196,884],[1196,926],[1135,937],[1078,920]]   // suitcase: only its footprint blocks, so you can walk behind it
   ];
-  const CASE={x:1072,y:709,w:121,h:210,base:905};   // suitcase cut-out (home-suitcase.png), drawn over the hero when the hero is behind it
+  let CASE={x:1072,y:709,w:121,h:210,base:905};   // suitcase cut-out (home-suitcase.png), drawn over the hero when the hero is behind it
   function inPoly(p,pts){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];
     if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
   const walkable=(x,y)=>inPoly([x,y],FLOOR)&&!BLOCK.some(b=>inPoly([x,y],b));
@@ -25,7 +25,7 @@
   stg.insertAdjacentHTML('afterend',`
   <section class="screen" id="s-home">
     <div id="home-tag" aria-label="Current region">SEOUL</div>
-    <div id="home-room"><img id="home-roomimg" src="assets/home-room.png?v=2" alt="Your room"><div id="home-deco"></div><div id="home-hero"><img id="home-heroimg" alt=""></div><img id="home-case" src="assets/home-suitcase.png?v=2" alt=""></div>
+    <div id="home-room"><img id="home-roomimg" src="assets/home-room.png?v=2" alt="Your room"><div id="home-hero"><img id="home-heroimg" alt=""></div><img id="home-case" src="assets/home-suitcase.png?v=2" alt=""></div>
     <div id="home-msg"><b>WELCOME HOME</b><span>오늘도 한국어 공부해요!</span></div>
     <nav id="home-menu" aria-label="Home menu">
       <button class="hm" data-act="hmap"><i><img src="assets/pin.png?v=2" alt=""></i><span>MAP</span></button>
@@ -81,7 +81,7 @@
   window.__homeSet=(a,b)=>{if(walkable(a,b)){x=a;y=b;tgt=null;place()}return walkable(a,b)};
   window.homeEnter=function(){
     $('#home-tag').textContent={korea:'SEOUL',jeju:'JEJU',busan:'BUSAN'}[ver]||'SEOUL';
-    cur='';keys.clear();tgt=null;last=0;renderDeco();
+    cur='';keys.clear();tgt=null;last=0;applyRoom();
     if(!walkable(x,y)){x=760;y=870}
     frame(FR[dir].s);
     setTimeout(()=>{place()},0);
@@ -97,29 +97,39 @@
   addEventListener('keyup',e=>{const d=KEY[e.key];if(d)keys.delete(d)});
   addEventListener('blur',()=>keys.clear());
 
-  /* ---- decor: wall frames (hung from the bag) ---- */
-  const DK=()=>{try{return JSON.parse(localStorage.getItem('kq.deco'))||{}}catch(e){return{}}};
-  const DS=o=>localStorage.setItem('kq.deco',JSON.stringify(o));
-  const FRAMES=[[1,585,215,104,0],[2,688,198,104,0],[3,826,262,92,1]];   // [sprite, left, top, width (room px), flipX]
-  function renderDeco(){
-    const L=$('#home-deco');if(!L)return;
-    L.innerHTML=DK().frames?FRAMES.map(([n,x,y,w,fl])=>`<img src="assets/deco-frame${n}.png?v=1" alt="" style="left:${x/IW*100}%;top:${y/IH*100}%;width:${w/IW*100}%${fl?';transform:scaleX(-1)':''}">`).join(''):'';
+  /* ---- interior packs: each pack swaps the room picture (assets/room-N.png) and its suitcase cut-out ---- */
+  const ROOMS=[
+    {n:'MODERN BLACK',ko:'모던 블랙',c:['#ece4de','#3a3a40','#8d8a94','#bcbcc4'],cs:[1062,746,134,144,890]},
+    {n:'MODERN GALLERY',ko:'모던 갤러리',c:['#eee6df','#45454b','#a49ea6','#4f9a4a'],cs:[1058,744,134,148,892]},
+    {n:'ROSE PRINCESS',ko:'로즈 프린세스',c:['#f6c3cf','#e3c070','#f3e3d5','#d9879b'],cs:[1062,750,134,146,896]},
+    {n:'PINK BOW',ko:'핑크 리본',c:['#f7c6d2','#fbeee0','#f5e6da','#e58aa5'],cs:[1060,744,132,144,888]},
+    {n:'PASTEL DREAM',ko:'파스텔 드림',c:['#cfe7d6','#f5d9b8','#e6efd8','#b9a3dc'],cs:[1062,750,134,144,894]},
+    {n:'PASTEL DUCK',ko:'파스텔 덕',c:['#cfe7d6','#f5d9b8','#f2dcdc','#f3a8c3'],cs:[1074,750,134,144,894]},
+    {n:'FOREST STUDY',ko:'포레스트 스터디',c:['#a9b595','#8a5a3a','#d99a63','#7d9a76'],cs:[1062,754,134,142,896]},
+    {n:'COZY CABIN',ko:'코지 캐빈',c:['#aebb9b','#8a5a3a','#d79b66','#d97a55'],cs:[1066,756,132,140,896]},
+    {n:'HANOK CLASSIC',ko:'한옥 클래식',c:['#efe0c8','#7a4a2a','#b8774a','#3c3f66'],cs:[1098,752,132,142,894]},
+    {n:'HANOK LIGHT',ko:'한옥 라이트',c:['#f1e3cc','#d4a77a','#e3b98d','#8da584'],cs:[1096,752,134,142,894]}];
+  const CASE0={x:1072,y:709,w:121,h:210,base:905};
+  const roomIdx=()=>Math.min(ROOMS.length,Math.max(0,+localStorage.getItem('kq.room')||0));
+  function applyRoom(){
+    const i=roomIdx(),ri=$('#home-roomimg'),ci=$('#home-case');if(!ri)return;
+    ri.src=i?`assets/room-${i}.png?v=1`:'assets/home-room.png?v=2';
+    ci.src=i?`assets/case-${i}.png?v=1`:'assets/home-suitcase.png?v=2';
+    if(i){const c=ROOMS[i-1].cs;CASE={x:c[0],y:c[1],w:c[2],h:c[3],base:c[4]}}else CASE=Object.assign({},CASE0);
+    place();
   }
-  /* ---- bag ---- */
   const BW=835,BH=1247,SC=[87,261,433,607],SW=[142,141,142,141],SR=[368,543,718,894],SH=[141,142,141,143];
-  const DECO=[['frames','WALL FRAMES','액자 세트','Three cozy frames for your walls.'],
-    ['hangplant','HANGING PLANT','행잉 플랜트','Greenery that hangs from a shelf.'],['plant-tall','TALL PLANT','큰 화분','A big leafy plant in a cream pot.'],
-    ['plant-mini','MINI PLANT','미니 화분','A tiny plant in an orange pot.'],['lamp','FLOOR LAMP','스탠드','A warm light for late-night study.'],['books2','BOOK STACK','책 더미','Books piled up and ready to read.'],['rug','ROUND RUG','러그','A soft green rug for the floor.']];
   const ITEMS=[{id:'passport',n:'PASSPORT',d:'여권 · Stamps from every city you visit.',img:'it-passport.png'},{id:'review',n:'REVIEW NOTE',d:'복습 노트 · Words you missed.',img:'it-review.png'},
-    ...DECO.map(([id,n,ko,en])=>({id,n,d:ko+' · '+en,img:'it-'+id+'.png',deco:1}))];
+    ...ROOMS.map((r,i)=>({id:'pack'+(i+1),n:r.n,d:r.ko+' 인테리어 팩 · Interior pack',img:'it-pack-'+(i+1)+'.png',pack:i+1}))];
   let bagSel='passport';
   function bagInfo(id){
     const it=ITEMS.find(i=>i.id===id)||ITEMS[0];let h=`<div class="bi-h"><img src="assets/${it.img}?v=1" alt=""><div><b>${it.n}</b><span>${it.d}</span></div></div><div class="bi-b">`;
     if(it.id==='passport'){
       [['SEOUL · 서울','real'],['JEJU · 제주','realjeju'],['BUSAN · 부산','realbusan']].forEach(([n,m])=>{const tot=MODES[m].levels.length,got=Math.min(tot,+ls('kq.unlock.'+m)||0);
         h+=`<div class="bag-row"><span>${n}</span><span class="stamps">${Array.from({length:tot},(_,i)=>`<i class="${i<got?'on':''}"></i>`).join('')}</span><em>${got}/${tot}</em></div>`});
-    }else if(it.deco){
-      h+=it.id==='frames'?(DK().frames?'<div class="bag-empty">✔ Hanging on your walls!</div><button class="btn small navy" data-act="decoframes">TAKE DOWN</button>':'<div class="bag-empty">Not hung yet.</div><button class="btn small" data-act="decoframes">HANG ON WALLS</button>'):'<div class="bag-empty">DECOR ITEM · You can place it in your room soon!</div>';
+    }else if(it.pack){
+      const r=ROOMS[it.pack-1],on=roomIdx()===it.pack;
+      h+=`<div class="pk-chips">${r.c.map(c=>'<i style="background:'+c+'"></i>').join('')}</div><div class="bag-empty">${on?'✔ Applied to your room!':'Tap to apply.'}</div>${on?'<button class="btn small navy" data-act="roombasic">BASIC ROOM</button>':''}`;
     }else{
       const l=lsj('kq.review',[]);
       h+=l.length?l.slice(0,40).map(x=>`<div class="rv"><span class="k">${esc(x.k)}</span> <span class="e">${esc(x.en)}</span></div>`).join(''):'<div class="bag-empty">No mistakes yet. Nice!</div>';
@@ -133,7 +143,7 @@
     $('#bag-body').innerHTML=`<div id="bag-info"></div><div id="bag-pack"><img src="assets/bag-ui.png?v=4" alt="">${s}</div>`;
     $('#bag-info').innerHTML=bagInfo(bagSel);
   };
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.slot');if(!b||!b.dataset.slot)return;bagSel=b.dataset.slot;if(bagSel==='frames'&&!DK().frames){DS(Object.assign(DK(),{frames:1}));renderDeco()}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.slot');if(!b||!b.dataset.slot)return;bagSel=b.dataset.slot;{const pk=ITEMS.find(i=>i.id===bagSel);if(pk&&pk.pack&&roomIdx()!==pk.pack){localStorage.setItem('kq.room',String(pk.pack));applyRoom()}}
     document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('sel',s===b));$('#bag-info').innerHTML=bagInfo(bagSel)});
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
@@ -144,6 +154,6 @@
     else if(a==='hhome')go('home',homeEnter);
     else if(a==='hchar'){window.mkReturn='settings';go('make',mkStart)}
     else if(a==='hpro')go('pro',proStart);
-    else if(a==='decoframes'){const k=DK();k.frames=k.frames?0:1;DS(k);renderDeco();$('#bag-info').innerHTML=bagInfo(bagSel)}
+    else if(a==='roombasic'){localStorage.setItem('kq.room','0');applyRoom();$('#bag-info').innerHTML=bagInfo(bagSel)}
   });
 })();
