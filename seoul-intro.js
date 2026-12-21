@@ -48,9 +48,9 @@ S.intro=function(li){
     h.style.transition='none';h.style.left=red?'20px':'-140px';void h.offsetWidth;
     if(!red){
       im.src=B.heroSrc('');
-      let n=0;setTimeout(()=>{h.style.transition='left 1.6s linear 3.5s';h.style.left='20px'},80);
-      tm=setTimeout(()=>{im.src=B.heroWalk('right',0);iv=setInterval(()=>{n++;im.src=B.heroWalk('right',n)},150)},3500);
-      tm2=setTimeout(()=>{clearInterval(iv);iv=null;im.src=B.heroSrc('')},5150);
+      let n=0;setTimeout(()=>{h.style.transition='left 1s linear 1s';h.style.left='20px'},80);
+      tm=setTimeout(()=>{im.src=B.heroWalk('right',0);iv=setInterval(()=>{n++;im.src=B.heroWalk('right',n)},150)},1000);
+      tm2=setTimeout(()=>{clearInterval(iv);iv=null;im.src=B.heroSrc('')},2000);
     }else im.src=B.heroSrc('');
     q('#si-body').innerHTML=`<div class="bz-intro"><div class="in-stop">STOP ${String(li+1).padStart(2,'0')} · ${esc(st.en.toUpperCase())}</div>
       <div class="in-ko">${esc(st.ko)}</div><div class="in-rom">${esc(inf.rom)}</div>
