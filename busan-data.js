@@ -6,9 +6,9 @@
 /* ---------- replaceable art: swap a path here and the game uses it everywhere ---------- */
 const BUSAN_ASSETS={
   /* backgrounds: only bg-busan.webp exists for Busan, so every stop re-uses it with another crop + a flat tint + a pixel prop strip.
-     To add a real background, put the file in assets/ and set img/pos here (e.g. busanStation:{img:'assets/bg-busan-station.webp'}). */
+     To add a real background, put the file in assets/ and set img/pos here (e.g. busanStation:{img:'assets/bg-busan-station.webp?v=2'}). */
   backgrounds:{
-    busanStation:{img:'assets/bg-busan-station.webp',pos:'center',tint:'rgba(0,0,0,0)'},
+    busanStation:{img:'assets/bg-busan-station.webp?v=2',pos:'center',tint:'rgba(0,0,0,0)'},
     nampo:{img:'assets/bg-busan-nampo.webp',pos:'center',tint:'rgba(0,0,0,0)'},
     jagalchi:{img:'assets/bg-busan-jagalchi.webp',pos:'center',tint:'rgba(0,0,0,0)'},
     gamcheon:{img:'assets/bg-busan-gamcheon.webp',pos:'center',tint:'rgba(0,0,0,0)'},

@@ -330,7 +330,7 @@ function phaseDone(){
 /* =================================================== CUTSCENE =================================================== */
 let C=null;
 const CUT=[
-  {t:'After exploring Seoul, you take a train to Busan.',bg:'assets/bg-busan-station.webp',art:'train'},
+  {t:'After exploring Seoul, you take a train to Busan.',bg:'assets/bg-busan-station.webp?v=2',art:'train'},
   {t:'Beautiful beaches, delicious food, and a whole new way of speaking Korean!',bg:'assets/bg-busan-main.webp',art:'food'},
   {t:'Can you explore Busan using Korean?',bg:'assets/bg-busan.webp',art:'hero'}];
 B.startCut=function(){
