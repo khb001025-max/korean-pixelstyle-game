@@ -16,7 +16,7 @@ Object.assign(S.items,{
   explorer_badge:{ko:'동네 탐험가 배지',en:'Neighborhood Explorer Badge',icon:'badge',place:'Residential Street',desc:'You asked for directions and found the subway station.',expr:['지하철역이 어디예요?','jihacheolyeogi eodiyeyo?','Where is the subway station?']},
   street_food:{ko:'길거리 음식 세트',en:'Street Food Set',icon:'tteokbokki',place:'Gwangjang Market',desc:'Food Dex: gimbap and fish cake from a market stall.',expr:['김밥 두 줄 주세요.','gimbap du jul juseyo.','Two rolls of gimbap, please.']},
   outfit:{ko:'의류 컬렉션',en:'Outfit Collection',icon:'tshirt_b',place:'Dongdaemun',desc:'A blue T-shirt from the fashion district.',expr:['파란색 티셔츠 주세요.','paransaek tisyeocheu juseyo.','A blue T-shirt, please.']},
-  tower_photo:{ko:'서울타워 여행 사진',en:'Seoul Tower Photo',icon:'photo',place:'Namsan',desc:'The view of Seoul from the cable car.',bg:'assets/bg.webp',expr:['정말 예뻐요.','jeongmal yeppeoyo.','It is really pretty.']},
+  tower_photo:{ko:'서울타워 여행 사진',en:'Seoul Tower Photo',icon:'photo',place:'Namsan',desc:'The view of Seoul from the cable car.',bg:'assets/bg-namsan.webp',expr:['정말 예뻐요.','jeongmal yeppeoyo.','It is really pretty.']},
   bookmark:{ko:'책갈피',en:'Bookmark',icon:'bookmark',place:'COEX Mall',desc:'A bookmark from the library you found.',expr:['도서관이 어디예요?','doseogwani eodiyeyo?','Where is the library?']},
   friend_photo:{ko:'친구와 찍은 여행 사진',en:'Photo with a Friend',icon:'photo',place:'Gangnam Station',desc:'A photo with your new friend.',bg:'assets/bg-gangnam.webp',expr:['10번 출구에서 만나요.','sip beon chulgueseo mannayo.',"Let's meet at exit 10."]},
   picnic_photo:{ko:'한강 피크닉 여행 사진',en:'Han River Picnic Photo',icon:'photo',place:'Yeouido Han River Park',desc:'A sunset picnic with chicken.',bg:'assets/bg-hangang.webp',expr:['또 오고 싶어요!','tto ogo sipeoyo!','I want to come again!']}
@@ -184,7 +184,7 @@ B.games.seoulSeq=function(ctx){
 /* ---------- STOP 4~13 데이터 ---------- */
 const O=(id,ko,rom,en,icon,extra)=>Object.assign({id,ko,rom,en,icon},extra||{});
 const reg=(li,d)=>{S.STOPS[li]=d};
-Object.assign(S.BG,{'이태원':'assets/bg-itaewon.webp','북촌 한옥마을':'assets/bg-gyeongbok.webp','주택가':'assets/bg-street.webp','광장시장':'assets/bg-street.webp','동대문':'assets/bg-street.webp','남산':'assets/bg-street.webp','코엑스':'assets/bg-coex.webp','강남역':'assets/bg-gangnam.webp','여의도 한강공원':'assets/bg-hangang.webp'});
+Object.assign(S.BG,{'이태원':'assets/bg-itaewon.webp','북촌 한옥마을':'assets/bg-gyeongbok.webp','주택가':'assets/bg-street.webp','광장시장':'assets/bg-street.webp','동대문':'assets/bg-street.webp','남산':'assets/bg-namsan.webp','코엑스':'assets/bg-coex.webp','강남역':'assets/bg-gangnam.webp','여의도 한강공원':'assets/bg-hangang.webp'});
 
 /* STOP 4 경복궁 */
 reg(3,{title:'TICKET PLEASE',type:'seoulSeq',npc:'guard',props:['ticket2'],cfg:{shelfLabel:'TICKET HOLDER',missions:[
@@ -236,7 +236,7 @@ reg(9,{title:'CABLE CAR RIDE',type:'seoulSeq',npc:'ranger',props:['cablecar'],cf
    board:'<b>One-way:</b> travel in one direction.<br><b>Round-trip:</b> travel there and back.',
    options:[O('one','편도','pyeondo','one-way','ticket2'),O('round','왕복','wangbok','round-trip','ticket2')]},
   {kind:'tap',en:'Press the button to get on.',ko:'타세요.',rom:'taseyo.',tr:'Please get on.',label:'BOARD · 타요',icon:'cablecar',anim:'cable',okMsg:'Up we go!',sayOk:'타세요',bgAfter:'assets/bg.webp'},
-  {kind:'free',bg:'assets/bg.webp',en:'Enjoy the view! Choose how you feel (no wrong answer).',ko:'서울 전망이 어때요?',rom:'seoul jeonmangi eottaeyo?',tr:'How do you like the view of Seoul?',
+  {kind:'free',bg:'assets/bg-namsan.webp',en:'Enjoy the view! Choose how you feel (no wrong answer).',ko:'서울 전망이 어때요?',rom:'seoul jeonmangi eottaeyo?',tr:'How do you like the view of Seoul?',
    options:[O('pretty','정말 예뻐요','jeongmal yeppeoyo',"It's really pretty.",'sun',{sz:36}),O('nice','정말 좋아요','jeongmal joayo',"It's really nice.",'sun',{sz:36}),O('cool','멋있어요','meosisseoyo',"It's cool.",'sun',{sz:36})]}
 ],final:{icons:['cablecar'],msg:'Seoul looks beautiful from here!',reward:'tower_photo',word:'정말 예뻐요'}}});
 
