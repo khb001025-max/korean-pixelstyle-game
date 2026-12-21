@@ -129,7 +129,7 @@
         h+=`<div class="bag-row"><span>${n}</span><span class="stamps">${Array.from({length:tot},(_,i)=>`<i class="${i<got?'on':''}"></i>`).join('')}</span><em>${got}/${tot}</em></div>`});
     }else if(it.pack){
       const r=ROOMS[it.pack-1],on=roomIdx()===it.pack;
-      h+=`<div class="pk-chips">${r.c.map(c=>'<i style="background:'+c+'"></i>').join('')}</div><div class="bag-empty">${on?'✔ Applied to your room!':'Tap to apply.'}</div>${on?'<button class="btn small navy" data-act="roombasic">BASIC ROOM</button>':''}`;
+      h+=`<div class="pk-row"><img class="pk-prev" src="assets/room-${it.pack}.png?v=2" alt=""><div class="pk-side"><div class="pk-chips">${r.c.map(c=>'<i style="background:'+c+'"></i>').join('')}</div>${on?'<div class="bag-empty">✔ Applied!</div><button class="btn small navy" data-act="roombasic">BASIC ROOM</button>':'<button class="btn small" data-act="roomapply" data-p="'+it.pack+'">APPLY</button>'}</div></div>`;
     }else{
       const l=lsj('kq.review',[]);
       h+=l.length?l.slice(0,40).map(x=>`<div class="rv"><span class="k">${esc(x.k)}</span> <span class="e">${esc(x.en)}</span></div>`).join(''):'<div class="bag-empty">No mistakes yet. Nice!</div>';
@@ -143,7 +143,7 @@
     $('#bag-body').innerHTML=`<div id="bag-info"></div><div id="bag-pack"><img src="assets/bag-ui.png?v=4" alt="">${s}</div>`;
     $('#bag-info').innerHTML=bagInfo(bagSel);
   };
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.slot');if(!b||!b.dataset.slot)return;bagSel=b.dataset.slot;{const pk=ITEMS.find(i=>i.id===bagSel);if(pk&&pk.pack&&roomIdx()!==pk.pack){localStorage.setItem('kq.room',String(pk.pack));applyRoom()}}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.slot');if(!b||!b.dataset.slot)return;bagSel=b.dataset.slot;
     document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('sel',s===b));$('#bag-info').innerHTML=bagInfo(bagSel)});
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
@@ -154,6 +154,7 @@
     else if(a==='hhome')go('home',homeEnter);
     else if(a==='hchar'){window.mkReturn='settings';go('make',mkStart)}
     else if(a==='hpro')go('pro',proStart);
-    else if(a==='roombasic'){localStorage.setItem('kq.room','0');applyRoom();$('#bag-info').innerHTML=bagInfo(bagSel)}
+    else if(a==='roomapply'){localStorage.setItem('kq.room',b.dataset.p);applyRoom();go('home',homeEnter)}
+    else if(a==='roombasic'){localStorage.setItem('kq.room','0');applyRoom();go('home',homeEnter)}
   });
 })();

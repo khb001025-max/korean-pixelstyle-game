@@ -92,3 +92,4 @@
 .rv .e{color:#4f7195}
 #bag-pack{height:478px;margin-top:14px}
 .pk-chips{display:flex;gap:6px;margin-bottom:6px}.pk-chips i{width:20px;height:20px;box-shadow:0 0 0 3px var(--navy)}
+.pk-row{display:flex;gap:10px;align-items:center}.pk-prev{width:104px;height:69px;object-fit:fill;image-rendering:pixelated;box-shadow:0 0 0 3px var(--navy);background:#cfe0f5;flex:none}.pk-side{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.pk-side .pk-chips{margin:0}.pk-side .bag-empty{font-size:12px}
