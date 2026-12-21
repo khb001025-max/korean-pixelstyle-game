@@ -78,6 +78,10 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
   box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 8px 0 0 var(--navy)}
 #qk{font-family:var(--f-hg);font-weight:bold;font-size:88px;line-height:1.1}
 #qk.w{font-size:64px}
+.lvbox{margin-top:34px;width:340px;background:var(--cream);padding:24px 20px;box-shadow:0 0 0 4px var(--navy);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.lvp{font-size:19px;line-height:1.5;color:var(--navy)}
+.lvul{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;font-size:17px;color:var(--navy)}
+#qk.s{font-size:30px;line-height:1.35;word-break:keep-all}
 #qs{font-size:13px;color:#33406a}
 .qopts{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:370px;margin-top:26px}
 .qopt{background:var(--cream);border:0;padding:16px 6px;font-family:var(--f-hg);font-weight:bold;font-size:20px;color:var(--navy);cursor:pointer;
@@ -491,6 +495,18 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
     <div class="sklist" id="skilllist"></div>
     <button class="skt" data-act="lvtest">Not sure? Take a quick level test.</button>
     <button class="btn back" data-act="skillback">◀ BACK</button>
+  </section>
+
+  <!-- LEVEL TEST INTRO (shown after the prologue) -->
+  <section class="screen" id="s-lvt">
+    <h1 class="skh">LEVEL TEST</h1>
+    <div class="sksub">레벨 테스트</div>
+    <div class="lvbox">
+      <p class="lvp">Let's find the best starting point for you.</p>
+      <ul class="lvul"><li><b>10</b> quick questions</li><li>Reading · Words · Sentences</li><li>About <b>2 minutes</b>, no pressure!</li></ul>
+      <button class="btn" data-act="lvstart">START TEST ▶</button>
+      <button class="btn navy" data-act="lvskip">SKIP FOR NOW</button>
+    </div>
   </section>
 
   <!-- HANGUL QUEST -->
@@ -1292,7 +1308,7 @@ function proNext(){
 }
 function proEnd(){
   if(!PRO)return;PRO.timers.forEach(clearTimeout);clearInterval(PRO.typing);PRO=null;
-  ls('kq.made','1');go('home',homeEnter);
+  ls('kq.made','1');ls('kq.lvt')?go('home',homeEnter):go('lvt');
 }
 function selBack(){pathIds().length===1?go('skill',buildSkill):go('mode',buildModes)}
 function buildSkill(){
@@ -1343,7 +1359,7 @@ function renderLearn(){
 function shuffled(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])}
 function startQuiz(stage,test){
   const items=test?stage.items:shuffled(stage.items).slice(0,8);
-  Q={stage,test,queue:items.map(x=>({...x})),total:items.length,done:0,right:0,retried:new Set(),lock:false,pool:stage.pool||stage.items};
+  Q={stage,test,tally:{},queue:items.map(x=>({...x})),total:items.length,done:0,right:0,retried:new Set(),lock:false,pool:stage.pool||stage.items};
   go('quiz',()=>{$('#qres').classList.remove('on');nextQ()});
 }
 function nextQ(){
@@ -1351,8 +1367,8 @@ function nextQ(){
   const it=Q.queue[0],word=Q.stage.word&&!Q.test;
   Q.lock=false;
   $('#qnum').textContent=`${Math.min(Q.done+1,Q.total)}/${Q.total}`;$('#qfill').style.width=Q.done/Q.total*100+'%';
-  const qk=$('#qk');qk.textContent=it.k;qk.className=(it.k.length>1?'w':'');$('#qs').textContent=word?'What does it mean?':'How do you read this?';
-  const ans=word?it.h:it.r,pool=[...new Set(Q.pool.map(x=>word?x.h:x.r))].filter(x=>x!==ans);
+  const qk=$('#qk');qk.textContent=it.k;qk.className=it.t==='s'?'s':(it.k.length>1?'w':'');$('#qs').textContent=it.q||(word?'What does it mean?':'How do you read this?');
+  const ans=it.a!==undefined?it.a:(word?it.h:it.r),pool=it.pool?it.pool.filter(x=>x!==ans):[...new Set(Q.pool.map(x=>word?x.h:x.r))].filter(x=>x!==ans);
   const opts=shuffled([ans,...shuffled(pool).slice(0,3)]);
   const O=$('#qopts');O.innerHTML='';
   opts.forEach((o,i)=>{const b=document.createElement('button');b.className='qopt';b.textContent=o;b.dataset.v=o;b.onclick=()=>answerQ(b,ans,it);O.appendChild(b)});
@@ -1362,7 +1378,7 @@ function answerQ(b,ans,it){
   if(Q.lock)return;Q.lock=true;const good=b.dataset.v===ans;
   $$('#qopts .qopt').forEach(x=>{x.disabled=true;if(x.dataset.v===ans)x.classList.add('ok')});
   Q.queue.shift();
-  if(good){Q.right++;Q.done++;avSet('#qav','ok',true);$('#qbub').textContent=Q.test?'Nice! 좋아요!':'Great job! 잘했어요!';speak(it.k)}
+  if(good){Q.right++;if(it.t)Q.tally[it.t]=(Q.tally[it.t]||0)+1;Q.done++;avSet('#qav','ok',true);$('#qbub').textContent=Q.test?'Nice! 좋아요!':'Great job! 잘했어요!';speak(it.k)}
   else{
     b.classList.add('near');avSet('#qav','ok',true);
     if(Q.test){Q.done++;$('#qbub').textContent=`That one was "${ans}". Keep going!`}
@@ -1375,10 +1391,13 @@ function finishQuiz(){
   $('#qfill').style.width='100%';$('#qrb').innerHTML='';avSet('#qav','shine',true);
   const box=$('#qres');box.classList.add('on');
   if(Q.test){
-    const rec=Q.right>=5?'beginner':'hangul';
+    const T=Q.tally,r=T.r||0,m=T.m||0,s=T.s||0;
+    const rec=r<4?'hangul':m<2?'beginner':s<2?'elem':'travel';
+    const REC={hangul:['ABSOLUTE BEGINNER',"Let's start with the Korean alphabet."],beginner:['BEGINNER','You can read Hangul! Next: words and phrases.'],elem:['ELEMENTARY · A1–A2','You know your words! Next: build sentences.'],travel:['TRAVEL MODE','Great Korean! Try real missions around Korea.']};
+    ls('kq.lvt',rec);
     $('#qrt').textContent=`${Q.right} / ${Q.total}`;
-    $('#qrm').innerHTML=rec==='beginner'?'You can read Hangul!<br>We recommend <b>BEGINNER</b>.':'Let\'s start with the Korean alphabet.<br>We recommend <b>ABSOLUTE BEGINNER</b>.';
-    resBtn('START HERE ▶',()=>{rec==='hangul'?go('hq',window.buildHQ):startPath('beginner')});
+    $('#qrm').innerHTML=`Reading ${r}/5 · Words ${m}/3 · Sentences ${s}/2<br>We recommend <b>${REC[rec][0]}</b>.<br>${REC[rec][1]}`;
+    resBtn('START HERE ▶',()=>{rec==='hangul'?go('hq',window.buildHQ):rec==='elem'?go('hq',window.buildEL):startPath(rec)});
     resBtn('CHOOSE MYSELF',()=>go('skill',buildSkill),'navy');
   }else{
     const d=hgDone();d[Q.stage.id]=1;ls('kq.hg',JSON.stringify(d));
@@ -1390,7 +1409,15 @@ function finishQuiz(){
     resBtn('STAGE LIST',()=>go('hangul',buildHangul),'navy');
   }
 }
-const TEST_ITEMS=['가','노','미','아이','바다','우유'].map(k=>{const f=[...HG_S,...HG_W].find(x=>x[0]===k);return {k,r:f[1],h:f[2],a:f[1]}});
+const TEST_ITEMS=(()=>{
+  const f=k=>[...HG_S,...HG_W].find(x=>x[0]===k);
+  const rd=k=>({k,r:f(k)[1],h:f(k)[2],a:f(k)[1],t:'r'});
+  const mean=(k,a,pool)=>({k,t:'m',q:'What does it mean?',a,pool});
+  const sen=(k,a,pool)=>({k,t:'s',q:'What does it mean?',a,pool});
+  return [rd('가'),rd('노'),rd('미'),rd('아이'),rd('바다'),
+    mean('우유','milk',['water','tree','hat','school']),mean('학교','school',['hospital','milk','sea','friend']),mean('감사합니다','thank you',['sorry','hello','goodbye','please']),
+    sen('저는 학생이에요.','I am a student.',['I am a teacher.','I like students.','Where is the school?']),sen('이거 얼마예요?','How much is this?',['What is this?','Where is this?','Do you like this?'])];
+})();
 function startTest(){startQuiz({id:'test',name:'LEVEL TEST',items:TEST_ITEMS,pool:[...HG_S,...HG_W].map(x=>({k:x[0],r:x[1],h:x[2]}))},true)}
 document.addEventListener('keydown',e=>{if(screen==='quiz'&&Q&&!Q.lock&&/^[1-4]$/.test(e.key)){const b=$$('#qopts .qopt')[+e.key-1];b&&b.click()}});
 
@@ -1682,13 +1709,14 @@ document.addEventListener('click',e=>{
   else if(a==='prnext')proNext();
   else if(a==='prskip')proEnd();
   else if(a==='skillback')go('home',homeEnter)
-  else if(a==='lvtest')startTest()
+  else if(a==='lvtest'||a==='lvstart')startTest()
+  else if(a==='lvskip'){ls('kq.lvt','skip');go('home',homeEnter)}
   else if(a==='hgback')go('skill',buildSkill)
   else if(a==='lrnprev'){if(HI>0){HI--;renderLearn()}}
   else if(a==='lrnnext'){if(HI<HS.items.length-1){HI++;renderLearn()}else startQuiz(HS)}
   else if(a==='lrnlisten')speak(HS.items[HI].k)
   else if(a==='lrnback')go('hangul',buildHangul)
-  else if(a==='qquit')Q&&Q.test?go('skill',buildSkill):go('hangul',buildHangul)
+  else if(a==='qquit')Q&&Q.test?go('home',homeEnter):go('hangul',buildHangul)
   else if(a==='charback'||a==='mkback'){const r=window.mkReturn;window.mkReturn=null;go(r?'settings':'title')}
   else if(a==='mkdone')mkDone();
   else if(a==='mkrand')mkRandom();
