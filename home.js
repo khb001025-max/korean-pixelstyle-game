@@ -47,6 +47,7 @@
     <div id="set-body">
       <button class="hm wide" data-act="hchar"><i>🧑</i><span>CHANGE CHARACTER</span></button>
       <button class="hm wide" data-act="hpro"><i>🎬</i><span>REPLAY PROLOGUE</span></button>
+      <button class="hm wide" data-act="htut"><i>📖</i><span>REPLAY TUTORIAL</span></button>
     </div>
     <button class="btn back" data-act="hhome">◀ BACK</button>
   </section>`);
