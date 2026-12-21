@@ -8,7 +8,6 @@
   const BLOCK=[
     [[585,610],[800,540],[1055,620],[1050,700],[850,785],[600,705]],      // bed
     [[438,640],[520,600],[598,640],[598,725],[520,748],[438,712]],        // night stand
-    [[1285,730],[1350,700],[1420,740],[1405,800],[1350,815],[1290,790]],  // plant pot
     [[1075,880],[1130,866],[1196,884],[1196,926],[1135,937],[1078,920]]   // suitcase: only its footprint blocks, so you can walk behind it
   ];
   const CASE={x:1072,y:709,w:121,h:210,base:905};   // suitcase cut-out (home-suitcase.png), drawn over the hero when the hero is behind it
@@ -26,7 +25,7 @@
   stg.insertAdjacentHTML('afterend',`
   <section class="screen" id="s-home">
     <div id="home-tag" aria-label="Current region">SEOUL</div>
-    <div id="home-room"><img id="home-roomimg" src="assets/home-room.png?v=1" alt="Your room"><div id="home-hero"><img id="home-heroimg" alt=""></div><img id="home-case" src="assets/home-suitcase.png?v=1" alt=""></div>
+    <div id="home-room"><img id="home-roomimg" src="assets/home-room.png?v=2" alt="Your room"><div id="home-hero"><img id="home-heroimg" alt=""></div><img id="home-case" src="assets/home-suitcase.png?v=2" alt=""></div>
     <div id="home-msg"><b>WELCOME HOME</b><span>오늘도 한국어 공부해요!</span></div>
     <nav id="home-menu" aria-label="Home menu">
       <button class="hm" data-act="hmap"><i><img src="assets/pin.png?v=2" alt=""></i><span>MAP</span></button>
@@ -100,13 +99,19 @@
 
   /* ---- bag ---- */
   const BW=835,BH=1247,SC=[87,261,433,607],SW=[142,141,142,141],SR=[368,543,718,894],SH=[141,142,141,143];
-  const ITEMS=[{id:'passport',n:'PASSPORT',d:'여권 · Stamps from every city you visit.',img:'it-passport.png'},{id:'review',n:'REVIEW NOTE',d:'복습 노트 · Words you missed.',img:'it-review.png'}];
+  const DECO=[['frame1','WALL FRAME A','액자 A','A cozy frame for your wall.'],['frame2','WALL FRAME B','액자 B','A cozy frame for your wall.'],['frame3','WALL FRAME C','액자 C','A cozy frame for your wall.'],
+    ['books1','STANDING BOOKS','책','A few favorite books.'],['hangplant','HANGING PLANT','행잉 플랜트','Greenery that hangs from a shelf.'],['plant-tall','TALL PLANT','큰 화분','A big leafy plant in a cream pot.'],
+    ['plant-mini','MINI PLANT','미니 화분','A tiny plant in an orange pot.'],['lamp','FLOOR LAMP','스탠드','A warm light for late-night study.'],['books2','BOOK STACK','책 더미','Books piled up and ready to read.'],['rug','ROUND RUG','러그','A soft green rug for the floor.']];
+  const ITEMS=[{id:'passport',n:'PASSPORT',d:'여권 · Stamps from every city you visit.',img:'it-passport.png'},{id:'review',n:'REVIEW NOTE',d:'복습 노트 · Words you missed.',img:'it-review.png'},
+    ...DECO.map(([id,n,ko,en])=>({id,n,d:ko+' · '+en,img:'it-'+id+'.png',deco:1}))];
   let bagSel='passport';
   function bagInfo(id){
     const it=ITEMS.find(i=>i.id===id)||ITEMS[0];let h=`<div class="bi-h"><img src="assets/${it.img}?v=1" alt=""><div><b>${it.n}</b><span>${it.d}</span></div></div><div class="bi-b">`;
     if(it.id==='passport'){
       [['SEOUL · 서울','real'],['JEJU · 제주','realjeju'],['BUSAN · 부산','realbusan']].forEach(([n,m])=>{const tot=MODES[m].levels.length,got=Math.min(tot,+ls('kq.unlock.'+m)||0);
         h+=`<div class="bag-row"><span>${n}</span><span class="stamps">${Array.from({length:tot},(_,i)=>`<i class="${i<got?'on':''}"></i>`).join('')}</span><em>${got}/${tot}</em></div>`});
+    }else if(it.deco){
+      h+='<div class="bag-empty">DECOR ITEM · Decorate your home with it soon!</div>';
     }else{
       const l=lsj('kq.review',[]);
       h+=l.length?l.slice(0,40).map(x=>`<div class="rv"><span class="k">${esc(x.k)}</span> <span class="e">${esc(x.en)}</span></div>`).join(''):'<div class="bag-empty">No mistakes yet. Nice!</div>';
