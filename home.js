@@ -47,6 +47,7 @@
       <button class="hm wide" data-act="hchar"><i>🧑</i><span>CHANGE CHARACTER</span></button>
       <button class="hm wide" data-act="hpro"><i>🎬</i><span>REPLAY PROLOGUE</span></button>
       <button class="hm wide" data-act="htut"><i>📖</i><span>REPLAY TUTORIAL</span></button>
+      <button class="hm wide" data-act="hbusan"><i>🚆</i><span>REPLAY BUSAN INTRO</span></button>
     </div>
     <button class="btn back" data-act="hhome">◀ BACK</button>
   </section>`);
@@ -120,13 +121,16 @@
   }
   const BW=835,BH=1247,SC=[87,261,433,607],SW=[142,141,142,141],SR=[368,543,718,894],SH=[141,142,141,143];
   const ITEMS=[{id:'passport',n:'PASSPORT',d:'여권 · Stamps from every city you visit.',img:'it-passport.png'},{id:'review',n:'REVIEW NOTE',d:'복습 노트 · Words you missed.',img:'it-review.png'},
-    ...ROOMS.map((r,i)=>({id:'pack'+(i+1),n:r.n,d:r.ko+' 인테리어 팩 · Interior pack',img:'it-pack-'+(i+1)+'.png',pack:i+1}))];
+    ...ROOMS.map((r,i)=>({id:'pack'+(i+1),n:r.n,d:r.ko+' 인테리어 팩 · Interior pack',img:'it-pack-'+(i+1)+'.png',pack:i+1})),
+    {id:'busan',n:'BUSAN BOX',d:'부산 기념품 · Souvenirs and titles from Busan.',get url(){return window.BUSAN?BUSAN.icon('postcard'):''}}];
+  const isrc=it=>it.url||('assets/'+it.img+'?v=2');
   let bagSel='passport';
   function bagInfo(id){
-    const it=ITEMS.find(i=>i.id===id)||ITEMS[0];let h=`<div class="bi-h"><img src="assets/${it.img}?v=2" alt=""><div><b>${it.n}</b><span>${it.d}</span></div></div><div class="bi-b">`;
+    const it=ITEMS.find(i=>i.id===id)||ITEMS[0];let h=`<div class="bi-h"><img src="${isrc(it)}" alt=""><div><b>${it.n}</b><span>${it.d}</span></div></div><div class="bi-b">`;
     if(it.id==='passport'){
-      [['SEOUL · 서울','real'],['JEJU · 제주','realjeju'],['BUSAN · 부산','realbusan']].forEach(([n,m])=>{const tot=MODES[m].levels.length,got=Math.min(tot,+ls('kq.unlock.'+m)||0);
+      [['SEOUL · 서울','real'],['JEJU · 제주','realjeju'],['BUSAN · 부산','realbusan']].forEach(([n,m])=>{const tot=MODES[m].levels.length,got=m==='realbusan'&&window.BUSAN?BUSAN.stampCount():Math.min(tot,+ls('kq.unlock.'+m)||0);
         h+=`<div class="bag-row"><span>${n}</span><span class="stamps">${Array.from({length:tot},(_,i)=>`<i class="${i<got?'on':''}"></i>`).join('')}</span><em>${got}/${tot}</em></div>`});
+    }else if(it.id==='busan'){h+=window.BUSAN?BUSAN.bagHTML():'';
     }else if(it.pack){
       const r=ROOMS[it.pack-1],on=roomIdx()===it.pack;
       h+=`<div class="pk-row"><img class="pk-prev" src="assets/room-${it.pack}.png?v=3" alt=""><div class="pk-side"><div class="pk-chips">${r.c.map(c=>'<i style="background:'+c+'"></i>').join('')}</div>${on?'<div class="bag-empty">✔ Applied!</div><button class="btn small navy" data-act="roombasic">BASIC ROOM</button>':'<button class="btn small" data-act="roomapply" data-p="'+it.pack+'">APPLY</button>'}</div></div>`;
@@ -139,7 +143,7 @@
   window.buildBag=function(){
     let s='';
     for(let r=0;r<4;r++)for(let c=0;c<4;c++){const idx=r*4+c,it=ITEMS[idx];
-      s+=`<button class="slot${it&&it.id===bagSel?' sel':''}" data-slot="${it?it.id:''}" style="left:${SC[c]/BW*100}%;top:${SR[r]/BH*100}%;width:${SW[c]/BW*100}%;height:${SH[r]/BH*100}%">${it?`<img src="assets/${it.img}?v=2" alt="${it.n}">`:''}</button>`}
+      s+=`<button class="slot${it&&it.id===bagSel?' sel':''}" data-slot="${it?it.id:''}" style="left:${SC[c]/BW*100}%;top:${SR[r]/BH*100}%;width:${SW[c]/BW*100}%;height:${SH[r]/BH*100}%">${it?`<img src="${isrc(it)}" alt="${it.n}">`:''}</button>`}
     $('#bag-body').innerHTML=`<div id="bag-info"></div><div id="bag-pack"><img src="assets/bag-ui.png?v=4" alt="">${s}</div>`;
     $('#bag-info').innerHTML=bagInfo(bagSel);
   };
@@ -154,6 +158,7 @@
     else if(a==='hhome')go('home',homeEnter);
     else if(a==='hchar'){window.mkReturn='settings';go('make',mkStart)}
     else if(a==='hpro')go('pro',proStart);
+    else if(a==='hbusan'&&window.BUSAN)BUSAN.replayCut();
     else if(a==='roomapply'){localStorage.setItem('kq.room',b.dataset.p);applyRoom();go('home',homeEnter)}
     else if(a==='roombasic'){localStorage.setItem('kq.room','0');applyRoom();go('home',homeEnter)}
   });

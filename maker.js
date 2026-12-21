@@ -4,7 +4,8 @@
   const HAIR=[{n:'Dark brown',c:'#4a3530'},{n:'Black',c:'#222026',h:300,s:.045,l:.15},{n:'Brown',c:'#8a5535',h:19,s:.35,l:.30},{n:'Blonde',c:'#d9a84e',h:35,s:.55,l:.53},
     {n:'Red',c:'#a84030',h:9,s:.48,l:.31},{n:'Pink',c:'#e58ca8',h:348,s:.43,l:.60},{n:'Blue',c:'#3a60a0',h:216,s:.40,l:.32},{n:'Silver',c:'#b4b6c0',h:252,s:.056,l:.60}];
   const SKIN=[{n:'Pale',c:'#f7dccf',dh:0,sm:1,k:1},{n:'Light',c:'#f3d0b8',dh:3,sm:1.16,k:.983},{n:'Tan',c:'#e2b08a',dh:8,sm:1.03,k:.855},{n:'Brown',c:'#c98f6a',dh:5,sm:.81,k:.74},{n:'Deep',c:'#8f5a40',dh:-3,sm:.46,k:.555}];
-  const OUT=[{n:'Original',c:'#e9e3d8'},{h:355,c:'#d9475a'},{h:28,c:'#f28a2e'},{h:48,c:'#f2c230'},{h:140,c:'#4fae6a'},{h:205,c:'#3f8fd8'},{h:270,c:'#8a63c9'},{h:328,c:'#ee7fb0'}];
+  const OUT=[{n:'Original',c:'#e9e3d8'},{h:355,c:'#d9475a'},{h:28,c:'#f28a2e'},{h:48,c:'#f2c230'},{h:140,c:'#4fae6a'},{h:205,c:'#3f8fd8'},{h:270,c:'#8a63c9'},{h:328,c:'#ee7fb0'},
+    {n:'Marine Blue',h:214,s:.62,lk:.78,c:'#1d4f9c',b:'marine'},{n:'Sea Teal',h:176,s:.5,lk:.9,c:'#2fb5a8',b:'palette'},{n:'Sand',h:38,s:.45,lk:1.1,c:'#e0c690',b:'palette'}];
   const SKIP=/5sl|5sr|6s0|6s1/;
   const clamp=v=>v<0?0:v>1?1:v;
   function toHsl(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
@@ -14,7 +15,7 @@
     return[(r+m)*255,(g+m)*255,(b+m)*255]}
   /* classify pixels (skin / hair / hair highlight / hair outline / outfit), then recolor each class */
   function tf(d,g,L,W,Hh){
-    const H=HAIR[L.h],S=SKIN[L.s],O=OUT[L.o],N=W*Hh;
+    const H=HAIR[L.h],S=SKIN[L.s],O=L.oc||OUT[L.o],N=W*Hh;
     const hh=new Float32Array(N),ss=new Float32Array(N),ll=new Float32Array(N),cls=new Uint8Array(N),op=new Uint8Array(N);
     for(let p=0;p<N;p++){const i=p*4;if(d[i+3]<8)continue;op[p]=1;const v=toHsl(d[i]/255,d[i+1]/255,d[i+2]/255);hh[p]=v[0];ss[p]=v[1];ll[p]=v[2]}
     /* 1 skin  2 hair  3 outfit  4 male neutral hair (needs check)  */
@@ -50,7 +51,9 @@
       if(c===1){if(S.k!==1)o=toRgb((h+(S.dh||0)+360)%360,clamp(s*(S.sm||1)),clamp(l*(S.k||1),0,.97))}
       else if(c===2){if(H.h!==undefined)o=toRgb(H.h,H.s,clamp(H.l+(l-.2)*.75,.02,.92))}
       else if(c===5){o=toRgb(H.h,Math.min(H.s,.55),clamp(H.l*.38,.03,.3))}
-      else if(c===3&&O.h!==undefined){o=g==='m'?toRgb(O.h,Math.max(s,.4),l):(l>.82&&s<.3?toRgb(O.h,.5,clamp(l*.97)):toRgb(O.h,Math.max(s,.35),l))}
+      else if(c===3&&O.k==='black')o=toRgb(0,.04,clamp(l*.3,.03,.32));
+      else if(c===3&&O.k==='white')o=toRgb(0,0,clamp(.72+l*.28,.78,.98));
+      else if(c===3&&O.h!==undefined){const lk=O.lk||1;o=g==='m'?toRgb(O.h,Math.max(s,O.s||.4),clamp(l*lk)):(l>.82&&s<.3?toRgb(O.h,O.s||.5,clamp(l*.97*lk)):toRgb(O.h,Math.max(s,O.s||.35),clamp(l*lk)))}
       if(o){d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2]}}
   }
   const cache=new Map(),key=v=>{const m=/assets\/((?:hero|emo)-[a-z0-9-]+)\.png/.exec(String(v));return m?m[1]:null};
@@ -80,7 +83,7 @@
   /* ---------- screen ---------- */
   function swatches(id,arr,k){
     const box=document.getElementById(id);box.innerHTML='';
-    arr.forEach((a,i)=>{const b=document.createElement('button');b.className='mk-sw'+(look[k]===i?' on':'');b.style.background=a.c;b.setAttribute('aria-label',a.n||'color '+i);
+    arr.forEach((a,i)=>{if(a.b&&!(window.BUSAN&&((a.b==='marine'&&BUSAN.hasMarine())||(a.b==='palette'&&BUSAN.hasPalette()))))return;const b=document.createElement('button');b.className='mk-sw'+(look[k]===i?' on':'');b.style.background=a.c;b.setAttribute('aria-label',a.n||'color '+i);
       b.onclick=()=>{look[k]=i;swatches(id,arr,k);prev()};box.appendChild(b)});
   }
   let pv=0;
@@ -101,9 +104,11 @@
     const back=window.mkReturn;window.mkReturn=null;
     if(back)go('home',homeEnter);else go('pro',proStart);
   };
-  window.mkRandom=function(){look={h:Math.floor(Math.random()*HAIR.length),s:Math.floor(Math.random()*SKIN.length),o:Math.floor(Math.random()*OUT.length)};mkStart()};
+  window.mkRandom=function(){look={h:Math.floor(Math.random()*HAIR.length),s:Math.floor(Math.random()*SKIN.length),o:(()=>{const ok=OUT.map((a,i)=>i).filter(i=>!OUT[i].b);return ok[Math.floor(Math.random()*ok.length)]})()};mkStart()};
   if(!isDef(look))apply();
   window.kqLook=()=>look;
+  window.kqRecolor=recolor;window.kqOutfitIndex=k=>OUT.findIndex(o=>o.b===k);
+  window.kqSetLook=async p=>{look=Object.assign({},look,p);localStorage.setItem('kq.look',JSON.stringify(look));await apply()};
 })();
 (function(){
   const gbtn=()=>{const g=localStorage.getItem('kq.hero')==='m'?'m':'f';document.getElementById('mk-gf').classList.toggle('navy',g!=='f');document.getElementById('mk-gm').classList.toggle('navy',g!=='m')};
