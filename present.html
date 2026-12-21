@@ -46,6 +46,9 @@ h1,h2,h3,p{margin:0}
 #s0 .sub{font-size:28px;margin-top:32px;background:var(--or);color:#fff;display:inline-block;padding:14px 28px;border:5px solid var(--navy);box-shadow:8px 8px 0 rgba(11,30,74,.35)}
 #s0 .by{margin-top:26px;font-size:20px}
 .press{font-family:var(--en);font-size:16px;margin-top:40px;animation:blink 1s steps(2) infinite}
+#duo{position:absolute;left:0;right:0;bottom:-8px;display:flex;justify-content:center;gap:0;z-index:3;pointer-events:none}
+#duo{gap:70px}
+#duo img{height:128px;width:auto;margin:0;animation:none;image-rendering:pixelated;display:block}
 #fall{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #fall span{position:absolute;top:-70px;font-family:var(--ko);font-weight:700;color:#fff;text-shadow:3px 3px 0 var(--navy),-1px -1px 0 var(--navy),1px -1px 0 var(--navy),-1px 1px 0 var(--navy);white-space:nowrap;opacity:0;animation:fallj linear infinite}
 @keyframes fallj{0%{transform:translateY(0) rotate(-6deg);opacity:0}8%{opacity:1}50%{transform:translateY(330px) rotate(6deg)}92%{opacity:1}100%{transform:translateY(700px) rotate(-4deg);opacity:0}}
@@ -156,6 +159,7 @@ h1,h2,h3,p{margin:0}
 <!-- 0 cover -->
 <section class="slide" id="s0" data-sec="START" data-time="0">
   <div id="fall"></div>
+  <div id="duo"><img id="dm" src="assets/hero-m-0.png" alt=""><img id="df" src="assets/hero-f-0.png" alt=""></div>
   <img src="assets/logo.png" alt="K-ADVENTURE">
   <div class="sub" data-s="1">한국을 여행하며 배우는 도트 한국어 게임</div>
   <div class="by" data-s="2">고혜림</div>
@@ -372,6 +376,13 @@ words.forEach((w,i)=>{const s=document.createElement('span');s.textContent=w;
   const big=w.length>1;
   s.style.cssText=`left:${lefts[i]}px;font-size:${big?40:54}px;animation-duration:${8+((i*7)%5)}s;animation-delay:${-(i*1.1)}s`;
   box.appendChild(s)});
+})();
+</script>
+<script>
+/* cover: the two main characters walk toward the viewer on the green line */
+(()=>{
+const m=document.getElementById('dm'),f=document.getElementById('df'),W=[1,0,2,0];let i=0;
+setInterval(()=>{if(!document.getElementById('s0').classList.contains('on'))return;i=(i+1)%4;m.src='assets/hero-m-'+W[i]+'.png';f.src='assets/hero-f-'+W[(i+2)%4]+'.png'},170);
 })();
 </script>
 </body>
