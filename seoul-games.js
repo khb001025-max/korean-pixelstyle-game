@@ -126,4 +126,34 @@ S.bagHTML=function(){
   return h;
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ssv]');if(!b||!b.classList.contains('on'))return;sel=b.dataset.ssv;const bb=document.querySelector('#bag-info .bi-b');if(bb)bb.innerHTML=S.bagHTML()});
+/* ---------- grammar chunk popup (talk screen): tap an answer -> see what each piece means ---------- */
+const GR={
+ '안녕하세요':[['안녕','hello / peace'],['하세요','polite ending']],
+ '감사합니다':[['감사','thanks'],['합니다','formal "do"']],
+ '안녕히 가세요':[['안녕히','safely, in peace'],['가세요','please go']],
+ '교통카드 주세요':[['교통카드','transport card'],['주세요','please give me']],
+ '물 주세요':[['물','water'],['주세요','please give me']],
+ '커피 주세요':[['커피','coffee'],['주세요','please give me']],
+ '만 원이요':[['만','10,000'],['원','won'],['이요','it is (polite)']],
+ '천 원이요':[['천','1,000'],['원','won'],['이요','it is (polite)']],
+ '오천 원이요':[['오천','5,000'],['원','won'],['이요','it is (polite)']],
+ '두 명이에요':[['두','two'],['명','people (counter)'],['이에요','it is / we are']],
+ '세 명이에요':[['세','three'],['명','people (counter)'],['이에요','it is / we are']],
+ '한 명이에요':[['한','one'],['명','people (counter)'],['이에요','it is']],
+ '비빔밥 하나 주세요':[['비빔밥','bibimbap'],['하나','one'],['주세요','please give me']],
+ '비빔밥 먹었어요':[['비빔밥','bibimbap'],['먹었어요','ate']],
+ '비빔밥 어디예요':[['비빔밥','bibimbap'],['어디예요','where is it?']],
+ '안 맵게 해 주세요':[['안','not'],['맵게','spicy'],['해 주세요','please do (for me)']],
+ '맵게 해 주세요':[['맵게','spicy'],['해 주세요','please do (for me)']],
+ '많이 주세요':[['많이','a lot'],['주세요','please give me']]
+};
+const norm=k=>String(k).replace(/[?!.,]/g,'').trim();
+S.gramClose=()=>{const o=$('#gram');if(o)o.remove()};
+S.gram=function(k,en,ok){
+  S.gramClose();const rows=GR[norm(k)];if(!rows)return;
+  const d=document.createElement('div');d.id='gram';d.className=ok?'ok':'bad';
+  d.innerHTML=`<b class="gt">${esc(k)}</b><small>${esc(en)}</small><div class="gr">${rows.map(r=>`<span><i>${esc(r[0])}</i> = ${esc(r[1])}</span>`).join('')}</div><button class="btn small" id="gram-x">OK</button>`;
+  $('#s-talk').appendChild(d);$('#gram-x').onclick=S.gramClose;
+};
+
 })();
