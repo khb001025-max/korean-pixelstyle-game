@@ -56,7 +56,7 @@
   function frame(n){const k=HK()+n;if(k!==cur){cur=k;himg().src='assets/hero-'+HK()+'-'+n+'.png?v=6'}}
   function place(){
     const S=scale();hero().style.transform=`translate(${(x*S-hero().offsetWidth/2).toFixed(1)}px,${(y*S-hero().offsetHeight).toFixed(1)}px)`;
-    const c=$('#home-case');c.style.cssText=`left:${CASE.x*S}px;top:${CASE.y*S}px;width:${CASE.w*S}px;height:${CASE.h*S}px;z-index:3`;
+    const c=$('#home-case');c.style.cssText=`left:${CASE.x*S}px;top:${CASE.y*S}px;width:${CASE.w*S}px;height:${CASE.h*S}px;z-index:${y<CASE.base?3:1}`;
   }
   function move(dx,dy){
     if(walkable(x+dx,y+dy)){x+=dx;y+=dy;return}
