@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;background:#06122e;overflow:hidden;font-family:va
 /* slides */
 .slide{position:absolute;inset:54px 0 30px;padding:34px 60px 20px;display:none;z-index:5}
 .slide.on{display:block}
-[data-s]{opacity:0;transform:translateY(24px) scale(.96);transition:opacity .45s,transform .45s}
+[data-s]{opacity:0;transform:translateY(24px) scale(.9);transition:opacity .3s,transform .4s cubic-bezier(.34,1.7,.64,1)}
 [data-s].in{opacity:1;transform:none}
 h1,h2,h3,p{margin:0}
 #s1b .title{font-size:36px}
@@ -65,7 +65,7 @@ h1,h2,h3,p{margin:0}
 .bars{position:absolute;left:22px;right:22px;bottom:88px;height:200px;display:flex;align-items:flex-end;gap:16px}
 .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
 .bar .v{font-family:var(--en);font-size:11px;margin-bottom:6px;white-space:nowrap}
-.bar .col{width:100%;height:0;background:repeating-linear-gradient(#ff9a3d 0 8px,#ff7a00 8px 16px);border:4px solid var(--navy);transition:height 1.6s steps(16)}
+.bar .col{width:100%;height:0;background:repeating-linear-gradient(#ff9a3d 0 8px,#ff7a00 8px 16px);border:4px solid var(--navy);transition:height .6s steps(8)}
 .bar .y{position:absolute;bottom:-34px;font-size:15px}
 .bar{position:relative}
 .note{position:absolute;left:22px;bottom:12px;font-size:14px;color:#5a3b22}
@@ -116,7 +116,7 @@ h1,h2,h3,p{margin:0}
 .lc h3{font-size:27px;text-align:center;margin:10px 0}
 .lc p{font-size:22px;line-height:1.55}
 .lc .meter{display:block;height:22px;border:4px solid var(--navy);background:#fff;margin-top:14px;position:relative}
-.lc .meter i{position:absolute;left:0;top:0;bottom:0;background:var(--or);width:0;transition:width 1.6s steps(16)}
+.lc .meter i{position:absolute;left:0;top:0;bottom:0;background:var(--or);width:0;transition:width .6s steps(8)}
 .lc .tag{display:block;font-size:14px;color:#5a3b22;margin-top:6px;text-align:center}
 .trip{display:flex;gap:34px;margin-top:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:6px}
@@ -466,7 +466,7 @@ timed.forEach(t=>{const d=document.createElement('div');d.className='seg';d.styl
 let si=0,st=0,t0=0,tick=null,clockOn=true;
 const maxStep=s=>Math.max(+s.dataset.steps||0,...[...s.querySelectorAll('[data-s]')].map(e=>+e.dataset.s));
 function fmtN(v,f){return f==='m'?v.toFixed(2)+'M':Math.round(v).toLocaleString('en-US')}
-function countUp(el){const to=+el.dataset.count,f=el.dataset.fmt,t=performance.now();cancelAnimationFrame(el._r);const run=n=>{const p=Math.min(1,(n-t)/1500);el.textContent=fmtN(to*(1-Math.pow(1-p,3)),f);if(p<1)el._r=requestAnimationFrame(run)};el._r=requestAnimationFrame(run)}
+function countUp(el){const to=+el.dataset.count,f=el.dataset.fmt,t=performance.now();cancelAnimationFrame(el._r);const run=n=>{const p=Math.min(1,(n-t)/600);el.textContent=fmtN(to*(1-Math.pow(1-p,3)),f);if(p<1)el._r=requestAnimationFrame(run)};el._r=requestAnimationFrame(run)}
 function reveal(el,on){
   el.classList.toggle('in',on);
   el.querySelectorAll('[data-count]').forEach(c=>{if(on)countUp(c);else c.textContent=fmtN(0,c.dataset.fmt)});
@@ -499,7 +499,7 @@ function play(){demoTok++;demoRunning=false;
   const s=slides[si],n=maxStep(s);
   const custom=(s.dataset.delays||'').split(',').filter(Boolean).map(Number);
   const gap=+s.dataset.gap||1400,first=+s.dataset.first||700;
-  for(let i=1;i<=n;i++){const at=custom.length?custom[i-1]:first+(i-1)*gap;timers.push(setTimeout(()=>{st=i;render()},at))}
+  const span=n>1?420/(n-1):0;for(let i=1;i<=n;i++){const at=custom.length?Math.min(custom[i-1],420):40+(i-1)*span;timers.push(setTimeout(()=>{st=i;render()},at))}
 }
 function go(d){
   const k=si+d;if(k<0||k>=slides.length)return;
