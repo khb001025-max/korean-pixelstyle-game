@@ -172,3 +172,8 @@
 #s-talk.tx-noen #bubble .en,#s-talk.tx-noen .ch .e{display:none}
 .pk-opts.list .pk-o{min-height:0!important;height:auto!important;padding:10px 8px!important}
 .tx-road,.tx-line,.tx-busbar,.tx-dir,.tx-body,.tx-npc{width:100%;box-sizing:border-box}
+/* 제주 자전거: 배경 이미지 + 가운데 제자리 라이더(프레임 애니메이션) */
+.tx-road.tx-cyc{height:330px;max-width:420px;margin:4px auto;background:#3aa0e8 url(assets/bg-jeju-cycle.webp) center 70%/cover no-repeat;image-rendering:pixelated}
+.tx-cyc .tx-rider{left:50%;bottom:6px;transform:translateX(-50%);width:104px;height:auto;transition:none;image-rendering:pixelated}
+.tx-cyc .tx-rider.pump{filter:brightness(1.12)}
+.tx-cyc .tx-lm{right:6px;top:6px}.tx-cyc .tx-wx{left:6px;top:6px;text-shadow:0 0 3px #fff}

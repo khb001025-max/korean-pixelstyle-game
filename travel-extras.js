@@ -59,21 +59,46 @@ K.stops={
 /* ride: coastal cycling. Pick LEFT / STRAIGHT / RIGHT in order. A wrong choice never crashes: you choose again at the same fork. */
 let rd={i:0};
 K.ride={
- html(m){rd={i:0};return `<div class="tx-road" id="tx-road"><i class="tx-sky"></i><i class="tx-sea"></i><i class="tx-rock"></i><i class="tx-way"></i>
-   <span class="tx-lm">${(m.lm||[]).map(x=>`<em>${B.ico(x,38)}</em>`).join('')}</span><span class="tx-wx">${m.wx||''}</span><span class="tx-rider" id="tx-rider">${B.ico('j_bike',54)}</span></div>
+ html(m){rd={i:0};return `<div class="tx-road tx-cyc" id="tx-road">
+   <span class="tx-lm">${(m.lm||[]).map(x=>`<em>${B.ico(x,38)}</em>`).join('')}</span><span class="tx-wx">${m.wx||''}</span><img class="tx-rider" id="tx-rider" alt="" src="assets/jeju-bike-sheet.webp" style="visibility:hidden"></div>
   <div class="pk-bud" id="tx-rp"></div>
   <div class="tx-dir"><button class="btn" data-g="rd" data-id="l" aria-label="left">◀</button><button class="btn" data-g="rd" data-id="s" aria-label="straight">▲</button><button class="btn" data-g="rd" data-id="r" aria-label="right">▶</button></div>`},
- mount(m){draw(m)},
+ mount(m){draw(m);rideAnim()},
  click(g,b,api,m){
   if(g!=='rd'||api.locked())return;const id=b.dataset.id;
   if(id!==m.seq[rd.i]){api.miss(null,'Not that way. Listen again. You can choose again at this fork.');return}
-  rd.i++;const r=$('#tx-rider');if(r){r.className='tx-rider go-'+id;setTimeout(()=>{if(r)r.className='tx-rider'},600)}
+  rd.i++;const r=$('#tx-rider');if(r){r.classList.add('pump');setTimeout(()=>{if(r)r.classList.remove('pump')},400)}
   const road=$('#tx-road');if(road){road.classList.remove('mv');void road.offsetWidth;road.classList.add('mv')}
   draw(m);api.hear(id==='l'?'왼쪽':id==='r'?'오른쪽':'직진');
   if(rd.i>=m.seq.length)api.ok('Nice riding! '+m.tr,m.sayOk||m.ko);else api.fb('Good! Now the next fork.',true);
  },
  hint(m,on,api){api.fb(on?m.hint:'',true)}
 };
+/* 자전거 모션: 스프라이트 시트(assets/jeju-bike-sheet.webp)의 뒷모습 줄(2행) 4프레임을 흰 배경 제거 후 제자리에서 반복 재생 */
+let rideFrames=null,rideTimer=0;
+function loadRideFrames(cb){
+ if(rideFrames)return cb(rideFrames);
+ const im=new Image();im.onload=()=>{
+  const cw=im.width/4,ch=im.height/4,out=[];let bb=[1e9,1e9,-1,-1];const cs=[];
+  for(let f=0;f<4;f++){
+   const c=document.createElement('canvas');c.width=Math.round(cw);c.height=Math.round(ch);const x=c.getContext('2d');x.drawImage(im,f*cw,ch,cw,ch,0,0,c.width,c.height);
+   const id=x.getImageData(0,0,c.width,c.height),d=id.data,W=c.width,H=c.height,seen=new Uint8Array(W*H),st=[];
+   const bg=i=>d[i]>215&&d[i+1]>215&&d[i+2]>215&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])<28;
+   for(let k=0;k<W;k++){st.push(k,(H-1)*W+k)}for(let k=0;k<H;k++){st.push(k*W,k*W+W-1)}
+   while(st.length){const p=st.pop();if(seen[p])continue;seen[p]=1;if(!bg(p*4))continue;d[p*4+3]=0;const px=p%W,py=(p/W)|0;if(px>0)st.push(p-1);if(px<W-1)st.push(p+1);if(py>0)st.push(p-W);if(py<H-1)st.push(p+W)}
+   x.putImageData(id,0,0);cs.push(c);
+   for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)if(d[(y*W+xx)*4+3]>0){if(xx<bb[0])bb[0]=xx;if(y<bb[1])bb[1]=y;if(xx>bb[2])bb[2]=xx;if(y>bb[3])bb[3]=y}
+  }
+  const w=bb[2]-bb[0]+1,h=bb[3]-bb[1]+1;
+  cs.forEach(c=>{const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(c,bb[0],bb[1],w,h,0,0,w,h);out.push(o.toDataURL('image/png'))});
+  rideFrames={f:out,ar:w/h};cb(rideFrames)};
+ im.src='assets/jeju-bike-sheet.webp';
+}
+function rideAnim(){
+ clearInterval(rideTimer);
+ loadRideFrames(fr=>{const r=$('#tx-rider');if(!r)return;r.style.aspectRatio=fr.ar;let i=0;r.src=fr.f[0];r.style.visibility='visible';
+  rideTimer=setInterval(()=>{const e=$('#tx-rider');if(!e){clearInterval(rideTimer);return}i=(i+1)%4;e.src=fr.f[i]},140)});
+}
 function draw(m){const e=$('#tx-rp');if(e)e.innerHTML=`${m.from||'RIDE'} · FORK <b>${Math.min(rd.i+1,m.seq.length)}</b> / ${m.seq.length}`}
 
 /* ---------- the 12 extras ---------- */
