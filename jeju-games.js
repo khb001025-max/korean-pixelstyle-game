@@ -138,7 +138,7 @@ const K=B.seoulKinds;
 let cart={};
 K.cart={
  html(m){cart={};
-  return `<div class="pk-board">${m.board||''}</div><div class="jt-items">${m.items.map(o=>`<div class="jt-it" data-id="${o.id}"><span class="pk-ic">${ic(o.icon,36)}</span><b class="${m.koPrompt?'pk-h':''}">${esc(o.ko)}</b><small class="pk-h">${esc(o.en)}</small><em>${o.price.toLocaleString()}원</em>
+  return `<div class="pk-board">${m.board||''}</div><div class="jt-items">${m.items.map(o=>`<div class="jt-it" data-id="${o.id}"><span class="pk-ic">${ic(o.icon,36)}</span><b class="${m.koPrompt?'pk-h':''}">${esc(o.ko)}</b><small class="pk-h">${esc(o.en)}</small><em>${o.price.toLocaleString()}원</em><i class="jt-won">${wonKo(o.price)}</i>
     <div class="jt-q"><button data-g="csub" data-id="${o.id}" aria-label="remove one">−</button><span id="cq-${o.id}">0</span><button data-g="cadd" data-id="${o.id}" aria-label="add one">+</button></div></div>`).join('')}</div>
    <div class="pk-bud" id="ct-bud"></div><div class="bi-btns"><button class="btn small" data-g="ccheck">CHECK BASKET</button><button class="btn small navy" data-g="cclear">CLEAR</button></div>`},
  mount(m){draw(m)},
@@ -192,6 +192,36 @@ K.frame={
  hint(m,on,api){api.fb(on?m.hint:'',true);const f=$('#fr-frame');f&&f.classList.toggle('hintfr',on)}
 };
 function place(){const f=$('#fr-frame');if(f){f.style.left=(fr.cx-fr.w/2)+'%';f.style.width=fr.w+'%'}}
+/* won helper: 9000 -> 구천 원, 12000 -> 만 이천 원 */
+const DG=['','일','이','삼','사','오','육','칠','팔','구'];
+const wonKo=n=>{const man=Math.floor(n/10000),th=Math.floor(n%10000/1000),r=[];
+  if(man)r.push((man>1?DG[man]:'')+'만');if(th)r.push((th>1?DG[th]:'')+'천');return (r.join(' ')||'영')+' 원'};
+const WON_GUIDE='<b>WON GUIDE</b> · 천 원 = 1,000 · 오천 원 = 5,000 · 만 원 = 10,000';
+/* pay: hear an amount in Korean, then pay it with bills (icon-only choices) */
+let pay={};
+const BILLS=[{v:1000,icon:'bill1'},{v:5000,icon:'bill5'},{v:10000,icon:'bill10'}];
+K.pay={
+ html(m){pay={};return `<div class="pk-board">${WON_GUIDE}</div><div class="jt-bills">${BILLS.map(b=>`<button class="jt-bill" data-g="padd" data-v="${b.v}" aria-label="add a bill">${ic(b.icon,52)}</button>`).join('')}</div>
+   <div class="pk-bud" id="pay-tot"></div><div class="jt-paid" id="pay-in"></div><div class="bi-btns"><button class="btn small" data-g="pcheck">PAY</button><button class="btn small navy" data-g="pclear">CLEAR</button></div>`},
+ mount(m){drawPay()},
+ click(g,b,api,m){
+  if(api.locked())return;
+  if(g==='padd'){const v=+b.dataset.v,n=Object.values(pay).reduce((a,x)=>a+x,0);if(n<14){pay[v]=(pay[v]||0)+1}drawPay()}
+  else if(g==='pclear'){pay={};drawPay();api.fb('Cleared.',true)}
+  else if(g==='prm'){const v=+b.dataset.v;pay[v]=Math.max(0,(pay[v]||0)-1);drawPay()}
+  else if(g==='pcheck'){const t=payTotal();
+   if(t===m.amount){api.ok(`${t.toLocaleString()}원 = ${wonKo(t)}. ${m.tr}`,m.sayOk)}
+   else api.miss(null,t>m.amount?'Too much. Listen again for the amount.':'Not enough yet. Listen again for the amount.')}
+ },
+ hint(m,on,api){api.fb(on?m.hint:'',true)}
+};
+const payTotal=()=>Object.keys(pay).reduce((a,v)=>a+(+v)*pay[v],0);
+function drawPay(){
+  const t=$('#pay-tot'),el=$('#pay-in');if(!t||!el)return;
+  t.innerHTML=`YOU PAY <b>${payTotal().toLocaleString()}</b> 원`;
+  const bills=BILLS.filter(b=>pay[b.v]>0);
+  el.innerHTML=bills.length?bills.map(b=>`<button class="pk-chip" data-g="prm" data-v="${b.v}">${ic(b.icon,30)}<b>×${pay[b.v]}</b></button>`).join(''):'<em>tap bills to pay</em>';
+}
 /* order: tap the steps in the right order */
 let ord=[];
 K.order={
@@ -223,6 +253,8 @@ D[1]={title:'TANGERINE SHOPPING',npc:'vendor',props:['j_tang','j_halla'],cfg:{sh
   {kind:'cart',koPrompt:true,en:'Listen to the customer and fill the basket. Budget: 15,000 won.',ko:'감귤 한 봉지랑 감귤주스 한 잔 주세요.',rom:'gamgyul han bongjirang gamgyuljuseu han jan juseyo.',tr:'One bag of tangerines and one tangerine juice, please.',sayOk:'감사합니다',rule:{exact:{tang:1,juice:1},msg:'Buy exactly one bag of tangerines and one juice, nothing else.'},hint:'Hint: tangerine bag 5,000 + juice 4,000 = 9,000 won.'},
   {kind:'cart',koPrompt:true,en:'Listen to the customer and fill the basket. Budget: 15,000 won.',ko:'한라봉 하나 주세요.',rom:'hallabong hana juseyo.',tr:'One Hallabong, please.',sayOk:'감사합니다',rule:{min:{halla:1},msg:'You need at least one Hallabong.'},hint:'Hint: Hallabong costs 7,000 won. Add anything else you like, up to 15,000 won.'},
   {kind:'cart',koPrompt:true,en:'Listen to the customer and fill the basket. Keep at least 5,000 won of your 15,000 won.',ko:'디저트 하나 주세요.',rom:'dijeoteu hana juseyo.',tr:'One dessert, please.',sayOk:'감사합니다',rule:{min:{dessert:1},max:10000,msg:'You need a dessert, and the total must be 10,000 won or less so you keep 5,000 won.'},hint:'Hint: spend 10,000 won or less, and include the dessert (3,000 won).'}
+  ,{kind:'pay',koPrompt:true,amount:9000,en:'Listen to the vendor and pay the exact amount with bills.',ko:'구천 원이에요.',rom:'gucheon wonieyo.',tr:'It is 9,000 won.',sayOk:'감사합니다',hint:'Hint: 구 = 9, 천 = 1,000, so 구천 원 = 9,000 won.'},
+  {kind:'pay',koPrompt:true,amount:12000,en:'Listen to the vendor and pay the exact amount with bills.',ko:'만 이천 원이에요.',rom:'man icheon wonieyo.',tr:'It is 12,000 won.',sayOk:'감사합니다',hint:'Hint: 만 = 10,000 and 이천 = 2,000.'}
  ],final:{icons:['j_tang','j_halla'],msg:'Shopping done! Your basket is full.',reward:'jeju_tangerine',word:'감사합니다',tip:'Tip: Many markets let you taste first. Say "먹어 봐도 돼요?"'}}};
 {const items=[{id:'tang',ko:'감귤 한 봉지',en:'tangerines (bag)',icon:'j_tang',price:5000},{id:'halla',ko:'한라봉',en:'Hallabong',icon:'j_halla',price:7000},{id:'juice',ko:'감귤주스 한 잔',en:'tangerine juice',icon:'juice',price:4000},{id:'odeng',ko:'어묵 한 개',en:'fish cake',icon:'eomuk',price:2000},{id:'dessert',ko:'감귤 디저트',en:'tangerine dessert',icon:'j_dessert',price:3000}];
  D[1].cfg.missions.forEach(m=>{m.items=items;m.budget=15000;m.board='<b>MARKET MENU</b> · prices are fictional'})}

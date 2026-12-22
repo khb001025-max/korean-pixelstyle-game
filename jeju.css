@@ -36,3 +36,8 @@
 .jend .je-box{background:rgba(255,247,224,.95)}.je-npc{height:140px;image-rendering:pixelated;align-self:center}
 .je-st{display:grid;grid-template-columns:1fr 1fr;gap:4px}.je-st div{background:#fff;box-shadow:0 0 0 2px #0b1e4a;padding:4px;display:flex;flex-direction:column;font-size:9px}.je-st b{font-size:15px}
 #s-map.bz #jmapbar{display:none}
+.jt-won{font-style:normal;font-family:var(--f-hg);font-size:10px;font-weight:900;color:#1b4fa8}
+.jt-bills{display:flex;gap:8px;justify-content:center;width:100%}
+.jt-bill{border:0;background:#fff3d9;box-shadow:0 0 0 3px #0b1e4a;padding:6px 8px;cursor:pointer}
+.jt-bill:active{transform:translateY(2px)}
+.jt-paid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:40px;margin:4px 0}
