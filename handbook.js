@@ -348,7 +348,13 @@ function mount(root,opts){
   function viewInfo(){
     return`<div class="hb-sec big">ABOUT THIS HANDBOOK</div><p class="hb-nt">Everything you need for everyday life in Korea. Levels: <span class="hb-lv l0">A1</span> basic, <span class="hb-lv l1">A1+</span> deeper, <span class="hb-lv l2">A2 BRIDGE</span> next step (A1 – A2).</p>
     <p class="hb-nt">All units are open from the start. Levels are a study guide, not an official certification. Korean and English text is a study draft and should be checked by a native speaker.</p>
-    <p class="hb-nt"><b>Sources.</b> The topics and level order were planned with reference to official Korean-language learning resources such as King Sejong Institute (세종학당). The sentences, examples and explanations in this game are written for this game. It is an unofficial study tool and is not affiliated with or endorsed by those institutions.</p>
+    <div class="hb-sec">EDUCATIONAL REFERENCES</div>
+    <p class="hb-nt">The educational curriculum of K-ADVENTURE is independently designed with reference to publicly available Korean language learning resources and international language proficiency frameworks.</p>
+    <ul class="hb-ref"><li>King Sejong Institute Foundation: Sejong Korean 1A &amp; 1B</li><li>King Sejong Institute Foundation: Korean Language for Travelers</li><li>King Sejong Institute Foundation: Practical Korean 1</li><li>National Institute of Korean Language: Practical Korean Expressions for Foreigners</li><li>National Institute of Korean Language: Standard Curriculum for Korean Language Education (2020)</li><li>National Institute of Korean Language: International Standard Curriculum for Korean Language Education</li><li>National Institute of Korean Language: Korean Learners' Dictionary</li><li>Ministry of Justice, Republic of Korea: Korean Language and Culture, Beginner Levels 1 &amp; 2 (KIIP)</li><li>Council of Europe: Common European Framework of Reference for Languages (CEFR)</li><li>Council of Europe: CEFR Companion Volume (2020)</li></ul>
+    <div class="hb-sec">CULTURAL &amp; REGIONAL REFERENCES</div>
+    <ul class="hb-ref"><li>Jeju Tourism Organization: VISIT JEJU</li><li>Korea Tourism Organization: VISITKOREA</li><li>제주어왓 (Jeju Language Dictionary)</li></ul>
+    <div class="hb-sec">DISCLAIMER</div>
+    <p class="hb-nt">K-ADVENTURE is an independent educational game and is not affiliated with or officially endorsed by the institutions listed above. The curriculum, dialogues, game scenarios, and illustrations are independently developed. CEFR level labels are approximate learning guides and do not constitute official language proficiency certification.</p>
     <p class="hb-nt">Tap ♪ to listen, 🐢 for slow speed, ☆ to save a favorite, ✓ to mark an expression as learned.</p>`;
   }
   function viewTopics(){

@@ -130,3 +130,4 @@
 /* MY LEARNED: 플래시카드 시작 버튼을 가운데 정렬하고 위아래 간격 확보 */
 .hb-startfc{display:block;margin:14px auto;min-width:230px;max-width:100%}
 .hb-lh+.hb-startfc{margin-top:16px}
+.hb-ref{margin:4px 0 8px;padding-left:18px;font-size:12px;line-height:1.5;color:#4a3320}
