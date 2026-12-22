@@ -20,14 +20,14 @@ const INFO=[
  {rom:'Yeouido Hangang Gongwon',sit:'Han River Park is perfect for a picnic. Your chicken delivery is on its way, so meet your friend by the river.'}
 ];
 const INFO_JEJU=[
- {rom:'Jeju-gonghang',sit:'You just landed on Jeju Island. To explore the island, you need a car, so ask at the rental counter.'},
- {rom:'Dongmun Sijang',sit:'Dongmun Market is full of tangerines and snacks from Jeju. Ask for the price, and try to bargain a little.'},
- {rom:'Seongsan Ilchulbong',sit:'This giant crater rises from the sea and is famous for its sunrise. Buy your tickets and get ready to climb.'},
- {rom:'Udo',sit:'Udo is a small island a short ferry ride away. Take the ferry and rent an e-bike to ride around the island.'},
- {rom:'Seongeup Minsokchon',sit:'In this folk village, people still live in traditional Jeju houses. Ask a local about the old houses.'},
- {rom:'Cheonjiyeon Pokpo',sit:'A beautiful waterfall hides in a green valley. Ask a ranger to take your photo in front of it.'},
- {rom:'Jungmun Jusangjeolli',sit:'Tall stone columns line the coast, shaped by lava long ago. Ask a guide to tell you about the cliff.'},
- {rom:'Hyeopjae Haesuyokjang',sit:'Clear blue water and soft white sand. You are thirsty, so order a cold drink at the beach cafe.'}
+ {rom:'Jeju-gonghang',sit:'You just landed on Jeju Island. To explore the island by car, check in at the rental car counter.'},
+ {rom:'Dongmun Sijang',sit:'Dongmun Market is full of tangerines and snacks. Taste, ask about prices, and shop within your budget.'},
+ {rom:'Seongsan Ilchulbong',sit:'This giant crater rises from the sea and is famous for its sunrise. Plan your climb to catch the sunrise.'},
+ {rom:'Udo',sit:'Udo is a small island a short ferry ride away. Buy a ferry ticket, then ride around the island by bicycle.'},
+ {rom:'Seongeup Minsokchon',sit:'In this folk village, people still live in traditional Jeju houses. Learn why the houses have stone walls, then build one.'},
+ {rom:'Cheonjiyeon Pokpo',sit:'A beautiful waterfall hides in a green valley. Take the perfect photo with the waterfall.'},
+ {rom:'Jungmun Jusangjeolli',sit:'Tall stone columns line the coast, shaped by lava long ago. Learn how the volcanic cliffs were made.'},
+ {rom:'Hyeopjae Haesuyokjang',sit:'Clear blue water and soft white sand. Meet a haenyeo, a Jeju sea woman, and help sort her catch.'}
 ];
 const JBG={'협재해수욕장':'assets/bg-jeju-hyeopjae.webp','동문시장':'assets/bg-jeju-dongmun.webp'};
 trBefore();

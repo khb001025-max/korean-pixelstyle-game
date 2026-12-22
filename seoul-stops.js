@@ -54,6 +54,7 @@ Object.assign(S.GR,{
 
 /* ---------- 공통 엔진: seoulSeq ---------- */
 function ic(name,px){return B.ico(name,px||48)}
+const KINDS=B.seoulKinds=B.seoulKinds||{};   // extra mission kinds registered by other regions (jeju-games.js): {html(m,api),mount(m,api),click(g,b,api),hint(m,on,api)}
 B.games.seoulSeq=function(ctx){
   const cfg=ctx.cfg,ms=cfg.missions,total=cfg.total||ms.length;
   let mi=0,wrong=0,locked=false,hint=false,sel=null,shelf=[],shots=[],tray={},bgNow=null;
@@ -70,24 +71,26 @@ B.games.seoulSeq=function(ctx){
   }
   function trayView(m){
     const foods=m.foods;
-    return `<div class="pk-opts n3 foods">${foods.map(o=>`<button class="pk-o" data-g="food" data-id="${o.id}" aria-label="${esc(o.en)}"><span class="pk-ic">${ic(o.icon,40)}</span><b>${esc(o.ko)}</b></button>`).join('')}</div>
-      <div class="pk-tray"><small>YOUR TRAY · tap an item here to remove it</small><div id="tr-in"></div></div>`;
+    return (m.board?`<div class="pk-board">${m.board}</div>`:'')+`<div class="pk-opts n3 foods">${foods.map(o=>`<button class="pk-o" data-g="food" data-id="${o.id}" aria-label="${esc(o.en)}"><span class="pk-ic">${ic(o.icon,40)}</span><b>${esc(o.ko)}</b>${o.sub?`<small class="pk-sub">${esc(o.sub)}</small>`:''}</button>`).join('')}</div>
+      <div class="pk-tray"><small>${esc(m.trayLabel||'YOUR TRAY')} · tap an item here to remove it</small>${m.budget?'<div class="pk-bud" id="tr-bud"></div>':''}<div id="tr-in"></div></div>`;
   }
   function trayDraw(m){
     const el=$('#tr-in');if(!el)return;
     const ids=Object.keys(tray).filter(k=>tray[k]>0);
+    const bud=$('#tr-bud');if(bud&&m.budget){const tot=ids.reduce((a,k)=>a+tray[k]*((m.foods.find(f=>f.id===k)||{}).price||0),0);bud.innerHTML=`BUDGET <b>${m.budget.toLocaleString()}</b> · TOTAL <b>${tot.toLocaleString()}</b> · LEFT <b class="${tot>m.budget?'neg':''}">${(m.budget-tot).toLocaleString()}</b> 원`}
     el.innerHTML=ids.length?ids.map(k=>{const o=m.foods.find(f=>f.id===k);return `<button class="pk-chip" data-g="rm" data-id="${k}">${ic(o.icon,28)}<b>×${tray[k]}</b></button>`}).join(''):'<em>empty plate</em>';
   }
   function trayOK(m){const t=m.target,ks=new Set([...Object.keys(t),...Object.keys(tray)]);for(const k of ks){if((tray[k]||0)!==(t[k]||0))return false}return true}
   function show(){
     const m=ms[mi];wrong=0;locked=false;hint=false;sel=null;
     if(m.bg)stageBg(m.bg);
-    if(m.kind==='tray'&&!m.keep&&mi===0)tray={};
+    if(m.kind==='tray'&&(m.reset||(!m.keep&&mi===0)))tray={};
     ctx.bar(`MISSION ${m.num||mi+1}/${total}`);
     let mid='';
     if(m.kind==='tray')mid=trayView(m);
     else if(m.kind==='tap')mid=`<div class="pk-tapw"><button class="pk-tap" data-g="tap">${m.icon?ic(m.icon,56):''}<b>${esc(m.label)}</b></button></div>`;
     else if(m.kind==='tryon')mid=`<div class="pk-try"><div class="pk-av"><img id="pk-avimg" alt="" /></div><p>Preview only. Your real avatar will not change unless you choose APPLY OUTFIT.</p><div class="bi-btns"><button class="btn" data-g="keep">KEEP MY OUTFIT</button><button class="btn navy" data-g="apply">APPLY OUTFIT</button></div></div>`;
+    else if(KINDS[m.kind])mid=KINDS[m.kind].html(m,api);
     else mid=(m.board?`<div class="pk-board">${m.board}</div>`:'')+cards(m);
     const noBar=m.kind==='tryon';
     ctx.body.innerHTML=`<div class="mg-ins"><b>${m.from?esc(m.from)+' · ':''}MISSION ${m.num||mi+1}/${total}</b><div class="mg-en">${esc(m.en)}</div>
@@ -97,6 +100,7 @@ B.games.seoulSeq=function(ctx){
       ${noBar?'':`<div class="mg-bar"><button class="btn navy small" data-g="listen">♪ LISTEN</button><button class="btn navy small" data-g="hint">HINT</button></div>`}${shelfHTML()}`;
     if(m.kind==='tray')trayDraw(m);
     if(m.kind==='tryon')preview();
+    if(KINDS[m.kind]&&KINDS[m.kind].mount)KINDS[m.kind].mount(m,api);
     if(!m.noask)ctx.after(()=>say(m),400);
   }
   async function preview(){
@@ -107,6 +111,11 @@ B.games.seoulSeq=function(ctx){
   }
   const pulse=(ids,on)=>ids.forEach(id=>{const b=$(`[data-id="${id}"]`);b&&b.classList.toggle('pulse',on)});
   function next(){mi++;if(mi>=ms.length)final();else show()}
+  /* small API handed to extra mission kinds (see KINDS) */
+  const api={ctx,fb:(msg,ok)=>fb(msg,ok),hear,ic,
+    ok:(msg,speakKo)=>{const m=ms[mi];if(!locked)ok(m,msg,speakKo)},
+    miss:(item,extra)=>{const m=ms[mi];wrong++;ctx.miss({ko:(item&&item.ko)||m.ko,rom:(item&&item.rom)||m.rom,en:(item&&item.en)||m.tr});if(extra)fb(extra,false);return wrong},
+    wrong:()=>wrong,locked:()=>locked,flash:()=>flash()};
   function ok(m,msg,speakKo){
     locked=true;fb(msg,true);if(speakKo)hear(speakKo);
     if(m.add){if(m.add.replace)shelf=[];shelf.push(m.add);if(m.add.photo)shots.push(m.add);const sh=$('.pk-shelf');if(sh)sh.outerHTML=shelfHTML();else $('#mg-fb').insertAdjacentHTML('afterend',shelfHTML())}
@@ -152,7 +161,7 @@ B.games.seoulSeq=function(ctx){
   }
   /* 마지막 화면: 아이콘/폴라로이드 + 완료 메시지 + 기념품 + (팁) */
   function final(){
-    const f=cfg.final,item=S.items[f.reward],isNew=S.award(f.reward);
+    const f=cfg.final,item=(cfg.jeju?S.jejuItems:S.items)[f.reward],isNew=(cfg.jeju?S.jejuAward:S.award)(f.reward);
     ctx.bar('DONE');
     const thumb=item.bg?`<span class="pk-pol big" style="background-image:url(${item.bg})"></span>`:ic(item.icon,40);
     const pol=f.polaroids?shots.map(s=>`<span class="pk-pol big" style="background-image:url(${item.bg||''})"><em>${esc(s.label)}</em></span>`).join(''):'';
@@ -168,7 +177,7 @@ B.games.seoulSeq=function(ctx){
     const b=e.target.closest('[data-g]');if(!b||ctx.z.miniDone)return;const g=b.dataset.g;
     if(b.disabled&&g!=='rm')return;
     if(g==='listen')say(ms[Math.min(mi,ms.length-1)]);
-    else if(g==='hint'){hint=!hint;const m=ms[mi];pulse(m.kind==='tray'?Object.keys(m.target):m.kind==='free'?[]:[m.ok],hint);b.textContent=hint?'HIDE HINT':'HINT'}
+    else if(g==='hint'){hint=!hint;const m=ms[mi];if(KINDS[m.kind]&&KINDS[m.kind].hint)KINDS[m.kind].hint(m,hint,api);else pulse(m.kind==='tray'?Object.keys(m.target):m.kind==='free'?[]:[m.ok],hint);b.textContent=hint?'HIDE HINT':'HINT'}
     else if(g==='opt')pick(b);
     else if(g==='shoot')shoot();
     else if(g==='tap')tap(b);
@@ -177,6 +186,7 @@ B.games.seoulSeq=function(ctx){
     else if(g==='keep')keepApply(false);
     else if(g==='apply')keepApply(true);
     else if(g==='cont'){ctx.fast=true;ctx.done()}
+    else if(KINDS[ms[mi].kind]&&KINDS[ms[mi].kind].click)KINDS[ms[mi].kind].click(g,b,api,ms[mi]);
   });
   show();
 };
