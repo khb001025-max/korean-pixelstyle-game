@@ -1651,7 +1651,7 @@ function pickChoice(bt,c,t){
 }
 function talkNext(){window.SEOUL&&SEOUL.gramClose();
   if(!T)return;
-  if(T.i<T.st.turns.length-1){T.i++;renderTurn()}else if(T.st.scene&&window.streetQuest){const li=T.li;window.streetQuest(()=>{window.SEOUL&&SEOUL.award('explorer_badge')&&window.BUSAN&&BUSAN.toast('NEW SOUVENIR! 동네 탐험가 배지');startGame(li)})}else if(window.SEOUL&&SEOUL.has(T.li)){const li=T.li;SEOUL.run(li,()=>startGame(li))}else if(curMode==='realjeju'&&window.JEJU&&JEJU.has(T.li)){const li=T.li;JEJU.run(li,()=>startGame(li))}else if(curMode==='realjeju'&&T.li===4&&window.SEOUL&&SEOUL.hiddenJeju){const li=T.li;SEOUL.hiddenJeju(()=>startGame(li))}else startGame(T.li);
+  if(T.i<T.st.turns.length-1){T.i++;renderTurn()}else if(T.st.scene&&window.streetQuest){const li=T.li;window.streetQuest(()=>{window.SEOUL&&SEOUL.award('explorer_badge')&&window.BUSAN&&BUSAN.toast('NEW SOUVENIR! 동네 탐험가 배지');window.TRAVELX&&curMode==='real'?TRAVELX.after('real',li,()=>startGame(li)):startGame(li)})}else if(window.SEOUL&&SEOUL.has(T.li)){const li=T.li;SEOUL.run(li,()=>startGame(li))}else if(curMode==='realjeju'&&window.JEJU&&JEJU.has(T.li)){const li=T.li;JEJU.run(li,()=>startGame(li))}else if(curMode==='realjeju'&&T.li===4&&window.SEOUL&&SEOUL.hiddenJeju){const li=T.li;SEOUL.hiddenJeju(()=>startGame(li))}else startGame(T.li);
 }
 function showReview(){
   const list=lsj('kq.review',[]);
