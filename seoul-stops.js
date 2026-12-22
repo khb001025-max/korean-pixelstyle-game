@@ -67,11 +67,11 @@ B.games.seoulSeq=function(ctx){
     return `<div class="pk-shelf"><small>${esc(cfg.shelfLabel||'')}</small>${shelf.map(s=>`<span>${s.photo?'<i class="pk-pol"></i>':Array(s.n||1).fill(ic(s.icon,32)).join('')}</span>`).join('')}</div>`;
   }
   function cards(m){
-    return `<div class="pk-opts n${m.options.length}">${B.shuffle(m.options).map(o=>`<button class="pk-o${o.cls?' '+o.cls:''}" data-g="opt" data-id="${o.id}" aria-label="${esc(o.en)}">${o.icon?`<span class="pk-ic">${o.n>1?Array(o.n).fill(ic(o.icon,28)).join(''):ic(o.icon,o.sz||48)}</span>`:''}<b class="${o.icon?'':'big'}">${esc(o.label||o.ko)}</b>${o.sub?`<small class="pk-sub">${esc(o.sub)}</small>`:''}</button>`).join('')}</div>`;
+    return `<div class="pk-opts n${m.options.length}">${B.shuffle(m.options).map(o=>`<button class="pk-o${o.cls?' '+o.cls:''}" data-g="opt" data-id="${o.id}" aria-label="${esc(o.ko)}">${o.icon?`<span class="pk-ic${m.pic?'':' pk-h'}">${o.n>1?Array(o.n).fill(ic(o.icon,28)).join(''):ic(o.icon,o.sz||48)}</span>`:''}<b class="${o.icon&&m.pic?'':'big'}">${esc(o.label||o.ko)}</b>${o.sub?`<small class="pk-sub pk-h">${esc(o.sub)}</small>`:''}</button>`).join('')}</div>`;
   }
   function trayView(m){
     const foods=m.foods;
-    return (m.board?`<div class="pk-board">${m.board}</div>`:'')+`<div class="pk-opts n3 foods">${foods.map(o=>`<button class="pk-o" data-g="food" data-id="${o.id}" aria-label="${esc(o.en)}"><span class="pk-ic">${ic(o.icon,40)}</span><b>${esc(o.ko)}</b>${o.sub?`<small class="pk-sub">${esc(o.sub)}</small>`:''}</button>`).join('')}</div>
+    return (m.board?`<div class="pk-board">${m.board}</div>`:'')+`<div class="pk-opts n3 foods">${foods.map(o=>`<button class="pk-o" data-g="food" data-id="${o.id}" aria-label="${esc(o.ko)}"><span class="pk-ic">${ic(o.icon,40)}</span><b>${esc(o.ko)}</b>${o.sub?`<small class="pk-sub">${esc(o.sub)}</small>`:''}</button>`).join('')}</div>
       <div class="pk-tray"><small>${esc(m.trayLabel||'YOUR TRAY')} · tap an item here to remove it</small>${m.budget?'<div class="pk-bud" id="tr-bud"></div>':''}<div id="tr-in"></div></div>`;
   }
   function trayDraw(m){
@@ -94,14 +94,15 @@ B.games.seoulSeq=function(ctx){
     else mid=(m.board?`<div class="pk-board">${m.board}</div>`:'')+cards(m);
     const noBar=m.kind==='tryon';
     ctx.body.innerHTML=`<div class="mg-ins"><b>${m.from?esc(m.from)+' · ':''}MISSION ${m.num||mi+1}/${total}</b><div class="mg-en">${esc(m.en)}</div>
-      ${m.noask?'':`<div class="mg-rom show" style="display:block">${esc(m.rom)}</div><div class="mg-tr">= ${esc(m.tr)}</div>`}</div>${mid}
+      ${m.koPrompt?`<div class="mg-ko">${esc(m.showKo||m.ko)}</div>`:''}
+      ${m.noask?'':`<div class="mg-rom show pk-h" id="mg-rom">${esc(m.rom)}</div><div class="mg-tr pk-h" id="mg-tr">= ${esc(m.tr)}</div>`}</div>${mid}
       <div id="mg-fb" aria-live="polite"></div>
       ${m.camera?`<div class="bi-btns"><button class="btn navy small" data-g="shoot" id="pk-shoot">📷 CAMERA</button></div>`:''}
       ${noBar?'':`<div class="mg-bar"><button class="btn navy small" data-g="listen">♪ LISTEN</button><button class="btn navy small" data-g="hint">HINT</button></div>`}${shelfHTML()}`;
     if(m.kind==='tray')trayDraw(m);
     if(m.kind==='tryon')preview();
     if(KINDS[m.kind]&&KINDS[m.kind].mount)KINDS[m.kind].mount(m,api);
-    if(!m.noask)ctx.after(()=>say(m),400);
+    if(!m.noask&&(m.koPrompt||m.kind==='tap'))ctx.after(()=>say(m),400);
   }
   async function preview(){
     const img=$('#pk-avimg');if(!img)return;
@@ -118,6 +119,7 @@ B.games.seoulSeq=function(ctx){
     wrong:()=>wrong,locked:()=>locked,flash:()=>flash()};
   function ok(m,msg,speakKo){
     locked=true;fb(msg,true);if(speakKo)hear(speakKo);
+    $$('.pk-h').forEach(x=>x.classList.remove('pk-h'));   /* reveal the answer sentence, icons and glosses only after solving */
     if(m.add){if(m.add.replace)shelf=[];shelf.push(m.add);if(m.add.photo)shots.push(m.add);const sh=$('.pk-shelf');if(sh)sh.outerHTML=shelfHTML();else $('#mg-fb').insertAdjacentHTML('afterend',shelfHTML())}
     ctx.after(next,m.anim?2600:1300);
   }
@@ -129,7 +131,7 @@ B.games.seoulSeq=function(ctx){
   function pick(b){
     const m=ms[mi];if(locked)return;const o=m.options.find(x=>x.id===b.dataset.id);
     if(m.kind==='free'){$$('.pk-o').forEach(x=>x.disabled=true);b.classList.add('ok');ok(m,`${o.ko} — ${o.en}`,o.say||o.ko);return}
-    if(m.camera){sel=o.id;$$('.pk-o').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');hear(o.ko);fb(`${o.ko} (${o.en}) selected. Press CAMERA!`,true);return}
+    if(m.camera){sel=o.id;$$('.pk-o').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');hear(o.ko);fb(`${o.ko} selected. Press CAMERA!`,true);return}
     resolve(m,o,b);
   }
   function resolve(m,o,b){
@@ -177,7 +179,7 @@ B.games.seoulSeq=function(ctx){
     const b=e.target.closest('[data-g]');if(!b||ctx.z.miniDone)return;const g=b.dataset.g;
     if(b.disabled&&g!=='rm')return;
     if(g==='listen')say(ms[Math.min(mi,ms.length-1)]);
-    else if(g==='hint'){hint=!hint;const m=ms[mi];if(KINDS[m.kind]&&KINDS[m.kind].hint)KINDS[m.kind].hint(m,hint,api);else pulse(m.kind==='tray'?Object.keys(m.target):m.kind==='free'?[]:[m.ok],hint);b.textContent=hint?'HIDE HINT':'HINT'}
+    else if(g==='hint'){hint=!hint;const m=ms[mi];['#mg-rom','#mg-tr'].forEach(s=>{const x=$(s);x&&x.classList.toggle('pk-h',!hint)});if(KINDS[m.kind]&&KINDS[m.kind].hint)KINDS[m.kind].hint(m,hint,api);else pulse(m.kind==='tray'?Object.keys(m.target):m.kind==='free'?[]:[m.ok],hint);b.textContent=hint?'HIDE HINT':'HINT'}
     else if(g==='opt')pick(b);
     else if(g==='shoot')shoot();
     else if(g==='tap')tap(b);

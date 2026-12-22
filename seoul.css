@@ -107,3 +107,6 @@
 #si-props{bottom:6px}
 #si-body{padding-top:0}
 #si-body{padding:3px 14px 0;overflow:hidden}
+/* learning focus: answer sentence / icons / English glosses stay hidden until the mission is solved (or HINT) */
+.pk-h{display:none!important}
+.mg-ko{font-family:var(--f-hg,inherit);font-weight:bold;font-size:20px;line-height:1.35;color:#fff3b0;margin:4px 0 2px}
