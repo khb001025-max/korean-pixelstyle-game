@@ -466,7 +466,7 @@ J.renderMap=function(){
    <div class="bm-sub">ISLAND STORIES<small>Meet the locals, discover island traditions, and learn the Korean spoken beyond the big city.</small></div>
    <div class="bm-prog"><span>Travel Progress: <b>${cleared}/${n}</b></span><span>★ ${stars}/${n*3}</span><span class="bm-title">SOUVENIRS ${Object.keys(S.jejuInv()).length}/${SOUV_N} · WORDS ${gotN()}/30</span></div>
    <div id="bm-scroll"><div id="bm-trail" style="height:${H}px"><svg viewBox="0 0 390 ${H}" width="390" height="${H}" aria-hidden="true"><path d="${path}" fill="none" stroke="#0b1e4a" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#fff3d9" stroke-width="5" stroke-dasharray="10 8" stroke-linejoin="round"/></svg>${nodes}${av}</div></div>
-   <div class="bm-foot"><button class="btn small navy" data-act="review">REVIEW</button><button class="btn small navy" data-jm="quest">JEJU LANGUAGE</button><button class="btn small navy" data-jm="guest">GUESTHOUSE</button><button class="btn small navy" data-jm="culture">CULTURE DEX</button></div>`;
+   <div class="bm-foot"><button class="btn small navy" data-act="review">REVIEW</button><button class="btn small navy" data-jm="quest">JEJU LANGUAGE</button><button class="btn small navy" data-jm="guest">GUESTHOUSE</button><button class="btn small navy" data-jm="culture">CULTURE DEX</button><button class="btn small navy" data-tx="cards">SURVIVAL KOREAN</button></div>`;
   host.onclick=e=>{
     const b=e.target.closest('[data-jm]');if(!b)return;const a=b.dataset.jm;
     if(a==='quest')J.quest();
@@ -497,7 +497,7 @@ J.renderSeoulMap=function(){
    <div class="bm-sub">TRAVEL SEOUL<small>Follow the trail through the capital and learn Korean on the way.</small></div>
    <div class="bm-prog"><span>Travel Progress: <b>${cleared}/${n}</b></span><span>★ ${stars}/${n*3}</span></div>
    <div id="bm-scroll"><div id="bm-trail" style="height:${H}px"><svg viewBox="0 0 390 ${H}" width="390" height="${H}" aria-hidden="true"><path d="${path}" fill="none" stroke="#0b1e4a" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#fff3d9" stroke-width="5" stroke-dasharray="10 8" stroke-linejoin="round"/></svg>${nodes}${av}</div></div>
-   <div class="bm-foot"><button class="btn small navy" data-act="review">REVIEW</button></div>`;
+   <div class="bm-foot"><button class="btn small navy" data-act="review">REVIEW</button><button class="btn small navy" data-tx="cards">SURVIVAL KOREAN</button></div>`;
   host.onclick=e=>{
     const b=e.target.closest('[data-sm=node]');if(!b)return;const i=+b.dataset.i;
     if(i>unlocked){B.toast&&B.toast('Complete the previous stop first.');return}SEOUL.intro?SEOUL.intro(i):startTalk(i)};
@@ -518,7 +518,7 @@ const GH={title:'GUESTHOUSE CHECK-IN',npc:'clerk',props:['house','j_key'],cfg:{s
  ],final:{icons:['house','j_key'],msg:'Check-in complete! Enjoy your stay.',reward:'jeju_guest_key',word:'편히 쉬세요',tip:'Tip: Ask the staff the day before about the check-out time.',btn:'BACK TO MAP ▶'}}};
 J.guest=function(){
   const stage={id:'jeju_guest',seoul:true,nameKo:'게스트하우스',bg:{img:'assets/bg-jeju-seongeup.webp',pos:'center',tint:'rgba(0,0,0,0)'},npcImg:'assets/npc-clerk.png?v=4',props:GH.props,miniGameType:'seoulSeq',miniGameTitle:GH.title,miniGameConfig:GH.cfg};
-  B.miniOnly(stage,()=>go('map',buildMap));
+  B.miniOnly(stage,()=>{const fin=()=>go('map',buildMap);window.TRAVELX?TRAVELX.after('jeju','guest',fin):fin()});
 };
 
 /* ---------- JEJU CULTURE DEX (stories + quiz) ---------- */

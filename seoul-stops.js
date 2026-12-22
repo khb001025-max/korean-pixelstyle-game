@@ -53,7 +53,7 @@ Object.assign(S.GR,{
 });
 
 /* ---------- 공통 엔진: seoulSeq ---------- */
-function ic(name,px){return B.ico(name,px||48)}
+function ic(name,px){px=px||48;if(typeof name==='string'&&name.slice(0,2)==='e:'){const p=name.slice(2).split('|');return `<span class="bzic emo" style="font-size:${Math.round(px*.78)}px"><i>${p[0]}</i>${p[1]?'<u style="background:'+p[1]+'"></u>':''}</span>`}return B.ico(name,px)}
 const KINDS=B.seoulKinds=B.seoulKinds||{};   // extra mission kinds registered by other regions (jeju-games.js): {html(m,api),mount(m,api),click(g,b,api),hint(m,on,api)}
 B.games.seoulSeq=function(ctx){
   const cfg=ctx.cfg,ms=cfg.missions,total=cfg.total||ms.length;
@@ -67,7 +67,7 @@ B.games.seoulSeq=function(ctx){
     return `<div class="pk-shelf"><small>${esc(cfg.shelfLabel||'')}</small>${shelf.map(s=>`<span>${s.photo?'<i class="pk-pol"></i>':Array(s.n||1).fill(ic(s.icon,32)).join('')}</span>`).join('')}</div>`;
   }
   function cards(m){
-    return `<div class="pk-opts n${m.options.length}">${B.shuffle(m.options).map(o=>`<button class="pk-o${o.cls?' '+o.cls:''}" data-g="opt" data-id="${o.id}" aria-label="${esc(o.ko)}">${o.icon?`<span class="pk-ic${m.pic||m.koPrompt?'':' pk-h'}">${o.n>1?Array(o.n).fill(ic(o.icon,28)).join(''):ic(o.icon,o.sz||48)}</span>`:''}<b class="${o.icon&&(m.pic||m.koPrompt)?'pk-h':'big'}">${esc(o.label||o.ko)}</b>${o.sub?`<small class="pk-sub pk-h">${esc(o.sub)}</small>`:''}</button>`).join('')}</div>`;
+    return `<div class="pk-opts n${m.options.length}${m.list?" list":""}">${B.shuffle(m.options).map(o=>`<button class="pk-o${o.cls?' '+o.cls:''}" data-g="opt" data-id="${o.id}" aria-label="${esc(o.ko)}">${o.icon?`<span class="pk-ic${m.pic||m.koPrompt?'':' pk-h'}">${o.n>1?Array(o.n).fill(ic(o.icon,28)).join(''):ic(o.icon,o.sz||48)}</span>`:''}<b class="${o.icon&&(m.pic||m.koPrompt)?'pk-h':'big'}">${esc(o.label||o.ko)}</b>${o.sub?`<small class="pk-sub pk-h">${esc(o.sub)}</small>`:''}</button>`).join('')}</div>`;
   }
   function trayView(m){
     const foods=m.foods;
@@ -92,6 +92,7 @@ B.games.seoulSeq=function(ctx){
     else if(m.kind==='tryon')mid=`<div class="pk-try"><div class="pk-av"><img id="pk-avimg" alt="" /></div><p>Preview only. Your real avatar will not change unless you choose APPLY OUTFIT.</p><div class="bi-btns"><button class="btn" data-g="keep">KEEP MY OUTFIT</button><button class="btn navy" data-g="apply">APPLY OUTFIT</button></div></div>`;
     else if(KINDS[m.kind])mid=KINDS[m.kind].html(m,api);
     else mid=(m.board?`<div class="pk-board">${m.board}</div>`:'')+cards(m);
+    if(m.npc)mid=`<div class="tx-npc"><b>${esc(m.npc.who||'NPC')}</b><span class="tx-k">${esc(m.npc.ko)}</span><small>${esc(m.npc.rom)}</small><small>${esc(m.npc.en)}</small><span class="tx-bt"><button class="btn navy small" data-g="npcsay">♪ REPEAT</button><button class="btn navy small" data-g="npcslow">🐢 SLOW</button></span></div>`+mid;
     const noBar=m.kind==='tryon';
     ctx.body.innerHTML=`<div class="mg-ins"><b>${m.from?esc(m.from)+' · ':''}MISSION ${m.num||mi+1}/${total}</b><div class="mg-en">${esc(m.en)}</div>
       ${m.koPrompt?`<div class="mg-ko">${esc(m.showKo||m.ko)}</div>`:''}
@@ -102,7 +103,8 @@ B.games.seoulSeq=function(ctx){
     if(m.kind==='tray')trayDraw(m);
     if(m.kind==='tryon')preview();
     if(KINDS[m.kind]&&KINDS[m.kind].mount)KINDS[m.kind].mount(m,api);
-    if(!m.noask&&(m.koPrompt||m.kind==='tap'))ctx.after(()=>say(m),400);
+    if(m.npc)ctx.after(()=>hear(m.npc.ko),400);
+    else if(!m.noask&&(m.koPrompt||m.kind==='tap'))ctx.after(()=>say(m),400);
   }
   async function preview(){
     const img=$('#pk-avimg');if(!img)return;
@@ -126,7 +128,7 @@ B.games.seoulSeq=function(ctx){
   function miss(m,o,msgExtra){
     wrong++;ctx.miss({ko:m.ko,rom:m.rom,en:m.tr});
     fb(`Not quite! ${o.ko} means ${o.en}. Try again!${msgExtra||''}`,false);
-    if(wrong>=2)pulse(m.kind==='tray'?Object.keys(m.target):[m.ok],true);
+    if(wrong>=2)pulse(m.kind==='tray'?Object.keys(m.target):(m.oks||[m.ok]),true);
   }
   function pick(b){
     const m=ms[mi];if(locked)return;const o=m.options.find(x=>x.id===b.dataset.id);
@@ -135,7 +137,9 @@ B.games.seoulSeq=function(ctx){
     resolve(m,o,b);
   }
   function resolve(m,o,b){
-    if(o.id===m.ok){b&&b.classList.add('ok');$$('.pk-o').forEach(x=>x.disabled=true);ok(m,`${o.ko}! ${o.en}.`,o.say||o.ko)}
+    if(m.oks?m.oks.includes(o.id):o.id===m.ok){b&&b.classList.add('ok');$$('.pk-o').forEach(x=>x.disabled=true);
+      ok(m,`${o.ko}! ${o.en}.`+(m.reply?` NPC: ${m.reply.ko} (${m.reply.rom}) = ${m.reply.en}`:''),o.say||o.ko);
+      if(m.reply)ctx.after(()=>hear(m.reply.ko),1100)}
     else{if(b){b.classList.add('bad');b.disabled=true}miss(m,o)}
   }
   function shoot(){
@@ -147,7 +151,7 @@ B.games.seoulSeq=function(ctx){
   function flash(){if(reduce)return;const f=document.createElement('div');f.className='pk-flash';ctx.body.appendChild(f);ctx.after(()=>f.remove(),450)}
   function tap(b){
     const m=ms[mi];if(locked)return;b.disabled=true;
-    if(m.anim==='cable'){const c=document.createElement('div');c.className='pk-cable';c.innerHTML=ic('cablecar',72);ctx.body.appendChild(c);ctx.after(()=>{stageBg(m.bgAfter)},1800)}
+    if(m.anim==='cable'||m.anim==='bus'||m.anim==='taxi'){const c=document.createElement('div');c.className='pk-cable';c.innerHTML=ic(m.anim==='bus'?'j_bus':m.anim==='taxi'?'j_car':'cablecar',72);ctx.body.appendChild(c);ctx.after(()=>{stageBg(m.bgAfter)},1800)}
     ok(m,m.okMsg||'Great!',m.sayOk||m.ko);
   }
   function food(b){
@@ -163,13 +167,13 @@ B.games.seoulSeq=function(ctx){
   }
   /* 마지막 화면: 아이콘/폴라로이드 + 완료 메시지 + 기념품 + (팁) */
   function final(){
-    const f=cfg.final,item=(cfg.jeju?S.jejuItems:S.items)[f.reward],isNew=(cfg.jeju?S.jejuAward:S.award)(f.reward);
+    const f=cfg.final,item=f.reward?(cfg.jeju?S.jejuItems:S.items)[f.reward]:null,isNew=f.reward?(cfg.jeju?S.jejuAward:S.award)(f.reward):false;
     ctx.bar('DONE');
-    const thumb=item.bg?`<span class="pk-pol big" style="background-image:url(${item.bg})"></span>`:ic(item.icon,40);
+    const thumb=item?(item.bg?`<span class="pk-pol big" style="background-image:url(${item.bg})"></span>`:ic(item.icon,40)):'';
     const pol=f.polaroids?shots.map(s=>`<span class="pk-pol big" style="background-image:url(${item.bg||''})"><em>${esc(s.label)}</em></span>`).join(''):'';
     ctx.body.innerHTML=`<div class="pk-final"><div class="pk-show">${pol||(f.icons||[]).map(i=>`<span class="pk-dish">${ic(i,64)}</span>`).join('')}</div>
       <div class="pk-done"><div class="pk-msg">${esc(f.msg)}</div>
-       <div class="pk-souv">${thumb}<span><small>${isNew?'NEW SOUVENIR!':'SOUVENIR'}</small><b>${esc(item.ko)}</b><em>${esc(item.en)}</em></span></div>
+       ${item?`<div class="pk-souv">${thumb}<span><small>${isNew?"NEW SOUVENIR!":"SOUVENIR"}</small><b>${esc(item.ko)}</b><em>${esc(item.en)}</em></span></div>`:`<div class="pk-souv tx-wd"><span><small>BONUS COMPLETE</small><b>${esc(f.word||"잘했어요!")}</b><em>New words saved to SURVIVAL KOREAN</em></span></div>`}
        ${f.tip?`<div class="pk-tip">${esc(f.tip)}</div>`:''}
        <div class="pk-note">Training simulation. Prices, signs and layouts are fictional.</div>
        <div class="bi-btns"><button class="btn" data-g="cont">${esc(f.btn||'WORD RUSH ▶')}</button></div></div></div>`;
@@ -187,6 +191,8 @@ B.games.seoulSeq=function(ctx){
     else if(g==='rm'){if(locked)return;const id=b.dataset.id;tray[id]=Math.max(0,(tray[id]||0)-1);trayDraw(ms[mi]);fb('Removed.',true)}
     else if(g==='keep')keepApply(false);
     else if(g==='apply')keepApply(true);
+    else if(g==='npcsay'){hear(ms[mi].npc.ko)}
+    else if(g==='npcslow'){hear(ms[mi].npc.ko,true)}
     else if(g==='cont'){ctx.fast=true;ctx.done()}
     else if(KINDS[ms[mi].kind]&&KINDS[ms[mi].kind].click)KINDS[ms[mi].kind].click(g,b,api,ms[mi]);
   });
