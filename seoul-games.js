@@ -78,9 +78,10 @@ B.games.pickSeq=function(ctx){
   function show(){
     const m=ms[mi];wrong=0;locked=false;hint=false;
     ctx.bar(`MISSION ${mi+1}/${ms.length}`);
-    ctx.body.innerHTML=`<div class="mg-ins"><b>MISSION ${mi+1}/${ms.length}</b><div class="mg-en">${esc(m.en)}</div>
-      <div class="mg-rom show" style="display:block">${esc(m.rom)}</div><div class="mg-tr">= ${esc(m.tr)}</div></div>
-     <div class="pk-opts n${m.options.length}">${B.shuffle(m.options).map(o=>`<button class="pk-o" data-g="opt" data-id="${o.id}" aria-label="${esc(o.en)}"><span class="pk-ic">${B.ico(o.icon,48)}</span><b>${esc(o.label||o.ko)}</b>${o.sub?`<small class="pk-sub">${esc(o.sub)}</small>`:''}</button>`).join('')}</div>
+    ctx.body.innerHTML=`<div class="mg-ins"><b>MISSION ${mi+1}/${ms.length}</b><div class="mg-en">Listen to the Korean, then pick the matching picture.</div>
+      <div class="mg-ko">${esc(m.ko)}</div>
+      <div class="mg-rom show pk-h" id="mg-rom">${esc(m.rom)}</div><div class="mg-tr pk-h" id="mg-tr">= ${esc(m.tr)}</div></div>
+     <div class="pk-opts n${m.options.length}">${B.shuffle(m.options).map(o=>`<button class="pk-o" data-g="opt" data-id="${o.id}" aria-label="${esc(o.en)}"><span class="pk-ic">${B.ico(o.icon,48)}</span><b class="pk-h">${esc(o.label||o.ko)}</b>${o.sub?`<small class="pk-sub pk-h">${esc(o.sub)}</small>`:''}</button>`).join('')}</div>
      <div id="mg-fb" aria-live="polite"></div>${bar()}`;
     ctx.after(()=>hear(m.ko),400);
   }
@@ -88,7 +89,7 @@ B.games.pickSeq=function(ctx){
   function pick(b){
     if(locked)return;const m=ms[mi],o=m.options.find(x=>x.id===b.dataset.id);
     if(o.id===m.ok){
-      locked=true;b.classList.add('ok');$$('.pk-o').forEach(x=>x.disabled=true);
+      locked=true;b.classList.add('ok');$$('.pk-o').forEach(x=>x.disabled=true);$$('.pk-h').forEach(x=>x.classList.remove('pk-h'));
       fb(`${o.ko}! ${o.en}.`,true);hear(o.ko);
       ctx.after(()=>{mi++;if(mi>=ms.length)final();else show()},1300);
     }else{
@@ -131,7 +132,7 @@ B.games.pickSeq=function(ctx){
   ctx.on(ctx.body,'click',e=>{
     const b=e.target.closest('[data-g]');if(!b||b.disabled||ctx.z.miniDone)return;const g=b.dataset.g;
     if(g==='listen')hear(ms[Math.min(mi,ms.length-1)].ko);
-    else if(g==='hint'){hint=!hint;pulse(hint);b.textContent=hint?'HIDE HINT':'HINT'}
+    else if(g==='hint'){hint=!hint;['#mg-rom','#mg-tr'].forEach(s=>{const x=$(s);x&&x.classList.toggle('pk-h',!hint)});pulse(hint);b.textContent=hint?'HIDE HINT':'HINT'}
     else if(g==='opt')pick(b);
     else if(g==='cont'){ctx.fast=true;ctx.done()}
   });

@@ -67,11 +67,11 @@ B.games.seoulSeq=function(ctx){
     return `<div class="pk-shelf"><small>${esc(cfg.shelfLabel||'')}</small>${shelf.map(s=>`<span>${s.photo?'<i class="pk-pol"></i>':Array(s.n||1).fill(ic(s.icon,32)).join('')}</span>`).join('')}</div>`;
   }
   function cards(m){
-    return `<div class="pk-opts n${m.options.length}">${B.shuffle(m.options).map(o=>`<button class="pk-o${o.cls?' '+o.cls:''}" data-g="opt" data-id="${o.id}" aria-label="${esc(o.ko)}">${o.icon?`<span class="pk-ic${m.pic?'':' pk-h'}">${o.n>1?Array(o.n).fill(ic(o.icon,28)).join(''):ic(o.icon,o.sz||48)}</span>`:''}<b class="${o.icon&&m.pic?'':'big'}">${esc(o.label||o.ko)}</b>${o.sub?`<small class="pk-sub pk-h">${esc(o.sub)}</small>`:''}</button>`).join('')}</div>`;
+    return `<div class="pk-opts n${m.options.length}">${B.shuffle(m.options).map(o=>`<button class="pk-o${o.cls?' '+o.cls:''}" data-g="opt" data-id="${o.id}" aria-label="${esc(o.ko)}">${o.icon?`<span class="pk-ic${m.pic||m.koPrompt?'':' pk-h'}">${o.n>1?Array(o.n).fill(ic(o.icon,28)).join(''):ic(o.icon,o.sz||48)}</span>`:''}<b class="${o.icon&&(m.pic||m.koPrompt)?'pk-h':'big'}">${esc(o.label||o.ko)}</b>${o.sub?`<small class="pk-sub pk-h">${esc(o.sub)}</small>`:''}</button>`).join('')}</div>`;
   }
   function trayView(m){
     const foods=m.foods;
-    return (m.board?`<div class="pk-board">${m.board}</div>`:'')+`<div class="pk-opts n3 foods">${foods.map(o=>`<button class="pk-o" data-g="food" data-id="${o.id}" aria-label="${esc(o.ko)}"><span class="pk-ic">${ic(o.icon,40)}</span><b>${esc(o.ko)}</b>${o.sub?`<small class="pk-sub">${esc(o.sub)}</small>`:''}</button>`).join('')}</div>
+    return (m.board?`<div class="pk-board">${m.board}</div>`:'')+`<div class="pk-opts n3 foods">${foods.map(o=>`<button class="pk-o" data-g="food" data-id="${o.id}" aria-label="${esc(o.ko)}"><span class="pk-ic">${ic(o.icon,40)}</span><b class="${m.koPrompt?'pk-h':''}">${esc(o.ko)}</b>${o.sub?`<small class="pk-sub">${esc(o.sub)}</small>`:''}</button>`).join('')}</div>
       <div class="pk-tray"><small>${esc(m.trayLabel||'YOUR TRAY')} · tap an item here to remove it</small>${m.budget?'<div class="pk-bud" id="tr-bud"></div>':''}<div id="tr-in"></div></div>`;
   }
   function trayDraw(m){
@@ -98,7 +98,7 @@ B.games.seoulSeq=function(ctx){
       ${m.noask?'':`<div class="mg-rom show pk-h" id="mg-rom">${esc(m.rom)}</div><div class="mg-tr pk-h" id="mg-tr">= ${esc(m.tr)}</div>`}</div>${mid}
       <div id="mg-fb" aria-live="polite"></div>
       ${m.camera?`<div class="bi-btns"><button class="btn navy small" data-g="shoot" id="pk-shoot">📷 CAMERA</button></div>`:''}
-      ${noBar?'':`<div class="mg-bar"><button class="btn navy small" data-g="listen">♪ LISTEN</button><button class="btn navy small" data-g="hint">HINT</button></div>`}${shelfHTML()}`;
+      ${noBar?'':`<div class="mg-bar"><button class="btn navy small${m.koPrompt||m.kind==='tap'||m.kind==='free'?'':' pk-h'}" data-g="listen">♪ LISTEN</button><button class="btn navy small" data-g="hint">HINT</button></div>`}${shelfHTML()}`;
     if(m.kind==='tray')trayDraw(m);
     if(m.kind==='tryon')preview();
     if(KINDS[m.kind]&&KINDS[m.kind].mount)KINDS[m.kind].mount(m,api);
@@ -227,8 +227,8 @@ reg(5,{title:'PHOTO WALK',type:'seoulSeq',npc:'bukchon',props:['house','flower',
 /* STOP 8 광장시장 */
 const FOODS=[O('gimbap','김밥','gimbap','gimbap','gimbap'),O('tteok','떡볶이','tteokbokki','tteokbokki','tteokbokki'),O('eomuk','어묵','eomuk','fish cake','eomuk'),O('mandu','만두','mandu','dumplings','mandu'),O('jeon','빈대떡','bindaetteok','mung bean pancake','jeon')];
 reg(7,{title:'STREET FOOD TRAY',type:'seoulSeq',npc:'cook',props:['gimbap','tteokbokki','eomuk'],cfg:{missions:[
-  {kind:'tray',en:'Tap the food to put it on your tray.',ko:'김밥 두 줄 주세요.',rom:'gimbap du jul juseyo.',tr:'Two rolls of gimbap, please.',foods:FOODS,target:{gimbap:2},okMsg:'Two rolls of gimbap!',sayOk:'김밥 두 줄'},
-  {kind:'tray',keep:true,en:'Add one more item to your tray.',ko:'어묵 하나 주세요.',rom:'eomuk hana juseyo.',tr:'One fish cake, please.',foods:FOODS,target:{gimbap:2,eomuk:1},okMsg:'One fish cake added!',sayOk:'어묵 하나'},
+  {kind:'tray',koPrompt:true,en:'Listen to the cook and put the food on your tray.',ko:'김밥 두 줄 주세요.',rom:'gimbap du jul juseyo.',tr:'Two rolls of gimbap, please.',foods:FOODS,target:{gimbap:2},okMsg:'Two rolls of gimbap!',sayOk:'김밥 두 줄'},
+  {kind:'tray',koPrompt:true,keep:true,en:'Listen again and add one more item.',ko:'어묵 하나 주세요.',rom:'eomuk hana juseyo.',tr:'One fish cake, please.',foods:FOODS,target:{gimbap:2,eomuk:1},okMsg:'One fish cake added!',sayOk:'어묵 하나'},
   {en:'Choose how to pay.',ko:'카드로 계산할게요.',rom:'kadeuro gyesanhalgeyo.',tr:"I'll pay by card.",ok:'card',
    options:[O('card','카드','kadeu','card','card'),O('cash','현금','hyeongeum','cash','coin')]}
 ],final:{icons:['gimbap','gimbap','eomuk'],msg:'Time to enjoy Korean street food!',reward:'street_food',word:'맛있게 드세요'}}});
