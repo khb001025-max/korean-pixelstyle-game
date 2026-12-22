@@ -346,7 +346,7 @@ function wireListen(text,s){const l=$('#b-l'),sl=$('#b-s');if(!l)return;
 function noteNoVoice(){if(!canHear())msg('Korean voice is not available on this device. Sound is not counted.')}
 
 function rInfo(s){
-  body().innerHTML=`${s.big?`<div class="hqbig ${s.bigCls||''}">${s.big}</div>`:''}${s.eq?eqHTML(s.eq):''}<div class="hqlines">${(s.lines||[]).map(l=>`<p>${l}</p>`).join('')}</div>${s.audio?listenRow():''}`;
+  body().innerHTML=`${s.big?`<div class="hqbig ${s.bigCls||''}${CS===ES?' elb':''}">${s.big}</div>`:''}${s.eq?eqHTML(s.eq):''}<div class="hqlines">${(s.lines||[]).map(l=>`<p>${l}</p>`).join('')}</div>${s.audio?listenRow():''}`;
   if(s.audio){wireListen(s.audio,s);if(s.disc)seen(s.disc)}
   if(s.audio&&s.needListen&&canHear()){hideNext()}else showNext(s.btn?s.btn+' ▶':null);
   if(s.audio&&s.needListen&&canHear())say(s.audio);
@@ -374,7 +374,7 @@ function rPick(s){
   let at=0,done=false;const hasAud=!!s.audio&&canHear();
   const big=s.big!=null?s.big:(s.audio&&!hasAud?romOf(s.audio):null);
   const bt=s.bigCls||(big!=null&&typ(String(big))!=='s'&&String(big).length===1?typ(String(big)):'s');
-  body().innerHTML=`${big!=null?`<div class="hqbig ${bt}">${big}</div>`:''}${hasAud?listenRow():''}<div class="hqopts n${s.options.length}${s.cols1?" c1":""}" id="opts"></div><div class="hqrow"><button class="btn small navy" id="b-h">HINT</button></div><div class="hqhint" id="hint"></div>`;
+  body().innerHTML=`${big!=null?`<div class="hqbig ${bt}${CS===ES?' elb':''}">${big}</div>`:''}${hasAud?listenRow():''}<div class="hqopts n${s.options.length}${s.cols1?" c1":""}" id="opts"></div><div class="hqrow"><button class="btn small navy" id="b-h">HINT</button></div><div class="hqhint" id="hint"></div>`;
   if(hasAud){wireListen(s.audio||s.say,s);say(s.audio)}
   else if(s.audio){msg('Korean voice is not available, so this is reading practice.')}
   const O=$('#opts');
