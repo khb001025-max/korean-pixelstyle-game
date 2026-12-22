@@ -193,3 +193,5 @@
 #hqmap.el .hqst .si{width:78px;font-size:20px;white-space:nowrap;text-align:center;letter-spacing:0}
 /* ELEMENTARY: example sentences ~30% smaller, wrap between words */
 .hqbig.elb{font-size:73px;line-height:1.25;max-width:100%;box-sizing:border-box;word-break:keep-all;overflow-wrap:break-word}
+.hqbig .elw{display:inline-block;white-space:nowrap}
+.hqbig .elbk{display:inline-block;width:.85em;height:.08em;background:currentColor;margin:0 .06em;vertical-align:baseline}
