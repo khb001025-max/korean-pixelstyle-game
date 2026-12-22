@@ -1,0 +1,400 @@
+/* KOREAN HANDBOOK: 상시 열람형 한국어 참고서.
+   - 데이터: handbook-data.js (HBDATA). 로마자와 동사·형용사 활용형은 여기서 규칙으로 자동 생성한다.
+   - 저장 키: kq.hb.fav(즐겨찾기), kq.hb.set(표시 설정). 기존 kq.* 데이터와 겹치지 않는다.
+   - 화면: 스킬 선택의 4번째 카드(#s-hb) + 게임 중 책 아이콘으로 여는 오버레이(#hb-ov). 오버레이는 이전 화면 DOM을 그대로 둔다. */
+(function(){
+'use strict';
+const D=window.HBDATA;if(!D)return;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lsg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},lss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* ---------- Hangul helpers ---------- */
+const IJ=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const FJ=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const VW=['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
+const IR={'ㄱ':'g','ㄲ':'kk','ㄴ':'n','ㄷ':'d','ㄸ':'tt','ㄹ':'r','ㅁ':'m','ㅂ':'b','ㅃ':'pp','ㅅ':'s','ㅆ':'ss','ㅇ':'','ㅈ':'j','ㅉ':'jj','ㅊ':'ch','ㅋ':'k','ㅌ':'t','ㅍ':'p','ㅎ':'h','L':'l'};
+const FR={'ㄱ':'k','ㄴ':'n','ㄷ':'t','ㄹ':'l','ㅁ':'m','ㅂ':'p','ㅇ':'ng'};
+const CL={'ㄳ':['ㄱ','ㅅ'],'ㄵ':['ㄴ','ㅈ'],'ㄶ':['ㄴ','ㅎ'],'ㄺ':['ㄹ','ㄱ'],'ㄻ':['ㄹ','ㅁ'],'ㄼ':['ㄹ','ㅂ'],'ㄽ':['ㄹ','ㅅ'],'ㄾ':['ㄹ','ㅌ'],'ㄿ':['ㄹ','ㅍ'],'ㅀ':['ㄹ','ㅎ'],'ㅄ':['ㅂ','ㅅ']};
+const NEU={'ㄱ':'ㄱ','ㄲ':'ㄱ','ㅋ':'ㄱ','ㄳ':'ㄱ','ㄺ':'ㄱ','ㄴ':'ㄴ','ㄵ':'ㄴ','ㄶ':'ㄴ','ㄷ':'ㄷ','ㅅ':'ㄷ','ㅆ':'ㄷ','ㅈ':'ㄷ','ㅊ':'ㄷ','ㅌ':'ㄷ','ㅎ':'ㄷ','ㄹ':'ㄹ','ㄼ':'ㄹ','ㄽ':'ㄹ','ㄾ':'ㄹ','ㅀ':'ㄹ','ㅁ':'ㅁ','ㄻ':'ㅁ','ㅂ':'ㅂ','ㅍ':'ㅂ','ㄿ':'ㅂ','ㅄ':'ㅂ','ㅇ':'ㅇ','':''};
+const isH=ch=>{const c=ch.charCodeAt(0);return c>=0xAC00&&c<=0xD7A3};
+const dec=ch=>{const n=ch.charCodeAt(0)-0xAC00;return{c:Math.floor(n/588),v:Math.floor(n%588/28),f:n%28}};
+const comp=(c,v,f)=>String.fromCharCode(0xAC00+(c*21+v)*28+f);
+const OVR={'맛없다':'madeopda','맛없어요':'madeopseoyo','맛없었어요':'madeopseosseoyo'};
+function romWord(w){
+  if(OVR[w])return OVR[w];
+  const sy=[...w].map(ch=>{if(!isH(ch))return{raw:ch};const d=dec(ch);return{h:1,c:IJ[d.c],v:d.v,f:FJ[d.f]}});
+  let out='';
+  for(let i=0;i<sy.length;i++){
+    const s=sy[i],nx=sy[i+1];if(!s.h){out+=s.raw;continue}
+    let fin=s.f;
+    if(fin&&nx&&nx.h){
+      if(nx.c==='ㅇ'){
+        if(fin==='ㅇ'){}
+        else if(fin==='ㅎ')fin='';
+        else if(CL[fin]){const p=CL[fin];fin=p[0];nx.c=p[1]==='ㅎ'?'ㅇ':p[1]}
+        else{if((fin==='ㄷ'||fin==='ㅌ')&&nx.v===20)nx.c=fin==='ㄷ'?'ㅈ':'ㅊ';else nx.c=fin;fin=''}
+      }else{
+        const asp={'ㄱ':'ㅋ','ㄷ':'ㅌ','ㅈ':'ㅊ'};
+        if(fin.includes('ㅎ')&&asp[nx.c]){nx.c=asp[nx.c];fin=fin==='ㄶ'?'ㄴ':fin==='ㅀ'?'ㄹ':''}
+        else if(nx.c==='ㅎ'&&['ㄱ','ㄷ','ㅂ'].includes(NEU[fin])){nx.c={'ㄱ':'ㅋ','ㄷ':'ㅌ','ㅂ':'ㅍ'}[NEU[fin]];fin=''}
+        let n=NEU[fin];
+        const NA={'ㄱ':'ㅇ','ㄷ':'ㄴ','ㅂ':'ㅁ'};
+        if(NA[n]&&(nx.c==='ㄴ'||nx.c==='ㅁ'))n=NA[n];
+        else if(NA[n]&&nx.c==='ㄹ'){n=NA[n];nx.c='ㄴ'}
+        else if((n==='ㅁ'||n==='ㅇ')&&nx.c==='ㄹ')nx.c='ㄴ';
+        else if(n==='ㄴ'&&nx.c==='ㄹ'){n='ㄹ';nx.c='L'}
+        else if(n==='ㄹ'&&(nx.c==='ㄴ'||nx.c==='ㄹ'))nx.c='L';
+        fin=n;
+      }
+    }else fin=NEU[fin]||'';
+    out+=IR[s.c]+VW[s.v]+(FR[fin]||'');
+  }
+  return out;
+}
+const rom=t=>String(t).split(/(\s+)/).map(p=>/\S/.test(p)?romWord(p):p).join('');
+
+/* ---------- verb / adjective conjugation (해요체) ---------- */
+const DIRR=['듣','걷','묻','깨닫'],BREG=['입','잡','좁','씹','뽑','접','집'],HIRR={'빨갛':'빨개','노랗':'노래','파랗':'파래','하얗':'하얘','까맣':'까매','그렇':'그래'};
+const lastC=s=>s[s.length-1];
+const addF=(ch,f)=>{const d=dec(ch);return comp(d.c,d.v,FJ.indexOf(f))};
+const setV=(ch,v)=>{const d=dec(ch);return comp(d.c,v,d.f)};
+const brightV=ch=>{const v=dec(ch).v;return v===0||v===8};
+function conj(base){
+  if(!/다$/.test(base))return null;
+  let stem=base.slice(0,-1),pres,fstem=stem,fkind='';
+  if(/하$/.test(stem)&&stem.length>=1){pres=stem.slice(0,-1)+'해';}
+  else if(HIRR[stem]){pres=HIRR[stem];fstem=stem;fkind='h'}
+  else{
+    const lc=lastC(stem),d=dec(lc),pre=stem.slice(0,-1);
+    if(DIRR.includes(stem)||(DIRR.includes(lc)&&stem.length===1)){const t=addF(lc,'ㄹ');pres=pre+t+(brightV(lc)?'아':'어');fstem=pre+t;fkind='d'}
+    else if(FJ[d.f]==='ㅂ'&&!BREG.includes(lc)){
+      const nf=comp(d.c,d.v,0);const wa=(base==='돕다'||base==='곱다');pres=pre+nf+(wa?'와':'워');fstem=pre+nf+'우';fkind='b'}
+    else if(d.f===0&&lc==='르'&&stem.length>=2){const pv=stem[stem.length-2],pd=dec(pv);const t=addF(pv,'ㄹ');pres=stem.slice(0,-2)+t+(brightV(pv)?'라':'러');fstem=stem}
+    else if(d.f===0&&d.v===18){ // ㅡ 탈락
+      if(stem.length===1)pres=setV(lc,4);
+      else{const pv=stem[stem.length-2];pres=pre+setV(lc,brightV(pv)?0:4)}
+    }
+    else if(d.f===0){ // vowel stems
+      const v=d.v;
+      if(v===0||v===4||v===1||v===5||v===6)pres=stem; // ㅏ ㅓ ㅐ ㅔ ㅕ
+      else if(v===8)pres=pre+setV(lc,9);
+      else if(v===13)pres=pre+setV(lc,14);
+      else if(v===20)pres=pre+setV(lc,6);
+      else if(v===11)pres=pre+setV(lc,10);
+      else pres=stem+'어';
+    }
+    else pres=stem+(brightV(lc)?'아':'어');
+  }
+  const pb=pres,pl=lastC(pb),past=pb.slice(0,-1)+addF(pl,'ㅆ')+'어요';
+  let fut;
+  {
+    const fl=lastC(fstem),fd=dec(fl);
+    if(fd.f===0)fut=fstem.slice(0,-1)+addF(fl,'ㄹ')+' 거예요';
+    else if(fkind==='d')fut=fstem+'을 거예요';
+    else if(FJ[fd.f]==='ㄹ')fut=fstem+' 거예요';
+    else fut=fstem+'을 거예요';
+  }
+  return{inf:base,pres:pb+'요',past,fut,stem};
+}
+
+/* ---------- database ---------- */
+const LV=['A1','A1+','A2 BRIDGE'],LVN=[0,1,2];
+const POSN={n:'NOUN',v:'VERB',a:'ADJECTIVE',adv:'ADVERB',x:'EXPRESSION',num:'NUMBER',cl:'COUNTER',q:'QUESTION WORD',c:'CONNECTOR',p:'PARTICLE'};
+const U=D.U.map(u=>({id:u[0],ch:u[1],t:u[2],ko:u[3],v:u[4],p:u[5],x:u[6],xl:u[7],g:(u[8]||'').split(',').filter(Boolean)}));
+const UB=Object.fromEntries(U.map(u=>[u.id,u]));
+const vocab=new Map(),phr=new Map(),gram=[],gramById={};
+function addVocab(ko,en,pos,lvl,unit){
+  let o=vocab.get(ko);
+  if(!o){o={id:'v:'+ko,ko,en,pos,lvl,units:[]};vocab.set(ko,o)}
+  else{if(en&&!o.en.split(' / ').includes(en)&&!o.en.includes(en))o.en+=' / '+en;lvl<o.lvl&&(o.lvl=lvl)}
+  if(unit&&!o.units.includes(unit))o.units.push(unit);
+  return o;
+}
+U.forEach(u=>{
+  u.vw=[];u.pw=[];
+  u.v.split('|').filter(Boolean).forEach(s=>{
+    let lvl=0;const m=s.match(/@(\d)$/);if(m){lvl=+m[1];s=s.slice(0,-2)}
+    let pos=null;const pm=s.match(/:([a-z]+)$/);if(pm){pos=pm[1];s=s.slice(0,pm.index)}
+    const i=s.indexOf('='),ko=s.slice(0,i),en=s.slice(i+1);
+    if(!pos)pos=/다$/.test(ko)?'v':'n';
+    u.vw.push(addVocab(ko,en,pos,lvl,u.id).id);
+  });
+  const addP=(str,dl)=>str.split('|').filter(Boolean).forEach(s=>{
+    let reg='polite';const rm=s.match(/#([cf])$/);if(rm){reg=rm[1]==='c'?'casual':'formal';s=s.slice(0,-2)}
+    let lvl=dl;const m=s.match(/@(\d)$/);if(m){lvl=+m[1];s=s.slice(0,-2)}
+    const i=s.indexOf('='),ko=s.slice(0,i),en=s.slice(i+1);
+    if(/(니다|습니까|십시오)[.?]?$/.test(ko)&&reg==='polite')reg='formal';
+    let o=phr.get(ko);if(!o){o={id:'p:'+ko,ko,en,reg,lvl,units:[]};phr.set(ko,o)}else lvl<o.lvl&&(o.lvl=lvl);
+    if(!o.units.includes(u.id))o.units.push(u.id);
+    if(!u.pw.includes(o.id))u.pw.push(o.id);
+  });
+  addP(u.p,0);addP(u.x,u.xl);
+});
+const vlist=D.V.split('|'),alist=D.A.split('|');
+vlist.forEach(k=>addVocab(k,D.VEN[k]||'','v',0,0));alist.forEach(k=>addVocab(k,D.VEN[k]||'','a',0,0));
+/* 동사/형용사 표시 영어 보정: "to be ~" 형용사 */
+vocab.forEach(o=>{if(o.pos==='v'||o.pos==='a'){const c=conj(o.ko);if(c){o.f=c;o.fk=[c.inf,c.pres,c.past,c.fut,c.stem].map(x=>x.replace(/\s/g,''))}}});
+D.G.forEach(g=>{const o={id:'g:'+g[0],key:g[0],name:g[1],type:g[2],lvl:g[3],en:g[4],rule:g[5],ex:g[6].split('|').map(e=>{const i=e.indexOf('=');return[e.slice(0,i),e.slice(i+1)]}),err:g[7],units:(g[8]||'').split(',').filter(Boolean).map(Number)};gram.push(o);gramById[o.key]=o});
+const vAll=[...vocab.values()],pAll=[...phr.values()];
+const NOW=s=>String(s).toLowerCase();
+const normK=s=>String(s).replace(/[\s.?!,~]/g,'');
+
+/* ---------- state ---------- */
+const getFav=()=>new Set(lsg('kq.hb.fav',[]));
+const setFav=s=>lss('kq.hb.fav',[...s]);
+const SET=Object.assign({rom:1,en:1},lsg('kq.hb.set',{}));
+const koVoice=()=>{try{return speechSynthesis.getVoices().some(v=>/^ko/i.test(v.lang))}catch(e){return false}};
+const speak=(t,slow)=>{if(window.BUSAN&&BUSAN.say)BUSAN.say(t,slow);else try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=slow?.65:.85;speechSynthesis.speak(u)}catch(e){}};
+
+/* ---------- stage -> handbook unit mapping ---------- */
+const STAGE_U={real:[[9,25,26],[17,18],[21,22,24],[9,6,28],[20],[5,6,34,36],[27,30],[18,24],[7,23],[26,28],[6,9],[11,12,33],[6,17,16]],
+ realjeju:[[28,9,25],[21,22,19],[15,12],[26,27],[5,39,36],[27,6,28],[37,32],[10,17,16]]};
+const irr=base=>{const st=base.slice(0,-1),lc=lastC(st),d=dec(lc);
+  if(DIRR.includes(st))return'ㄷ irregular: ㄷ becomes ㄹ before a vowel (듣다 → 들어요). Not every ㄷ verb does this: 받다 → 받아요.';
+  if(FJ[d.f]==='ㅂ'&&!BREG.includes(lc))return'ㅂ irregular: ㅂ becomes 우 + 어/아 (덥다 → 더워요). Regular ㅂ verbs exist: 입다 → 입어요.';
+  if(d.f===0&&lc==='르'&&st.length>=2)return'르 irregular: 르 becomes ㄹ라/ㄹ러 (모르다 → 몰라요, 빠르다 → 빨라요).';
+  if(d.f===0&&d.v===18)return'ㅡ drops before 아/어 (쓰다 → 써요, 바쁘다 → 바빠요). The vowel before decides 아 or 어.';
+  if(HIRR[st])return'ㅎ irregular (colors): 노랗다 → 노래요.';
+  return'';};
+const SIT={'괜찮아요':[['Reply to an apology','It is okay.'],['When asked how you are','I am fine.'],['Declining an offer of food','No, thank you.'],['Judging an item or a choice','It is fine.']]};
+const TOK=[['주세요','jusey'],['아 주세요','ajuse'],['어 주세요','ajuse'],['해 주세요','ajuse'],['싶어요','go-sip'],['도 돼요','ado'],['돼요?','ado'],['안 ','an'],['았어요','ass'],['었어요','ass'],['쳤어요','ass'],['거예요','geoye'],['세요','seyo'],['까요','lkka'],['할게요','lge'],['을게요','lge'],['수 있어요','lsu'],['고 있어요','goiss'],['안 돼요','myeonan']];
+const CHS=['BASIC','PEOPLE','NUMBERS','DAILY','FOOD','SHOP','TRAVEL','SURVIVAL','EXTRA'];
+const PG=o=>o.pos==='cl'?'num':o.pos==='c'?'q':o.pos;
+const chOfUnits=us=>us.map(u=>UB[u]?UB[u].ch:-1);
+const lvBadge=l=>`<i class="hb-lv l${l}">${LV[l]}</i>`;
+const sayBtns=k=>`<button class="hb-b" data-hb="say" data-s="${esc(k)}" aria-label="Listen">♪</button><button class="hb-b" data-hb="slow" data-s="${esc(k)}" aria-label="Listen slowly">🐢</button>`;
+const gramFor=(p)=>{const ids=new Set();p.units.forEach(u=>UB[u]&&UB[u].g.forEach(g=>ids.add(g)));TOK.forEach(t=>{if(p.ko.includes(t[0]))ids.add(t[1])});gram.forEach(g=>{if(g.ex.some(e=>e[0]===p.ko))ids.add(g.key)});return[...ids].filter(k=>gramById[k]).slice(0,5)};
+
+function mount(root,opts){
+  opts=opts||{};
+  const st={view:'home',hist:[],q:'',topic:0,pos:'all',lvl:'all',unit:null,ctx:opts.units||[],expand:new Set(),chOpen:new Set([0]),more:{},vt:'v',gk:'all'};
+  let fav=getFav();
+  const g$=s=>root.querySelector(s);
+  /* ----- cards ----- */
+  const exRow=(ko,en)=>`<div class="hb-ex"><div class="hb-xt"><b>${esc(ko)}</b><span class="hb-r">${esc(rom(ko))}</span><span class="hb-e">${esc(en)}</span></div>${sayBtns(ko)}</div>`;
+  const chipU=ids=>ids.filter(u=>UB[u]).map(u=>`<button class="hb-chip" data-hb="unit" data-id="${u}">${String(u).padStart(2,'0')} ${esc(UB[u].t)}</button>`).join('');
+  const chipG=ids=>ids.filter(k=>gramById[k]).map(k=>`<button class="hb-chip g" data-hb="gram" data-id="${k}">${esc(gramById[k].name)}</button>`).join('');
+  function favB(id){const on=fav.has(id);return`<button class="hb-b hb-fv${on?' on':''}" data-hb="fav" data-id="${esc(id)}" aria-label="Bookmark">${on?'★':'☆'}</button>`}
+  function vCard(o){
+    const open=st.expand.has(o.id);let det='';
+    if(open){
+      const key=o.f?o.f.stem:o.ko;
+      let ex=pAll.filter(p=>p.ko.replace(/\s/g,'').includes(key.replace(/\s/g,''))).sort((a,b)=>(b.units.some(u=>o.units.includes(u))?1:0)-(a.units.some(u=>o.units.includes(u))?1:0)).slice(0,2);
+      const rel=o.units[0]&&UB[o.units[0]]?UB[o.units[0]].vw.filter(i=>i!==o.id).slice(0,5):[];
+      const gks=o.f?['ayo','ass','geoye']:(o.units[0]&&UB[o.units[0]]?UB[o.units[0]].g.slice(0,3):[]);
+      det=`<div class="hb-dt">
+       ${o.f?`<table class="hb-tb"><tr><th>Dictionary</th><th>Present</th><th>Past</th><th>Future</th></tr><tr><td>${o.f.inf}</td><td>${o.f.pres}</td><td>${o.f.past}</td><td>${o.f.fut}</td></tr><tr class="hb-r"><td>${esc(rom(o.f.inf))}</td><td>${esc(rom(o.f.pres))}</td><td>${esc(rom(o.f.past))}</td><td>${esc(rom(o.f.fut))}</td></tr></table>${irr(o.ko)?`<p class="hb-nt">${esc(irr(o.ko))}</p>`:''}`:''}
+       ${SIT[o.ko]?`<table class="hb-tb"><tr><th>Situation</th><th>Meaning</th></tr>${SIT[o.ko].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`:''}
+       ${ex.length?`<div class="hb-sec">EXAMPLES</div>${ex.map(p=>exRow(p.ko,p.en)).join('')}`:''}
+       ${rel.length?`<div class="hb-sec">RELATED WORDS</div><div class="hb-chips">${rel.map(i=>{const v=vocab.get(i.slice(2));return v?`<button class="hb-chip" data-hb="vq" data-s="${esc(v.ko)}">${esc(v.ko)} <small class="hb-e">${esc(v.en.split(' / ')[0])}</small></button>`:''}).join('')}</div>`:''}
+       ${gks.length?`<div class="hb-sec">RELATED GRAMMAR</div><div class="hb-chips">${chipG(gks)}</div>`:''}
+       ${o.units.length?`<div class="hb-sec">UNITS</div><div class="hb-chips">${chipU(o.units)}</div>`:''}</div>`;
+    }
+    return`<div class="hb-c${open?' open':''}"><div class="hb-ch" data-hb="tog" data-id="${esc(o.id)}"><div class="hb-ct"><b class="hb-k">${esc(o.ko)}</b><span class="hb-r">${esc(rom(o.ko))}</span><span class="hb-e">${esc(o.en)}</span><span class="hb-bd"><i class="hb-pos">${POSN[o.pos]||o.pos}</i>${lvBadge(o.lvl)}</span></div><div class="hb-cb">${sayBtns(o.ko)}${favB(o.id)}</div></div>${det}</div>`;
+  }
+  function pCard(p){
+    const open=st.expand.has(p.id);let det='';
+    if(open){const gs=gramFor(p),sit=p.units.filter(u=>UB[u]);
+      det=`<div class="hb-dt"><p class="hb-nt"><b>Situation:</b> ${sit.map(u=>esc(UB[u].t)).join(' · ')||'Everyday'}<br><b>Register:</b> ${p.reg==='casual'?'Casual (반말). Use only with close friends or younger people.':p.reg==='formal'?'Formal polite (합쇼체). Used in announcements, service, and respectful speech.':'Polite (해요체). Safe for everyday talk with strangers and elders.'}</p>
+      ${gs.length?`<div class="hb-sec">RELATED GRAMMAR</div><div class="hb-chips">${chipG(gs)}</div>`:''}
+      ${sit.length?`<div class="hb-sec">UNITS</div><div class="hb-chips">${chipU(p.units)}</div>`:''}</div>`}
+    return`<div class="hb-c${open?' open':''}"><div class="hb-ch" data-hb="tog" data-id="${esc(p.id)}"><div class="hb-ct"><b class="hb-k">${esc(p.ko)}</b><span class="hb-r">${esc(rom(p.ko))}</span><span class="hb-e">${esc(p.en)}</span><span class="hb-bd"><i class="hb-pos">${p.reg==='polite'?'POLITE':p.reg==='formal'?'FORMAL':'CASUAL'}</i>${lvBadge(p.lvl)}</span></div><div class="hb-cb">${sayBtns(p.ko)}${favB(p.id)}</div></div>${det}</div>`;
+  }
+  function gCard(g){
+    const open=st.expand.has(g.id);let det='';
+    if(open)det=`<div class="hb-dt"><div class="hb-rule">${esc(g.rule)}</div>${g.ex.map(e=>exRow(e[0],e[1])).join('')}${g.err?`<p class="hb-nt"><b>Common mistake:</b> ${esc(g.err)}</p>`:''}${g.units.length?`<div class="hb-sec">UNITS</div><div class="hb-chips">${chipU(g.units)}</div>`:''}</div>`;
+    return`<div class="hb-c${open?' open':''}"><div class="hb-ch" data-hb="tog" data-id="${esc(g.id)}"><div class="hb-ct"><b class="hb-k">${esc(g.name)}</b><span class="hb-e">${esc(g.en)}</span><span class="hb-bd"><i class="hb-pos">${g.type==='P'?'PARTICLE':'PATTERN'}</i>${lvBadge(g.lvl)}</span></div><div class="hb-cb">${favB(g.id)}</div></div>${det}</div>`;
+  }
+  const more=(k,total,shown)=>total>shown?`<button class="btn small navy hb-more" data-hb="more" data-k="${k}">SHOW MORE (${total-shown})</button>`:'';
+  const list=(k,items,fn,n)=>{if(!items.length)return'<p class="hb-nt">Nothing found. Try another word or filter.</p>';const m=st.more[k]||n||50;return items.slice(0,m).map(fn).join('')+more(k,items.length,Math.min(m,items.length))};
+  /* ----- filters ----- */
+  const chips=(k,opt,cur)=>`<div class="hb-fl">${opt.map(o=>`<button class="hb-fc${String(cur)===String(o[0])?' on':''}" data-hb="flt" data-k="${k}" data-val="${o[0]}">${o[1]}</button>`).join('')}</div>`;
+  const fTopic=()=>chips('topic',[[0,'ALL TOPICS'],...CHS.map((c,i)=>[i+1,c])],st.topic);
+  const fPos=()=>chips('pos',[['all','ALL'],['n','NOUN'],['v','VERB'],['a','ADJ'],['adv','ADV'],['x','PHRASE'],['num','NUMBER'],['q','Q & LINK']],st.pos);
+  const fLvl=()=>chips('lvl',[['all','ALL LEVELS'],[0,'A1'],[1,'A1+'],[2,'A2 BRIDGE']],st.lvl);
+  const okLvl=l=>st.lvl==='all'||+st.lvl===l;
+  const okTopic=us=>!st.topic||chOfUnits(us).includes(st.topic-1);
+  const vFiltered=()=>vAll.filter(o=>okLvl(o.lvl)&&(st.pos==='all'||PG(o)===st.pos)&&okTopic(o.units)).sort((a,b)=>(a.units[0]||99)-(b.units[0]||99)||a.ko.localeCompare(b.ko,'ko'));
+  const pFiltered=()=>pAll.filter(p=>okLvl(p.lvl)&&okTopic(p.units));
+  /* ----- search ----- */
+  function search(q){
+    const raw=q.trim();if(!raw)return null;
+    const hang=/[가-힣ㄱ-ㅎ]/.test(raw),kq=normK(raw),lq=NOW(raw).trim();
+    const re=new RegExp('\\b'+lq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    const rank=(ko)=>{const k=normK(ko);return k===kq?0:k.startsWith(kq)?1:2};
+    const V=vAll.filter(o=>okLvl(o.lvl)&&(st.pos==='all'||PG(o)===st.pos)&&okTopic(o.units)&&(hang?(normK(o.ko).includes(kq)||(o.fk&&o.fk.some(f=>f.includes(kq)))):(re.test(NOW(o.en))||NOW(rom(o.ko)).replace(/\s/g,'').includes(lq.replace(/\s/g,''))))).sort((a,b)=>hang?rank(a.ko)-rank(b.ko):0);
+    const stemT=[];if(hang)V.forEach(o=>{if(o.f){const f=o.f;if(f.stem.length>=2)stemT.push(f.stem);else stemT.push(f.stem+'고',f.pres.slice(0,-1),f.past.slice(0,-1),f.inf)}});
+    const P=pAll.filter(p=>okLvl(p.lvl)&&okTopic(p.units)&&(hang?(normK(p.ko).includes(kq)||stemT.some(t=>normK(p.ko).includes(t))):(re.test(NOW(p.en))||NOW(rom(p.ko)).includes(lq)))).sort((a,b)=>hang?rank(a.ko)-rank(b.ko):0);
+    const G=gram.filter(g=>okLvl(g.lvl)&&(hang?(g.name.replace(/[()\s]/g,'').includes(kq)||g.ex.some(e=>normK(e[0]).includes(kq))):(re.test(NOW(g.en))||NOW(g.name).includes(lq)||g.ex.some(e=>re.test(NOW(e[1]))))));
+    return{V,P,G};
+  }
+  function viewSearch(){
+    const r=search(st.q);
+    return `${fTopic()}${fPos()}${fLvl()}<div class="hb-cnt">${r.V.length} words · ${r.P.length} phrases · ${r.G.length} grammar</div>
+    <div class="hb-sec big">VOCABULARY (${r.V.length})</div>${r.V.length?list('sv',r.V,vCard,12):'<p class="hb-nt">No words.</p>'}
+    <div class="hb-sec big">CONVERSATION (${r.P.length})</div>${r.P.length?list('sp',r.P,pCard,12):'<p class="hb-nt">No sentences.</p>'}
+    <div class="hb-sec big">GRAMMAR (${r.G.length})</div>${r.G.length?r.G.map(gCard).join(''):'<p class="hb-nt">No grammar entries.</p>'}`;
+  }
+  /* ----- views ----- */
+  const TILES=[['topics','🗂️','TOPICS','8 chapters · 32 units + extras'],['vocab','📖','VOCABULARY',`${vAll.length} words`],['phrases','💬','USEFUL PHRASES',`${pAll.length} sentences`],['grammar','🧩','GRAMMAR','Particles and sentence patterns'],['verbs','🔤','VERBS & ADJECTIVES','Present, past and future'],['numbers','🔢','NUMBERS & TIME','Number tables and counters'],['survival','🆘','SURVIVAL KOREAN','Health and emergency'],['fav','★','MY FAVORITES','']];
+  function viewHome(){
+    const ctx=st.ctx.length?`<div class="hb-ctx"><b>RELATED TO WHERE YOU ARE</b><div class="hb-chips">${chipU(st.ctx)}</div></div>`:'';
+    return`<div class="hb-hero"><h2>My Korean Handbook</h2><p>Everything you need for everyday life in Korea.</p><span class="hb-lv l1">A1 – A2</span></div>${ctx}
+    <div class="hb-tiles">${TILES.map(t=>`<button class="hb-tile" data-hb="view" data-v="${t[0]}"><span class="hb-ti">${t[1]}</span><b>${t[2]}</b><small>${t[0]==='fav'?fav.size+' saved':t[3]}</small></button>`).join('')}</div>
+    <p class="hb-nt">All units are open from the start. Levels are a study guide, not an official certification. Korean and English text is a study draft and should be checked by a native speaker.</p>`;
+  }
+  function viewTopics(){
+    return`<div class="hb-leg">${lvBadge(0)} basic ${lvBadge(1)} deeper ${lvBadge(2)} next step</div>`+D.CH.map((c,ci)=>{
+      const us=U.filter(u=>u.ch===ci),open=st.chOpen.has(ci);
+      return`<div class="hb-chp"><button class="hb-chh${open?' open':''}" data-hb="chap" data-id="${ci}"><span>${ci<8?'CHAPTER '+String(ci+1).padStart(2,'0'):'APPENDIX'}</span><b>${esc(c[0])}</b><small>${esc(c[1])}</small></button>${open?us.map(u=>`<button class="hb-un" data-hb="unit" data-id="${u.id}"><i>${String(u.id).padStart(2,'0')}</i><b>${esc(u.t)}</b><span>${esc(u.ko)}</span><small>${u.vw.length}w · ${u.pw.length}p</small></button>`).join(''):''}</div>`}).join('');
+  }
+  function viewUnit(){
+    const u=UB[st.unit];if(!u)return viewTopics();
+    const ctx=st.ctx.length?`<div class="hb-ctx"><b>RELATED TO WHERE YOU ARE</b><div class="hb-chips">${chipU(st.ctx)}</div></div>`:'';
+    const core=u.pw.map(i=>phr.get(i.slice(2))).filter(p=>p&&p.lvl===0),ext=u.pw.map(i=>phr.get(i.slice(2))).filter(p=>p&&p.lvl>0);
+    let extra='';
+    if(u.id===1)extra=`<div class="hb-sec">괜찮아요 · SITUATIONS</div><table class="hb-tb"><tr><th>Situation</th><th>Meaning</th></tr>${SIT['괜찮아요'].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`;
+    if([9,10,11,12].includes(u.id))extra=`<button class="btn small navy" data-hb="view" data-v="numbers">OPEN NUMBER & TIME TABLES ▶</button>`;
+    if(u.id===40)extra=`<div class="hb-sec">SENTENCE EXPANSION</div><table class="hb-tb"><tr><th>Basic</th><th>Expanded</th></tr>${[['커피를 마셔요.','저는 아침마다 커피를 마셔요.'],['운동해요.','주말에 친구하고 같이 운동해요.'],['한국어를 공부해요.','매일 한국어를 조금씩 공부해요.'],['비가 와요.','비가 많이 와서 집에 있어요.'],['맛있어요.','조금 맵지만 정말 맛있어요.'],['제주도에 갈 거예요.','다음 주에 친구하고 제주도에 갈 거예요.']].map(r=>`<tr><td>${r[0]} <button class="hb-b" data-hb="say" data-s="${r[0]}">♪</button></td><td>${r[1]} <button class="hb-b" data-hb="say" data-s="${r[1]}">♪</button><br><small class="hb-r">${esc(rom(r[1]))}</small></td></tr>`).join('')}</table>`;
+    if(u.id===37)extra=`<p class="hb-nt">Tap each sign word to hear it. Signs are usually short nouns without a verb.</p>`;
+    const prev=UB[u.id-1],next=UB[u.id+1];
+    return`${ctx}<div class="hb-uh"><i>${u.ch<8?'CHAPTER '+String(u.ch+1).padStart(2,'0'):'APPENDIX'}</i><h2>${String(u.id).padStart(2,'0')}. ${esc(u.t)}</h2><span>${esc(u.ko)}</span></div>
+    <div class="hb-sec">KEY WORDS</div>${u.vw.map(i=>vCard(vocab.get(i.slice(2)))).join('')}
+    ${core.length?`<div class="hb-sec">USEFUL PHRASES</div>${core.map(pCard).join('')}`:''}
+    ${ext.length?`<div class="hb-sec">${u.xl===2?'A2 BRIDGE':'A1+'} EXTENSION</div>${ext.map(pCard).join('')}`:''}
+    ${extra}
+    ${u.g.length?`<div class="hb-sec">GRAMMAR IN THIS UNIT</div><div class="hb-chips">${chipG(u.g)}</div>`:''}
+    <div class="hb-pn">${prev?`<button class="btn small navy" data-hb="unit" data-id="${prev.id}">◀ ${esc(prev.t)}</button>`:'<span></span>'}${next?`<button class="btn small navy" data-hb="unit" data-id="${next.id}">${esc(next.t)} ▶</button>`:''}</div>`;
+  }
+  const viewVocab=()=>{const a=vFiltered();return`${fTopic()}${fPos()}${fLvl()}<div class="hb-cnt">${a.length} words</div>${list('vocab',a,vCard)}`};
+  const viewPhr=()=>{const a=pFiltered();return`${fTopic()}${fLvl()}<div class="hb-cnt">${a.length} sentences</div>${list('phrases',a,pCard)}`};
+  function viewGrammar(){
+    const gs=gram.filter(g=>okLvl(g.lvl)&&(st.gk==='all'||g.type===st.gk));
+    return`<div class="hb-sec big">SENTENCE STRUCTURE</div><div class="hb-st"><div><b>English</b><span class="s">I</span><span class="v">eat</span><span class="o">rice.</span></div><small>Subject + Verb + Object</small>
+     <div><b>Korean</b><span class="s">저는<small>topic</small></span><span class="o">밥을<small>object</small></span><span class="v">먹어요.<small>verb</small></span></div><small>Subject + Object + Verb. The verb always comes last. In real talk, subjects and objects are often dropped.</small></div>
+     ${chips('gk',[['all','ALL'],['P','PARTICLES'],['F','PATTERNS']],st.gk)}${fLvl()}<div class="hb-cnt">${gs.length} entries</div>${gs.map(gCard).join('')}
+     <p class="hb-nt">Level labels are a recommended study order for this game, not the official CEFR grammar list.</p>`;
+  }
+  function verbTable(list,type){
+    return`<table class="hb-tb hb-vt"><tr><th></th><th>Dictionary</th><th>Present</th><th>Past</th>${type==='v'?'<th>Future</th>':''}</tr>${list.map(k=>{const o=vocab.get(k),f=o&&o.f;if(!f)return'';return`<tr><td>${favB(o.id)}</td><td data-hb="say" data-s="${k}"><b>${k}</b><small class="hb-e">${esc(o.en)}</small><small class="hb-r">${esc(rom(k))}</small></td><td data-hb="say" data-s="${f.pres}">${f.pres}<small class="hb-r">${esc(rom(f.pres))}</small></td><td data-hb="say" data-s="${f.past}">${f.past}<small class="hb-r">${esc(rom(f.past))}</small></td>${type==='v'?`<td data-hb="say" data-s="${f.fut}">${f.fut}<small class="hb-r">${esc(rom(f.fut))}</small></td>`:''}</tr>`}).join('')}</table>`;
+  }
+  function viewVerbs(){
+    const tabs=chips('vt',[['v','VERBS'],['a','ADJECTIVES'],['irr','IRREGULARS']],st.vt);
+    if(st.vt==='irr')return`${tabs}<table class="hb-tb"><tr><th>Type</th><th>Dictionary</th><th>Polite</th></tr>${[['ㄷ','듣다'],['ㄷ','걷다'],['ㅂ','덥다'],['ㅂ','맵다'],['ㅂ','어렵다'],['르','모르다'],['르','빠르다'],['ㅡ 탈락','쓰다'],['ㅡ 탈락','바쁘다'],['ㅡ 탈락','예쁘다']].map(r=>{const f=conj(r[1]);return`<tr><td>${r[0]}</td><td data-hb="say" data-s="${r[1]}">${r[1]}</td><td data-hb="say" data-s="${f.pres}">${f.pres}<small class="hb-r">${esc(rom(f.pres))}</small></td></tr>`}).join('')}</table>
+      <p class="hb-nt"><b>Not every verb with the same final consonant is irregular.</b> 듣다 → 들어요 but 받다 → 받아요. 덥다 → 더워요 but 입다 → 입어요. Learn each verb with its polite form.</p>`;
+    return tabs+verbTable(st.vt==='v'?vlist:alist,st.vt==='v'?'v':'a')+`<p class="hb-nt">Forms are generated by rules and checked against the common patterns. Tap a cell to listen.</p>`;
+  }
+  function viewNumbers(){
+    const cell=(k,sub)=>`<td data-hb="say" data-s="${esc(k)}"><b>${esc(k)}</b>${sub?`<small class="hb-r">${esc(sub)}</small>`:`<small class="hb-r">${esc(rom(k))}</small>`}</td>`;
+    const S=[[0,'영 / 공'],[1,'일'],[2,'이'],[3,'삼'],[4,'사'],[5,'오'],[6,'육'],[7,'칠'],[8,'팔'],[9,'구'],[10,'십'],[11,'십일'],[12,'십이'],[20,'이십'],[30,'삼십'],[40,'사십'],[50,'오십'],[60,'육십'],[70,'칠십'],[80,'팔십'],[90,'구십'],[100,'백']];
+    const N=[[1,'하나','한 개'],[2,'둘','두 개'],[3,'셋','세 개'],[4,'넷','네 개'],[5,'다섯','다섯 개'],[6,'여섯','여섯 개'],[7,'일곱','일곱 개'],[8,'여덟','여덟 개'],[9,'아홉','아홉 개'],[10,'열','열 개'],[20,'스물','스무 개'],[30,'서른','서른 개'],[40,'마흔','마흔 개'],[50,'쉰','쉰 개'],[60,'예순','예순 개'],[70,'일흔','일흔 개'],[80,'여든','여든 개'],[90,'아흔','아흔 개']];
+    const C=[['개','Things','사과 두 개'],['명','People','세 명'],['잔','Drinks','커피 한 잔'],['병','Bottles','물 두 병'],['장','Paper, tickets','입장권 두 장'],['마리','Animals','고양이 한 마리'],['권','Books','책 세 권'],['대','Cars, machines','자동차 한 대'],['벌','Clothes (sets)','옷 한 벌'],['켤레','Shoes, socks','신발 두 켤레'],['살','Age','스무 살'],['시','Hours','일곱 시'],['번','Times','두 번'],['봉지','Bags','감귤 한 봉지']];
+    const T=[['일월','이월','삼월','사월','오월','유월'],['칠월','팔월','구월','시월','십일월','십이월']],DW=['월요일','화요일','수요일','목요일','금요일','토요일','일요일'];
+    const TM=[['어제','yesterday'],['오늘','today'],['내일','tomorrow'],['모레','day after tomorrow'],['지난주','last week'],['이번 주','this week'],['다음 주','next week'],['작년','last year'],['올해','this year'],['내년','next year'],['오전','a.m.'],['오후','p.m.'],['아침','morning'],['점심','noon'],['저녁','evening'],['밤','night'],['새벽','dawn'],['반','half'],['하루','1 day'],['이틀','2 days'],['사흘','3 days'],['나흘','4 days'],['닷새','5 days']];
+    return`<div class="hb-sec big">SINO-KOREAN (한자어 수사)</div><p class="hb-nt">Used for dates, money, phone numbers, floors, minutes. Also: 천 (1,000), 만 (10,000), 십만, 백만.</p><table class="hb-tb hb-nm"><tr><th>#</th><th>Korean</th><th>#</th><th>Korean</th></tr>${S.reduce((a,r,i)=>{if(i%2===0)a.push([r,S[i+1]]);return a},[]).map(p=>`<tr><td>${p[0][0]}</td>${cell(p[0][1].split(' / ')[0],p[0][1].includes('/')?'영 / 공':'')}${p[1]?`<td>${p[1][0]}</td>${cell(p[1][1])}`:'<td></td><td></td>'}</tr>`).join('')}</table>
+    <p class="hb-nt">Examples: 3층 삼 층 · 15분 십오 분 · 7,000원 칠천 원 · 12,000원 만 이천 원 · 010 공일공</p>
+    <div class="hb-sec big">NATIVE KOREAN (고유어 수사)</div><p class="hb-nt">Used for counting things and people, age, and hours (1 to 99).</p><table class="hb-tb hb-nm"><tr><th>#</th><th>Number</th><th>With counter</th></tr>${N.map(r=>`<tr><td>${r[0]}</td>${cell(r[1])}${cell(r[2])}</tr>`).join('')}</table>
+    <div class="hb-sec big">COUNTERS (단위)</div><table class="hb-tb"><tr><th>Unit</th><th>Used for</th><th>Example</th></tr>${C.map(r=>`<tr><td data-hb="say" data-s="${r[0]}"><b>${r[0]}</b></td><td>${r[1]}</td><td data-hb="say" data-s="${r[2]}">${r[2]}<small class="hb-r">${esc(rom(r[2]))}</small></td></tr>`).join('')}</table>
+    <div class="hb-sec big">MONTHS & DAYS</div><table class="hb-tb hb-nm">${T.map(r=>`<tr>${r.map(k=>cell(k)).join('')}</tr>`).join('')}</table><table class="hb-tb hb-nm">${[DW.slice(0,4),DW.slice(4)].map(r=>`<tr>${r.map(k=>cell(k)).join('')}</tr>`).join('')}</table>
+    <div class="hb-sec big">TIME WORDS</div><table class="hb-tb hb-nm">${TM.map(r=>`<tr>${cell(r[0])}<td><span class="hb-e">${r[1]}</span></td></tr>`).join('')}</table>
+    <div class="hb-pn"><button class="btn small navy" data-hb="unit" data-id="9">UNIT 09 ▶</button><button class="btn small navy" data-hb="unit" data-id="10">UNIT 10 ▶</button><button class="btn small navy" data-hb="unit" data-id="11">UNIT 11 ▶</button><button class="btn small navy" data-hb="unit" data-id="12">UNIT 12 ▶</button></div>`;
+  }
+  function viewSurvival(){
+    return`<div class="hb-alert"><b>LEARNING ONLY</b> · This handbook does not give medical or safety advice and never makes a call.<br><b>112</b> police · <b>119</b> fire / ambulance / rescue · <b>1330</b> Korea Travel Hotline (tourist information and interpreting. It does not replace the emergency numbers.)</div>`+[29,30,31,32].map(id=>{const u=UB[id];return`<div class="hb-sec big">${String(id).padStart(2,'0')}. ${esc(u.t)} · ${esc(u.ko)}</div>${u.pw.map(i=>pCard(phr.get(i.slice(2)))).join('')}`}).join('');
+  }
+  function viewFav(){
+    const f=fav,V=vAll.filter(o=>f.has(o.id)),P=pAll.filter(o=>f.has(o.id)),G=gram.filter(o=>f.has(o.id));
+    if(!V.length&&!P.length&&!G.length)return'<p class="hb-nt big">No favorites yet. Tap ☆ on any word, sentence or grammar entry to save it here.</p>';
+    return`<div class="hb-sec big">WORDS (${V.length})</div>${V.map(vCard).join('')||'<p class="hb-nt">None.</p>'}<div class="hb-sec big">PHRASES (${P.length})</div>${P.map(pCard).join('')||'<p class="hb-nt">None.</p>'}<div class="hb-sec big">GRAMMAR (${G.length})</div>${G.map(gCard).join('')||'<p class="hb-nt">None.</p>'}`;
+  }
+  const VIEWS={home:viewHome,topics:viewTopics,unit:viewUnit,vocab:viewVocab,phrases:viewPhr,grammar:viewGrammar,verbs:viewVerbs,numbers:viewNumbers,survival:viewSurvival,fav:viewFav};
+  const TITLES={home:'KOREAN HANDBOOK',topics:'TOPICS',unit:'TOPICS',vocab:'VOCABULARY',phrases:'USEFUL PHRASES',grammar:'GRAMMAR',verbs:'VERBS & ADJECTIVES',numbers:'NUMBERS & TIME',survival:'SURVIVAL KOREAN',fav:'MY FAVORITES'};
+  function render(keep){
+    const m=g$('.hb-main');if(!m)return;const y=keep?m.scrollTop:0;
+    fav=getFav();
+    m.innerHTML=st.q.trim()?viewSearch():VIEWS[st.view]();
+    m.scrollTop=y;
+    const t=g$('.hb-tt b');t&&(t.textContent=st.q.trim()?'SEARCH':TITLES[st.view]);
+    const w=g$('.hb-wrap');w.classList.toggle('hb-norom',!SET.rom);w.classList.toggle('hb-noen',!SET.en);
+    g$('[data-k=rom]').textContent='ROMAN '+(SET.rom?'ON':'OFF');g$('[data-k=en]').textContent='ENGLISH '+(SET.en?'ON':'OFF');
+    const vs=g$('.hb-vs');if(vs)vs.textContent=koVoice()?'':'Korean voice not available on this device. Text only.';
+  }
+  function nav(view,x){st.hist.push({view:st.view,unit:st.unit,topic:st.topic,pos:st.pos,lvl:st.lvl});if(st.hist.length>30)st.hist.shift();
+    st.view=view;if(x)Object.assign(st,x);st.q='';const q=g$('#hb-q');if(q)q.value='';render()}
+  function back(){
+    if(st.q.trim()){st.q='';g$('#hb-q').value='';render();return}
+    if(st.hist.length){const h=st.hist.pop();Object.assign(st,h);render();return}
+    if(st.view!=='home'){st.view='home';render();return}
+    opts.onExit&&opts.onExit();
+  }
+  root.innerHTML=`<div class="hb-wrap"><div class="hb-top"><button class="hb-bk" data-hb="back" aria-label="Back">◀</button><div class="hb-tt"><b>KOREAN HANDBOOK</b><small>Your pocket guide to Korean.</small></div>${opts.overlay?'<button class="hb-bk" data-hb="close" aria-label="Close handbook">✕</button>':''}</div>
+   <div class="hb-sr"><input id="hb-q" type="search" autocomplete="off" placeholder="Search: 먹다, 먹었어요, eat, 주세요" aria-label="Search"><button class="hb-bk" data-hb="qclear" aria-label="Clear search">✕</button></div>
+   <div class="hb-set"><button class="hb-fc" data-hb="set" data-k="rom">ROMAN ON</button><button class="hb-fc" data-hb="set" data-k="en">ENGLISH ON</button><span class="hb-vs"></span></div><div class="hb-main"></div></div>`;
+  let tmr;g$('#hb-q').addEventListener('input',e=>{clearTimeout(tmr);tmr=setTimeout(()=>{st.q=e.target.value;st.more={};render()},120)});
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('[data-hb]');if(!b||!root.contains(b))return;const a=b.dataset.hb;
+    if(a==='say')speak(b.dataset.s);
+    else if(a==='slow')speak(b.dataset.s,true);
+    else if(a==='fav'){const s=getFav(),id=b.dataset.id;s.has(id)?s.delete(id):s.add(id);setFav(s);fav=s;if(st.view==='fav'&&!st.q)render(true);else root.querySelectorAll(`[data-hb=fav][data-id="${CSS.escape(id)}"]`).forEach(x=>{x.classList.toggle('on',s.has(id));x.textContent=s.has(id)?'★':'☆'})}
+    else if(a==='tog'){const id=b.dataset.id;st.expand.has(id)?st.expand.delete(id):st.expand.add(id);render(true)}
+    else if(a==='view')nav(b.dataset.v,{pos:'all',lvl:'all',topic:0,more:{}});
+    else if(a==='unit'){nav('unit',{unit:+b.dataset.id})}
+    else if(a==='gram'){st.expand.add('g:'+b.dataset.id);nav('grammar',{gk:'all',lvl:'all'});const c=[...root.querySelectorAll('.hb-c')].find(x=>x.querySelector('[data-id="g:'+b.dataset.id+'"]'));c&&c.scrollIntoView&&c.scrollIntoView({block:'start'})}
+    else if(a==='chap'){const i=+b.dataset.id;st.chOpen.has(i)?st.chOpen.delete(i):st.chOpen.add(i);render(true)}
+    else if(a==='flt'){const k=b.dataset.k;st[k]=(k==='topic')?+b.dataset.val:b.dataset.val;st.more={};render(true)}
+    else if(a==='more'){const k=b.dataset.k;st.more[k]=(st.more[k]||50)+50;render(true)}
+    else if(a==='vq'){st.q=b.dataset.s;g$('#hb-q').value=st.q;render()}
+    else if(a==='set'){SET[b.dataset.k]=SET[b.dataset.k]?0:1;lss('kq.hb.set',SET);render(true)}
+    else if(a==='qclear'){st.q='';g$('#hb-q').value='';render()}
+    else if(a==='back')back();
+    else if(a==='close')opts.onClose&&opts.onClose();
+  });
+  if(window.speechSynthesis&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',()=>{const vs=g$('.hb-vs');if(vs)vs.textContent=koVoice()?'':'Korean voice not available on this device. Text only.'});
+  if(opts.units&&opts.units.length){st.view='unit';st.unit=opts.units[0]}
+  render();
+  return{st,render,go:(view,x)=>nav(view,x)};
+}
+
+/* ---------- screen + in-game overlay ---------- */
+let scr=null,ov=null,fab=null,last=null;
+function ensureScreen(){
+  if($('#s-hb'))return;const sec=document.createElement('section');sec.className='screen';sec.id='s-hb';sec.innerHTML='<div id="hb-root"></div>';
+  const sk=$('#s-skill');sk.parentNode.appendChild(sec);
+}
+window.buildHB=()=>{ensureScreen();if(!scr)scr=mount($('#hb-root'),{onExit:()=>go('skill',buildSkill)});else scr.render(true)};
+function ctxUnits(){
+  const mode=(typeof curMode!=='undefined')?curMode:'',list=STAGE_U[mode];if(!list)return[];
+  let li=null;
+  if(screen==='talk'&&typeof T!=='undefined'&&T)li=T.li;
+  else if(last&&last.mode===mode)li=last.li;
+  return li!=null&&list[li]?list[li]:[];
+}
+function openOv(units){
+  if(ov)return;
+  ov=document.createElement('div');ov.id='hb-ov';($('#stage')||document.body).appendChild(ov);
+  window.__hbOpen=true;try{speechSynthesis.cancel()}catch(e){}
+  mount(ov,{overlay:1,units,onClose:closeOv,onExit:closeOv});
+}
+function closeOv(){if(!ov)return;ov.remove();ov=null;window.__hbOpen=false;try{speechSynthesis.cancel()}catch(e){}}
+window.HANDBOOK={open:units=>openOv(units||ctxUnits()),close:closeOv,conj,rom,units:U,vocab:vAll,phrases:pAll,grammar:gram,STAGE_U};
+/* 게임 화면에 작은 핸드북 아이콘 */
+function ensureFab(){
+  if(fab)return;fab=document.createElement('button');fab.id='hb-fab';fab.setAttribute('aria-label','Open Korean Handbook');fab.innerHTML='📖';fab.style.display='none';
+  fab.addEventListener('click',e=>{e.stopPropagation();openOv(ctxUnits())});($('#stage')||document.body).appendChild(fab);
+}
+function fabCheck(){
+  ensureFab();let show=false;
+  if(!ov){
+    const mode=typeof curMode!=='undefined'?curMode:'';
+    if(screen==='talk'||screen==='bz')show=1;
+    else if(screen==='map'&&(mode==='real'||mode==='realjeju'))show=1;
+    else if(screen==='hq'){const m=$('#hqmap');show=m&&m.classList.contains('el')}
+    else if(screen==='hql'){const t=$('#hqtag');show=t&&!/^0-/.test(t.textContent||'')}
+  }
+  fab.style.display=show?'flex':'none';
+}
+setInterval(fabCheck,400);
+/* 서울·제주 스테이지 미니게임이 열릴 때 마지막 스테이지를 기억 */
+['SEOUL','JEJU'].forEach(n=>{const o=window[n];if(!o||!o.run)return;const mode=n==='SEOUL'?'real':'realjeju',orig=o.run;o.run=function(li,fin){last={mode,li};return orig.apply(this,arguments)}});
+})();

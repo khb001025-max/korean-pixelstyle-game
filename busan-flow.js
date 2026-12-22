@@ -95,7 +95,7 @@ B.settingsModal=function(){
 function newZ(i,stageObj){
   const z={idx:i,stage:stageObj||ST[i],token:0,timers:[],ints:[],offs:[],raf:0,phase:'',npcFirst:[],miniMiss:0,review:[],rushFirst:null,rushPass:0,rushPool:null,turnN:0,hint:0,photo:null};
   z.after=(fn,ms)=>{const tk=z.token;const id=setTimeout(()=>{if(Z===z&&z.token===tk)fn()},ms);z.timers.push(id);return id};
-  z.every=(fn,ms)=>{const tk=z.token;const id=setInterval(()=>{if(Z===z&&z.token===tk)fn();else clearInterval(id)},ms);z.ints.push(id);return id};
+  z.every=(fn,ms)=>{const tk=z.token;const id=setInterval(()=>{if(Z===z&&z.token===tk){if(!window.__hbOpen)fn()}else clearInterval(id)},ms);z.ints.push(id);return id};
   z.on=(t,ev,fn,o)=>{t.addEventListener(ev,fn,o);z.offs.push(()=>t.removeEventListener(ev,fn,o))};
   z.loop=fn=>{const tk=z.token;const step=ts=>{if(Z!==z||z.token!==tk)return;fn(ts);z.raf=requestAnimationFrame(step)};z.raf=requestAnimationFrame(step)};
   return z;

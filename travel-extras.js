@@ -41,7 +41,7 @@ K.stops={
   <div class="tx-busbar"><span id="tx-bus">${B.ico('j_bus',40)}</span></div><div class="pk-bud" id="tx-ann">The bus is starting...</div>
   <div class="bi-btns"><button class="btn" data-g="getoff">🔔 GET OFF</button></div>`},
  mount(m,api){
-  const n=m.stops.length,tick=()=>{if(api.locked())return;sp.cur=(sp.cur+1)%n;const s=m.stops[sp.cur];
+  const n=m.stops.length,tick=()=>{if(api.locked()||window.__hbOpen)return;sp.cur=(sp.cur+1)%n;const s=m.stops[sp.cur];
     $$('.tx-st').forEach((e,i)=>e.classList.toggle('next',i===sp.cur));
     const bus=$('#tx-bus');if(bus)bus.style.left=((sp.cur+.5)/n*100)+'%';
     const a=$('#tx-ann');if(a)a.textContent='🔊 …';api.hear(`다음 정류장은 ${s[0]}입니다.`)};

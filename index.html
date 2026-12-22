@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="busan.css?v=18">
 <link rel="stylesheet" href="seoul.css?v=23">
 <link rel="stylesheet" href="jeju.css?v=5">
+<link rel="stylesheet" href="handbook.css?v=1">
 <style>
 :root{
   --navy:#0b1e4a; --orange:#ff7a00; --orange-l:#ffb02e; --orange-d:#d4480a; --cream:#fff7e0;
@@ -1309,12 +1310,13 @@ function buildSkill(){
   const L=$('#skilllist');L.innerHTML='';
   const PLANE='<svg viewBox="0 0 24 24" fill="none" stroke="#2f5d3a" stroke-width="1.8" stroke-linejoin="round" style="transform:rotate(45deg)"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
   [['hangul','ㄱ','#f1cbe0','ABSOLUTE BEGINNER',"I can't read Hangul yet.",'Start from the Korean alphabet.'],
-   ['elem','문장','#fde3b0','ELEMENTARY · A1','I can read some Korean.','Learn words, phrases and sentences step by step.'],
-   ['travel',PLANE,'#cfe5c4','TRAVEL MODE · A2','I want to practice real-life Korean.','Explore Korea and complete missions.']].forEach((c,i)=>{
+   ['elem','기초','#fde3b0','ELEMENTARY · A1','I can read some Korean.','Learn words, phrases and sentences step by step.'],
+   ['travel',PLANE,'#cfe5c4','TRAVEL MODE · A2','I want to practice real-life Korean.','Explore Korea and complete missions.'],
+   ['hb','책','#e9d8b0','KOREAN HANDBOOK','Your pocket guide to Korean.','Search words, phrases and grammar any time.']].forEach((c,i)=>{
     const b=document.createElement('button');b.className='sk';b.style.animationDelay=i*110+'ms';
     b.setAttribute('aria-label',c[3]);
     b.innerHTML=`<div class="si" style="background:${c[2]}">${c[1]}</div><div class="skx"><b>${c[3]}</b><em>${c[4]}</em></div><div class="sd">${c[5]}</div>`;
-    b.onclick=()=>c[0]==='hangul'?go('hq',window.buildHQ):c[0]==='elem'?go('hq',window.buildEL):startPath(c[0]);L.appendChild(b)});
+    b.onclick=()=>c[0]==='hb'?go('hb',window.buildHB):c[0]==='hangul'?go('hq',window.buildHQ):c[0]==='elem'?go('hq',window.buildEL):startPath(c[0]);L.appendChild(b)});
 }
 const syl=(c,v)=>String.fromCharCode(0xAC00+(c*21+v)*28);
 const HG_V=[['ㅏ','a','"ah" as in father'],['ㅓ','eo','"uh" as in cut'],['ㅗ','o','"oh" as in go'],['ㅜ','u','"oo" as in moon'],['ㅡ','eu','"oo" with flat lips'],['ㅣ','i','"ee" as in see'],['ㅐ','ae','"a" as in cat'],['ㅔ','e','"e" as in bed'],['ㅑ','ya','"yah"'],['ㅕ','yeo','"yuh"'],['ㅛ','yo','"yoh"'],['ㅠ','yu','"yoo"']];
@@ -1776,13 +1778,15 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="opts-part.js?v=2"></script>
 <script src="home.js?v=18"></script>
 <script src="busan-core.js?v=8"></script>
-<script src="busan-flow.js?v=13"></script>
+<script src="busan-flow.js?v=14"></script>
 <script src="busan-games.js?v=6"></script>
 <script src="seoul-games.js?v=14"></script>
 <script src="seoul-stops.js?v=14"></script>
 <script src="seoul-ddakji.js?v=4"></script>
 <script src="jeju-games.js?v=13"></script>
-<script src="travel-extras.js?v=2"></script>
+<script src="travel-extras.js?v=3"></script>
+<script src="handbook-data.js?v=1"></script>
+<script src="handbook.js?v=4"></script>
 <script src="seoul-intro.js?v=12"></script>
 <script src="tutorial.js?v=6"></script>
 </body>
