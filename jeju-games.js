@@ -273,7 +273,7 @@ D[7]={title:'HAENYEO\'S HARVEST',npc:'haenyeo',props:['j_float'],cfg:{shelfLabel
  ],final:{icons:['j_float','j_abalone'],msg:'The catch is sorted. Thank you for helping!',reward:'jeju_haenyeo_float',word:'고마워요',tip:'Culture: Jeju haenyeo culture is on UNESCO\'s Intangible Cultural Heritage list (2016). Diving is hard, risky work for trained divers. Never try it without training.'}}};
 Object.keys(D).forEach(k=>{D[k].type='seoulSeq';D[k].cfg.jeju=true});
 J.D=D;
-const BGS={7:'assets/bg-jeju-hyeopjae.webp',1:'assets/bg-jeju-dongmun.webp'};
+const BGS={7:'assets/bg-jeju-hyeopjae.webp',1:'assets/bg-jeju-dongmun.webp',2:'assets/bg-jeju-seongsan.webp',3:'assets/bg-jeju-udo.webp',4:'assets/bg-jeju-seongeup.webp'};
 J.has=li=>curMode==='realjeju'&&!!D[li];
 J.run=function(li,onFinish){
   const st=MODES.realjeju.levels[li].station,d=D[li];

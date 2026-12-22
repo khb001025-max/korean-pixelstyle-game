@@ -1429,7 +1429,7 @@ function stageBg(li){
   try{
     if(curMode==='realbusan'&&typeof BUSAN_STAGES!=='undefined'){const b=BUSAN_ASSETS.backgrounds[BUSAN_STAGES[li].backgroundKey];if(b){u=b.img;pos=b.pos||'center'}}
     else if(curMode==='real'&&window.SEOUL)u=SEOUL.bg(MODES.real.levels[li].station.ko);
-    else if(curMode==='realjeju')u=({'협재해수욕장':'assets/bg-jeju-hyeopjae.webp','동문시장':'assets/bg-jeju-dongmun.webp'})[MODES.realjeju.levels[li].station.ko]||'assets/bg-jeju.webp';
+    else if(curMode==='realjeju')u=({'협재해수욕장':'assets/bg-jeju-hyeopjae.webp','동문시장':'assets/bg-jeju-dongmun.webp','성산일출봉':'assets/bg-jeju-seongsan.webp','우도':'assets/bg-jeju-udo.webp','성읍민속촌':'assets/bg-jeju-seongeup.webp'})[MODES.realjeju.levels[li].station.ko]||'assets/bg-jeju.webp';
   }catch(e){}
   const el=$('#bg-stage'),st=$('#stage');
   if(u){el.style.backgroundImage=`url(${u})`;el.style.backgroundPosition=pos}
@@ -1779,8 +1779,8 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="seoul-games.js?v=13"></script>
 <script src="seoul-stops.js?v=10"></script>
 <script src="seoul-ddakji.js?v=4"></script>
-<script src="jeju-games.js?v=2"></script>
-<script src="seoul-intro.js?v=9"></script>
+<script src="jeju-games.js?v=3"></script>
+<script src="seoul-intro.js?v=10"></script>
 <script src="tutorial.js?v=6"></script>
 </body>
 </html>
