@@ -379,6 +379,36 @@ J.quest=function(onClose){
   render();
 };
 
+/* ---------- Busan-style trail map for TRAVEL JEJU ---------- */
+const JIC=['j_plane','j_tang','sun','j_ferry','j_harubang','j_waterfall','j_basalt','j_float'];
+J.renderMap=function(){
+  const smap=$('#s-map'),host=$('#bmap');if(!host)return false;
+  smap.classList.add('bz');const o=$('#jmapbar');o&&o.remove();
+  const M=MODES.realjeju,n=M.levels.length,unlocked=Math.min(n-1,+localStorage.getItem('kq.unlock.realjeju')||0),cleared=Math.min(n,+localStorage.getItem('kq.unlock.realjeju')||0);
+  const NX=[26,70,30,72,26,68,30,72],Y0=64,STEP=104,H=Y0+n*STEP+30,pos=i=>({x:NX[i%NX.length],y:Y0+i*STEP});
+  let nodes='',path='',stars=0;
+  M.levels.forEach((lv,i)=>{
+    const p=pos(i),dn=i<cleared,open=i<=unlocked,st=+localStorage.getItem('kq.star.realjeju.'+i)||0;stars+=st;
+    path+=(i?'L':'M')+(p.x/100*390).toFixed(0)+' '+p.y+' ';
+    nodes+=`<button class="bn ${dn?'done':open?'open':'lock'}" data-jm="node" data-i="${i}" style="left:${p.x}%;top:${p.y}px" aria-label="Stop ${i+1} ${esc(lv.place)} ${dn?'completed':open?'available':'locked'}">
+     ${open&&!dn?'<i class="bn-arr">▼</i>':''}<span class="bn-ic">${B.ico(JIC[i],44,dn||open?'':'gray')}${!open?`<em class="bn-lk">${B.ico('lock',22)}</em>`:''}${dn?`<em class="bn-ck">${B.ico('check',22)}</em>`:''}</span>
+     <span class="bn-no">${String(i+1).padStart(2,'0')}</span><span class="bn-nm">${esc(lv.place.toUpperCase())}</span><span class="bn-ko">${lv.name}</span>${dn&&st?`<span class="bn-st">${'★'.repeat(st)}<u style="opacity:.35;text-decoration:none">${'★'.repeat(3-st)}</u></span>`:''}</button>`;
+  });
+  const last=Math.min(n-1,unlocked),lp=pos(last),side=lp.x<50?1:-1;
+  const av=`<img class="bn-av" src="${B.heroStand('down')}" alt="You are here" style="left:calc(${lp.x}% + ${side*54}px);top:${lp.y+4}px">`;
+  host.innerHTML=`<div class="bm-top"><button class="btn small" data-act="back" aria-label="Back to Korea map">◀ MAP</button><b>JEJU</b><button class="btn small navy" data-jm="souv">SOUVENIRS</button></div>
+   <div class="bm-sub">ISLAND STORIES<small>Meet the locals, discover island traditions, and learn the Korean spoken beyond the big city.</small></div>
+   <div class="bm-prog"><span>Travel Progress: <b>${cleared}/${n}</b></span><span>★ ${stars}/${n*3}</span><span class="bm-title">SOUVENIRS ${Object.keys(S.jejuInv()).length}/${SOUV_N} · WORDS ${gotN()}/30</span></div>
+   <div id="bm-scroll"><div id="bm-trail" style="height:${H}px"><svg viewBox="0 0 390 ${H}" width="390" height="${H}" aria-hidden="true"><path d="${path}" fill="none" stroke="#0b1e4a" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#fff3d9" stroke-width="5" stroke-dasharray="10 8" stroke-linejoin="round"/></svg>${nodes}${av}</div></div>
+   <div class="bm-foot"><button class="btn small navy" data-act="review">REVIEW</button><button class="btn small navy" data-jm="quest">JEJU LANGUAGE</button></div>`;
+  host.onclick=e=>{
+    const b=e.target.closest('[data-jm]');if(!b)return;const a=b.dataset.jm;
+    if(a==='quest')J.quest();
+    else if(a==='souv'){go('bag',buildBag);setTimeout(()=>{const s=document.querySelector('.slot[data-slot=jeju]');s&&s.click()},1800)}
+    else if(a==='node'){const i=+b.dataset.i;if(i>unlocked){B.toast&&B.toast('Complete the previous stop first.');return}SEOUL.intro?SEOUL.intro(i):startTalk(i)}
+  };
+  $('#bm-scroll').scrollTop=Math.max(0,lp.y-260);return true;
+};
 /* ---------- map bar (JEJU LANGUAGE button + counters) ---------- */
 J.mapBar=function(){
   if(typeof curMode==='undefined'||curMode!=='realjeju'){const o=$('#jmapbar');o&&o.remove();return}
