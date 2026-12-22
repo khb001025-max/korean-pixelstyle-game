@@ -1795,5 +1795,12 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="handbook.js?v=14"></script>
 <script src="seoul-intro.js?v=12"></script>
 <script src="tutorial.js?v=6"></script>
+<script>
+/* presentation demo: ?demo=study opens the STUDY screen straight from the first load */
+(()=>{if(!/[?&]demo=study\b/.test(location.search))return;
+  const d=(k,v)=>{if(!ls(k))ls(k,v)};d('kq.made','1');d('kq.tut','1');d('kq.lvt','skip');
+  setTimeout(()=>{go('skill',buildSkill)},300);
+})();
+</script>
 </body>
 </html>
