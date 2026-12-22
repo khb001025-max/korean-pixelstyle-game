@@ -143,6 +143,40 @@ const normK=s=>String(s).replace(/[\s.?!,~]/g,'');
 /* ---------- state ---------- */
 const getFav=()=>new Set(lsg('kq.hb.fav',[]));
 const setFav=s=>lss('kq.hb.fav',[...s]);
+/* ---------- 배운 표현 (LEARNED) ----------
+   자동: 클리어한 스테이지(kq.star/kq.unlock)의 대화·미니게임·완료한 보너스 미션, 단어 복습 목록(kq.review)에 나온 한국어를 핸드북 표현과 대조.
+   수동: 카드의 ✓ 버튼. 자동으로 잡힌 것도 ✓로 해제 가능(kq.hb.unl). 저장 키: kq.hb.lrn(수동), kq.hb.unl(해제). */
+const B_shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const getLrn=()=>new Set(lsg('kq.hb.lrn',[])),getUnl=()=>new Set(lsg('kq.hb.unl',[]));
+function gameStrings(){
+  const out=[],H=/[가-힣]/;
+  const walk=(o,d)=>{if(d>9||o==null)return;if(typeof o==='string'){if(H.test(o)&&o.length<80)out.push(o);return}if(typeof o!=='object')return;
+    if(Array.isArray(o)){o.forEach(x=>walk(x,d+1));return}for(const k in o){if(k==='npcImg'||k==='bg'||k==='img')continue;walk(o[k],d+1)}};
+  const lsn=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
+  try{if(typeof MODES!=='undefined')Object.keys(MODES).forEach(m=>{const lv=MODES[m]&&MODES[m].levels;if(!lv)return;const un=lsn('kq.unlock.'+m);
+    lv.forEach((l,i)=>{if(i<un||lsn('kq.star.'+m+'.'+i)>0){walk(l.station&&l.station.turns,0);if(m==='real'&&window.SEOUL&&SEOUL.STOPS&&SEOUL.STOPS[i])walk(SEOUL.STOPS[i].cfg,0)}})})}catch(e){}
+  try{if(window.TRAVELX&&TRAVELX.EX)TRAVELX.EX.forEach(e=>{if(lsn('kq.travelx.'+e.mode+'.'+e.id)===1){let m=null;try{m=e.build?e.build():e.missions}catch(x){}walk(m,0)}})}catch(e){}
+  try{JSON.parse(localStorage.getItem('kq.review')||'[]').forEach(x=>x&&x.k&&out.push(x.k))}catch(e){}
+  return out;
+}
+let AUTO=null;
+function autoLearned(){
+  const strs=gameStrings(),whole=new Set(),toks=new Set(),big=[];
+  strs.forEach(s=>{const n=normK(s);whole.add(n);big.push(n);s.split(/[\s,.?!~]+/).filter(Boolean).forEach(t=>toks.add(t))});
+  const blob=big.join('|'),res=new Set();
+  const PT=['은','는','이','가','을','를','도','에','에서','의','와','과','로','으로','만','이에요','예요','이요','요','입니다','이에요?','예요?','이에요.','예요.'];
+  const tl=[...toks];
+  vAll.forEach(o=>{
+    if(whole.has(normK(o.ko))||toks.has(o.ko)){res.add(o.id);return}
+    if(o.f&&o.f.stem.length>=2){const s=o.f.stem;if(tl.some(t=>t.length>s.length&&t.startsWith(s)))res.add(o.id);return}
+    if(!o.f&&o.ko.length>=2&&tl.some(t=>t.startsWith(o.ko)&&PT.includes(t.slice(o.ko.length))))res.add(o.id);
+  });
+  pAll.forEach(p=>{if(whole.has(normK(p.ko)))res.add(p.id)});
+  return res;
+}
+const refreshAuto=()=>{AUTO=autoLearned()};
+const isLrn=id=>{if(!AUTO)refreshAuto();const u=getUnl();return getLrn().has(id)||(AUTO.has(id)&&!u.has(id))};
+function toggleLrn(id){const l=getLrn(),u=getUnl();if(isLrn(id)){l.delete(id);if(AUTO.has(id))u.add(id)}else{u.delete(id);l.add(id)}lss('kq.hb.lrn',[...l]);lss('kq.hb.unl',[...u])}
 const SET=Object.assign({rom:1,en:1},lsg('kq.hb.set',{}));
 const koVoice=()=>{try{return speechSynthesis.getVoices().some(v=>/^ko/i.test(v.lang))}catch(e){return false}};
 const speak=(t,slow)=>{if(window.BUSAN&&BUSAN.say)BUSAN.say(t,slow);else try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=slow?.65:.85;speechSynthesis.speak(u)}catch(e){}};
@@ -168,7 +202,7 @@ const gramFor=(p)=>{const ids=new Set();p.units.forEach(u=>UB[u]&&UB[u].g.forEac
 
 function mount(root,opts){
   opts=opts||{};
-  const st={view:'home',hist:[],q:'',topic:0,pos:'all',lvl:'all',unit:null,ctx:opts.units||[],expand:new Set(),chOpen:new Set([0]),more:{},vt:'v',gk:'all'};
+  const st={view:'home',hist:[],q:'',topic:0,pos:'all',lvl:'all',unit:null,ctx:opts.units||[],expand:new Set(),chOpen:new Set([0]),more:{},vt:'v',gk:'all',ln:'all',rv:null,rt:'all'};
   let fav=getFav();
   const g$=s=>root.querySelector(s);
   /* ----- cards ----- */
@@ -176,6 +210,7 @@ function mount(root,opts){
   const chipU=ids=>ids.filter(u=>UB[u]).map(u=>`<button class="hb-chip" data-hb="unit" data-id="${u}">${String(u).padStart(2,'0')} ${esc(UB[u].t)}</button>`).join('');
   const chipG=ids=>ids.filter(k=>gramById[k]).map(k=>`<button class="hb-chip g" data-hb="gram" data-id="${k}">${esc(gramById[k].name)}</button>`).join('');
   function favB(id){const on=fav.has(id);return`<button class="hb-b hb-fv${on?' on':''}" data-hb="fav" data-id="${esc(id)}" aria-label="Bookmark">${on?'★':'☆'}</button>`}
+  function lrnB(id){const on=isLrn(id);return`<button class="hb-b hb-ln${on?' on':''}" data-hb="lrn" data-id="${esc(id)}" aria-label="${on?'Learned. Tap to unmark':'Mark as learned'}">✓</button>`}
   function vCard(o){
     const open=st.expand.has(o.id);let det='';
     if(open){
@@ -191,7 +226,7 @@ function mount(root,opts){
        ${gks.length?`<div class="hb-sec">RELATED GRAMMAR</div><div class="hb-chips">${chipG(gks)}</div>`:''}
        ${o.units.length?`<div class="hb-sec">UNITS</div><div class="hb-chips">${chipU(o.units)}</div>`:''}</div>`;
     }
-    return`<div class="hb-c${open?' open':''}"><div class="hb-ch" data-hb="tog" data-id="${esc(o.id)}"><div class="hb-ct"><b class="hb-k">${esc(o.ko)}</b><span class="hb-r">${esc(rom(o.ko))}</span><span class="hb-e">${esc(o.en)}</span><span class="hb-bd"><i class="hb-pos">${POSN[o.pos]||o.pos}</i>${lvBadge(o.lvl)}</span></div><div class="hb-cb">${sayBtns(o.ko)}${favB(o.id)}</div></div>${det}</div>`;
+    return`<div class="hb-c${open?' open':''}${isLrn(o.id)?' lrnd':''}"><div class="hb-ch" data-hb="tog" data-id="${esc(o.id)}"><div class="hb-ct"><b class="hb-k">${esc(o.ko)}</b><span class="hb-r">${esc(rom(o.ko))}</span><span class="hb-e">${esc(o.en)}</span><span class="hb-bd"><i class="hb-pos">${POSN[o.pos]||o.pos}</i>${lvBadge(o.lvl)}</span></div><div class="hb-cb">${sayBtns(o.ko)}${lrnB(o.id)}${favB(o.id)}</div></div>${det}</div>`;
   }
   function pCard(p){
     const open=st.expand.has(p.id);let det='';
@@ -199,7 +234,7 @@ function mount(root,opts){
       det=`<div class="hb-dt"><p class="hb-nt"><b>Situation:</b> ${sit.map(u=>esc(UB[u].t)).join(' · ')||'Everyday'}<br><b>Register:</b> ${p.reg==='casual'?'Casual (반말). Use only with close friends or younger people.':p.reg==='formal'?'Formal polite (합쇼체). Used in announcements, service, and respectful speech.':'Polite (해요체). Safe for everyday talk with strangers and elders.'}</p>
       ${gs.length?`<div class="hb-sec">RELATED GRAMMAR</div><div class="hb-chips">${chipG(gs)}</div>`:''}
       ${sit.length?`<div class="hb-sec">UNITS</div><div class="hb-chips">${chipU(p.units)}</div>`:''}</div>`}
-    return`<div class="hb-c${open?' open':''}"><div class="hb-ch" data-hb="tog" data-id="${esc(p.id)}"><div class="hb-ct"><b class="hb-k">${esc(p.ko)}</b><span class="hb-r">${esc(rom(p.ko))}</span><span class="hb-e">${esc(p.en)}</span><span class="hb-bd"><i class="hb-pos">${p.reg==='polite'?'POLITE':p.reg==='formal'?'FORMAL':'CASUAL'}</i>${lvBadge(p.lvl)}</span></div><div class="hb-cb">${sayBtns(p.ko)}${favB(p.id)}</div></div>${det}</div>`;
+    return`<div class="hb-c${open?' open':''}${isLrn(p.id)?' lrnd':''}"><div class="hb-ch" data-hb="tog" data-id="${esc(p.id)}"><div class="hb-ct"><b class="hb-k">${esc(p.ko)}</b><span class="hb-r">${esc(rom(p.ko))}</span><span class="hb-e">${esc(p.en)}</span><span class="hb-bd"><i class="hb-pos">${p.reg==='polite'?'POLITE':p.reg==='formal'?'FORMAL':'CASUAL'}</i>${lvBadge(p.lvl)}</span></div><div class="hb-cb">${sayBtns(p.ko)}${lrnB(p.id)}${favB(p.id)}</div></div>${det}</div>`;
   }
   function gCard(g){
     const open=st.expand.has(g.id);let det='';
@@ -214,9 +249,11 @@ function mount(root,opts){
   const fPos=()=>chips('pos',[['all','ALL'],['n','NOUN'],['v','VERB'],['a','ADJ'],['adv','ADV'],['x','PHRASE'],['num','NUMBER'],['q','Q & LINK']],st.pos);
   const fLvl=()=>chips('lvl',[['all','ALL LEVELS'],[0,'A1'],[1,'A1+'],[2,'A2 BRIDGE']],st.lvl);
   const okLvl=l=>st.lvl==='all'||+st.lvl===l;
+  const fLrn=()=>chips('ln',[['all','ALL'],['done','✓ LEARNED'],['new','NOT YET']],st.ln);
+  const okLrn=id=>st.ln==='all'||(st.ln==='done')===isLrn(id);
   const okTopic=us=>!st.topic||chOfUnits(us).includes(st.topic-1);
-  const vFiltered=()=>vAll.filter(o=>okLvl(o.lvl)&&(st.pos==='all'||PG(o)===st.pos)&&okTopic(o.units)).sort((a,b)=>(a.units[0]||99)-(b.units[0]||99)||a.ko.localeCompare(b.ko,'ko'));
-  const pFiltered=()=>pAll.filter(p=>okLvl(p.lvl)&&okTopic(p.units));
+  const vFiltered=()=>vAll.filter(o=>okLvl(o.lvl)&&okLrn(o.id)&&(st.pos==='all'||PG(o)===st.pos)&&okTopic(o.units)).sort((a,b)=>(a.units[0]||99)-(b.units[0]||99)||a.ko.localeCompare(b.ko,'ko'));
+  const pFiltered=()=>pAll.filter(p=>okLvl(p.lvl)&&okLrn(p.id)&&okTopic(p.units));
   /* ----- search ----- */
   function search(q){
     const raw=q.trim();if(!raw)return null;
@@ -237,7 +274,7 @@ function mount(root,opts){
     <div class="hb-sec big">GRAMMAR (${r.G.length})</div>${r.G.length?r.G.map(gCard).join(''):'<p class="hb-nt">No grammar entries.</p>'}`;
   }
   /* ----- views ----- */
-  const TILES=[['topics','🗂️','TOPICS','8 chapters · 32 units + extras'],['vocab','📖','VOCABULARY',`${vAll.length} words`],['phrases','💬','USEFUL PHRASES',`${pAll.length} sentences`],['grammar','🧩','GRAMMAR','Particles and sentence patterns'],['verbs','🔤','VERBS & ADJECTIVES','Present, past and future'],['numbers','🔢','NUMBERS & TIME','Number tables and counters'],['survival','🆘','SURVIVAL KOREAN','Health and emergency'],['fav','★','MY FAVORITES','']];
+  const TILES=[['topics','🗂️','TOPICS','8 chapters · 32 units + extras'],['vocab','📖','VOCABULARY',`${vAll.length} words`],['phrases','💬','USEFUL PHRASES',`${pAll.length} sentences`],['grammar','🧩','GRAMMAR','Particles and sentence patterns'],['verbs','🔤','VERBS & ADJECTIVES','Present, past and future'],['numbers','🔢','NUMBERS & TIME','Number tables and counters'],['survival','🆘','SURVIVAL KOREAN','Health and emergency'],['review','✓','MY LEARNED','Review what you have studied'],['fav','★','MY FAVORITES','']];
   function viewHome(){
     const ctx=st.ctx.length?`<div class="hb-ctx"><b>RELATED TO WHERE YOU ARE</b><div class="hb-chips">${chipU(st.ctx)}</div></div>`:'';
     return`<div class="hb-hero"><h2>My Korean Handbook</h2><p>Everything you need for everyday life in Korea.</p><span class="hb-lv l1">A1 – A2</span></div>${ctx}
@@ -267,8 +304,8 @@ function mount(root,opts){
     ${u.g.length?`<div class="hb-sec">GRAMMAR IN THIS UNIT</div><div class="hb-chips">${chipG(u.g)}</div>`:''}
     <div class="hb-pn">${prev?`<button class="btn small navy" data-hb="unit" data-id="${prev.id}">◀ ${esc(prev.t)}</button>`:'<span></span>'}${next?`<button class="btn small navy" data-hb="unit" data-id="${next.id}">${esc(next.t)} ▶</button>`:''}</div>`;
   }
-  const viewVocab=()=>{const a=vFiltered();return`${fTopic()}${fPos()}${fLvl()}<div class="hb-cnt">${a.length} words</div>${list('vocab',a,vCard)}`};
-  const viewPhr=()=>{const a=pFiltered();return`${fTopic()}${fLvl()}<div class="hb-cnt">${a.length} sentences</div>${list('phrases',a,pCard)}`};
+  const viewVocab=()=>{const a=vFiltered();return`${fTopic()}${fPos()}${fLvl()}${fLrn()}<div class="hb-cnt">${a.length} words</div>${list('vocab',a,vCard)}`};
+  const viewPhr=()=>{const a=pFiltered();return`${fTopic()}${fLvl()}${fLrn()}<div class="hb-cnt">${a.length} sentences</div>${list('phrases',a,pCard)}`};
   function viewGrammar(){
     const gs=gram.filter(g=>okLvl(g.lvl)&&(st.gk==='all'||g.type===st.gk));
     return`<div class="hb-sec big">SENTENCE STRUCTURE</div><div class="hb-st"><div><b>English</b><span class="s">I</span><span class="v">eat</span><span class="o">rice.</span></div><small>Subject + Verb + Object</small>
@@ -308,11 +345,33 @@ function mount(root,opts){
     if(!V.length&&!P.length&&!G.length)return'<p class="hb-nt big">No favorites yet. Tap ☆ on any word, sentence or grammar entry to save it here.</p>';
     return`<div class="hb-sec big">WORDS (${V.length})</div>${V.map(vCard).join('')||'<p class="hb-nt">None.</p>'}<div class="hb-sec big">PHRASES (${P.length})</div>${P.map(pCard).join('')||'<p class="hb-nt">None.</p>'}<div class="hb-sec big">GRAMMAR (${G.length})</div>${G.map(gCard).join('')||'<p class="hb-nt">None.</p>'}`;
   }
-  const VIEWS={home:viewHome,topics:viewTopics,unit:viewUnit,vocab:viewVocab,phrases:viewPhr,grammar:viewGrammar,verbs:viewVerbs,numbers:viewNumbers,survival:viewSurvival,fav:viewFav};
-  const TITLES={home:'KOREAN HANDBOOK',topics:'TOPICS',unit:'TOPICS',vocab:'VOCABULARY',phrases:'USEFUL PHRASES',grammar:'GRAMMAR',verbs:'VERBS & ADJECTIVES',numbers:'NUMBERS & TIME',survival:'SURVIVAL KOREAN',fav:'MY FAVORITES'};
+  /* ----- 배운 표현 복습 ----- */
+  const lrnItems=()=>{const V=vAll.filter(o=>isLrn(o.id)),P=pAll.filter(p=>isLrn(p.id));return{V,P}};
+  function viewReview(){
+    const{V,P}=lrnItems(),tot=vAll.length+pAll.length,n=V.length+P.length,pct=tot?Math.round(n/tot*100):0;
+    const R=st.rv;
+    if(R){
+      if(R.i>=R.deck.length)return`<div class="hb-fin"><h2>Review complete!</h2><p>${R.got} cards marked as known${R.again?`, ${R.again} to try again`:''}.</p><button class="btn small" data-hb="rvstart">REVIEW AGAIN ▶</button> <button class="btn small navy" data-hb="rvend">BACK TO LIST</button></div>`;
+      const it=R.deck[R.i],o=it.startsWith('v:')?vocab.get(it.slice(2)):phr.get(it.slice(2));
+      return`<div class="hb-fcw"><div class="hb-cnt">${R.i+1} / ${R.deck.length}</div><div class="hb-fcard"><b class="hb-fk">${esc(o.ko)}</b>${R.show?`<span class="hb-r">${esc(rom(o.ko))}</span><span class="hb-e hb-fe">${esc(o.en)}</span>`:'<small class="hb-nt">Say it out loud, then check the meaning.</small>'}</div>
+       <div class="hb-fbt">${sayBtns(o.ko)}</div>
+       ${R.show?`<div class="hb-fbt"><button class="btn small navy" data-hb="rvagain">TRY AGAIN LATER</button><button class="btn small" data-hb="rvgot">I KNOW IT ✓</button></div>`:`<div class="hb-fbt"><button class="btn small" data-hb="rvshow">SHOW MEANING</button></div>`}
+       <div class="hb-fbt"><button class="hb-fc" data-hb="rvend">STOP</button></div></div>`;
+    }
+    const f=st.rt,showV=f!=='p'?V:[],showP=f!=='w'?P:[];
+    return`<div class="hb-hero hb-lh"><h2>My Learned Expressions</h2><p>Words and sentences you have studied in the game, plus the ones you marked with ✓.</p>
+     <div class="hb-pbar"><i style="width:${pct}%"></i></div><small><b>${n}</b> of ${tot} expressions learned (${pct}%) · ${V.length} words · ${P.length} sentences</small></div>
+     <button class="btn small" data-hb="rvstart" ${n?'':'disabled'}>START FLASHCARD REVIEW ▶</button>
+     ${chips('rt',[['all','ALL'],['w','WORDS'],['p','SENTENCES']],st.rt)}
+     ${n?`${showV.length?`<div class="hb-sec big">WORDS (${showV.length})</div>${list('rvv',showV,vCard,30)}`:''}${showP.length?`<div class="hb-sec big">SENTENCES (${showP.length})</div>${list('rvp',showP,pCard,30)}`:''}`:'<p class="hb-nt big">Nothing yet. Clear a travel stop in the game, or tap ✓ on any card to mark it as learned.</p>'}
+     <p class="hb-nt">Learned expressions are found automatically from the stages you cleared. Tap ✓ again to unmark one.</p>`;
+  }
+  function rvStart(){const{V,P}=lrnItems(),d=B_shuffle([...V.map(o=>o.id),...P.map(o=>o.id)]).slice(0,30);st.rv={deck:d,i:0,show:false,got:0,again:0};render()}
+  const VIEWS={review:viewReview,home:viewHome,topics:viewTopics,unit:viewUnit,vocab:viewVocab,phrases:viewPhr,grammar:viewGrammar,verbs:viewVerbs,numbers:viewNumbers,survival:viewSurvival,fav:viewFav};
+  const TITLES={review:'MY LEARNED',home:'KOREAN HANDBOOK',topics:'TOPICS',unit:'TOPICS',vocab:'VOCABULARY',phrases:'USEFUL PHRASES',grammar:'GRAMMAR',verbs:'VERBS & ADJECTIVES',numbers:'NUMBERS & TIME',survival:'SURVIVAL KOREAN',fav:'MY FAVORITES'};
   function render(keep){
     const m=g$('.hb-main');if(!m)return;const y=keep?m.scrollTop:0;
-    fav=getFav();
+    fav=getFav();refreshAuto();
     m.innerHTML=st.q.trim()?viewSearch():VIEWS[st.view]();
     m.scrollTop=y;
     const t=g$('.hb-tt b');t&&(t.textContent=st.q.trim()?'SEARCH':TITLES[st.view]);
@@ -321,7 +380,7 @@ function mount(root,opts){
     const vs=g$('.hb-vs');if(vs)vs.textContent=koVoice()?'':'Korean voice not available on this device. Text only.';
   }
   function nav(view,x){st.hist.push({view:st.view,unit:st.unit,topic:st.topic,pos:st.pos,lvl:st.lvl});if(st.hist.length>30)st.hist.shift();
-    st.view=view;if(x)Object.assign(st,x);st.q='';const q=g$('#hb-q');if(q)q.value='';render()}
+    st.view=view;st.rv=null;if(x)Object.assign(st,x);st.q='';const q=g$('#hb-q');if(q)q.value='';render()}
   function back(){
     if(st.q.trim()){st.q='';g$('#hb-q').value='';render();return}
     if(st.hist.length){const h=st.hist.pop();Object.assign(st,h);render();return}
@@ -342,6 +401,12 @@ function mount(root,opts){
     else if(a==='unit'){nav('unit',{unit:+b.dataset.id})}
     else if(a==='gram'){st.expand.add('g:'+b.dataset.id);nav('grammar',{gk:'all',lvl:'all'});const c=[...root.querySelectorAll('.hb-c')].find(x=>x.querySelector('[data-id="g:'+b.dataset.id+'"]'));c&&c.scrollIntoView&&c.scrollIntoView({block:'start'})}
     else if(a==='chap'){const i=+b.dataset.id;st.chOpen.has(i)?st.chOpen.delete(i):st.chOpen.add(i);render(true)}
+    else if(a==='rvstart')rvStart();
+    else if(a==='rvshow'){st.rv.show=true;render(true)}
+    else if(a==='rvgot'){st.rv.got++;st.rv.i++;st.rv.show=false;render()}
+    else if(a==='rvagain'){st.rv.again++;st.rv.deck.push(st.rv.deck[st.rv.i]);st.rv.i++;st.rv.show=false;render()}
+    else if(a==='rvend'){st.rv=null;render()}
+    else if(a==='lrn'){toggleLrn(b.dataset.id);render(true)}
     else if(a==='flt'){const k=b.dataset.k;st[k]=(k==='topic')?+b.dataset.val:b.dataset.val;st.more={};render(true)}
     else if(a==='more'){const k=b.dataset.k;st.more[k]=(st.more[k]||50)+50;render(true)}
     else if(a==='vq'){st.q=b.dataset.s;g$('#hb-q').value=st.q;render()}
