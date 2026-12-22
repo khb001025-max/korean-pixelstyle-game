@@ -54,6 +54,8 @@ button{font-family:inherit;cursor:pointer;border:0;padding:0;color:inherit}
 .sksub{margin-top:16px;font-size:18px;color:#fff;text-shadow:3px 3px 0 var(--navy)}
 .sklist{width:386px;display:flex;flex-direction:column;gap:24px;margin-top:26px}
 .sk{display:grid;grid-template-columns:62px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:12px;align-items:center;text-align:left;width:100%;box-sizing:border-box;padding:14px 16px 14px;background:var(--cream);border:0;border-radius:0;box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy),0 10px 0 0 var(--navy),inset 0 -4px 0 0 #e9d9a8;cursor:pointer;color:var(--navy);font-family:var(--f-ko);animation:skin .4s both;transition:transform .08s}
+.sk{position:relative}.sk::before{content:"";position:absolute;left:0;top:0;width:34px;height:34px;background:linear-gradient(135deg,var(--cc,#FFA3A5) 0 50%,transparent 50%);pointer-events:none}
+.sk .sk-ic{width:50px;height:50px;image-rendering:pixelated;object-fit:contain}
 .sk:hover{transform:translateY(-2px)}.sk:active{transform:translateY(2px)}
 .sk:focus-visible{outline:3px dashed var(--orange);outline-offset:4px}
 @keyframes skin{from{opacity:0;transform:translateY(14px)}}
@@ -1308,15 +1310,21 @@ function proEnd(){
 function selBack(){pathIds().length===1?go('skill',buildSkill):go('mode',buildModes)}
 function buildSkill(){
   const L=$('#skilllist');L.innerHTML='';
-  const PLANE='<svg viewBox="0 0 24 24" fill="none" stroke="#2f5d3a" stroke-width="1.8" stroke-linejoin="round" style="transform:rotate(45deg)"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
-  [['hangul','ㄱ','#f1cbe0','ABSOLUTE BEGINNER',"I can't read Hangul yet.",'Start from the Korean alphabet.'],
-   ['elem','기초','#fde3b0','ELEMENTARY · A1','I can read some Korean.','Learn words, phrases and sentences step by step.'],
-   ['travel',PLANE,'#cfe5c4','TRAVEL MODE · A2','I want to practice real-life Korean.','Explore Korea and complete missions.'],
-   ['hb','책','#e9d8b0','KOREAN HANDBOOK','Your pocket guide to Korean.','Search words, phrases and grammar any time.']].forEach((c,i)=>{
-    const b=document.createElement('button');b.className='sk';b.style.animationDelay=i*110+'ms';
+  /* 16x12 픽셀 비행기 (K 외곽선, W 흰 동체, B 파란 날개, R 빨간 꼬리) */
+  const PM=['................','.........KK.....','........KBBK....','.KK.....KBBK....','.KRK...KWWBBK...','.KRRKKKKWWWWBKK.','KRRWWWWWWWWWWWWK','.KKKKKKWWWWWWWWK','........KWWWBKK.','.......KBBBBK...','.......KBBK.....','........KK......'];
+  const PC={K:'#10224A',W:'#FFFFFF',B:'#4A90E2',R:'#E8514F'};
+  const PLANE=`<svg viewBox="0 0 16 12" shape-rendering="crispEdges" width="54" height="40">${PM.map((r,y)=>[...r].map((c,x)=>c==='.'?'':`<rect x="${x}" y="${y}" width="1" height="1" fill="${PC[c]}"/>`).join('')).join('')}</svg>`;
+  /* [id, 아이콘(시트 번호 또는 SVG), 파스텔 색, 제목, 부제, 설명] */
+  [['hangul',4,'#FFA3A5','ABSOLUTE BEGINNER',"I can't read Hangul yet.",'Start from the Korean alphabet.'],
+   ['elem',0,'#FFE099','ELEMENTARY · A1','I can read some Korean.','Learn words, phrases and sentences step by step.'],
+   ['travel',PLANE,'#9DE2CD','TRAVEL MODE · A2','I want to practice real-life Korean.','Explore Korea and complete missions.'],
+   ['hb',1,'#A4D4F6','KOREAN HANDBOOK','Your pocket guide to Korean.','Search words, phrases and grammar any time.']].forEach((c,i)=>{
+    const b=document.createElement('button');b.className='sk';b.style.animationDelay=i*110+'ms';b.style.setProperty('--cc',c[2]);
     b.setAttribute('aria-label',c[3]);
-    b.innerHTML=`<div class="si" style="background:${c[2]}">${c[1]}</div><div class="skx"><b>${c[3]}</b><em>${c[4]}</em></div><div class="sd">${c[5]}</div>`;
+    const ico=typeof c[1]==='number'?`<img class="sk-ic" data-n="${c[1]}" alt="">`:c[1];
+    b.innerHTML=`<div class="si" style="background:${c[2]}">${ico}</div><div class="skx"><b>${c[3]}</b><em>${c[4]}</em></div><div class="sd">${c[5]}</div>`;
     b.onclick=()=>c[0]==='hb'?go('hb',window.buildHB):c[0]==='hangul'?go('hq',window.buildHQ):c[0]==='elem'?go('hq',window.buildEL):startPath(c[0]);L.appendChild(b)});
+  if(window.HBICONS)HBICONS.load(()=>L.querySelectorAll('.sk-ic').forEach(im=>{im.src=HBICONS.get(+im.dataset.n)}));
 }
 const syl=(c,v)=>String.fromCharCode(0xAC00+(c*21+v)*28);
 const HG_V=[['ㅏ','a','"ah" as in father'],['ㅓ','eo','"uh" as in cut'],['ㅗ','o','"oh" as in go'],['ㅜ','u','"oo" as in moon'],['ㅡ','eu','"oo" with flat lips'],['ㅣ','i','"ee" as in see'],['ㅐ','ae','"a" as in cat'],['ㅔ','e','"e" as in bed'],['ㅑ','ya','"yah"'],['ㅕ','yeo','"yuh"'],['ㅛ','yo','"yoh"'],['ㅠ','yu','"yoo"']];
@@ -1787,7 +1795,7 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="travel-extras.js?v=6"></script>
 <script src="voice-clips.js?v=2"></script>
 <script src="handbook-data.js?v=1"></script>
-<script src="handbook.js?v=10"></script>
+<script src="handbook.js?v=11"></script>
 <script src="seoul-intro.js?v=12"></script>
 <script src="tutorial.js?v=6"></script>
 </body>

@@ -508,6 +508,7 @@ function ensureScreen(){
   if($('#s-hb'))return;const sec=document.createElement('section');sec.className='screen';sec.id='s-hb';sec.innerHTML='<div id="hb-root"></div>';
   const sk=$('#s-skill');sk.parentNode.appendChild(sec);
 }
+window.HBICONS={load:hbIconLoad,get:n=>HBIC[n]};
 window.buildHB=()=>{ensureScreen();if(!scr)scr=mount($('#hb-root'),{onExit:()=>go('skill',buildSkill)});else scr.render(true)};
 function ctxUnits(){
   const mode=(typeof curMode!=='undefined')?curMode:'',list=STAGE_U[mode];if(!list)return[];
