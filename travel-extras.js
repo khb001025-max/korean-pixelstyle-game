@@ -65,9 +65,9 @@ K.ride={
   <div class="tx-dir"><button class="btn" data-g="rd" data-id="l" aria-label="left">◀</button><button class="btn" data-g="rd" data-id="s" aria-label="straight">▲</button><button class="btn" data-g="rd" data-id="r" aria-label="right">▶</button></div>`},
  mount(m){draw(m);rideAnim()},
  click(g,b,api,m){
-  if(g!=='rd'||api.locked())return;const id=b.dataset.id;
+  if(g!=='rd'||api.locked()||rd.busy)return;const id=b.dataset.id;
   if(id!==m.seq[rd.i]){api.miss(null,'Not that way. Listen again. You can choose again at this fork.');return}
-  rd.i++;const r=$('#tx-rider');if(r){r.classList.add('pump');setTimeout(()=>{if(r)r.classList.remove('pump')},400)}
+  rd.i++;const r=$('#tx-rider');if(r){rideMove(id)}
   const road=$('#tx-road');if(road){road.classList.remove('mv');void road.offsetWidth;road.classList.add('mv')}
   draw(m);api.hear(id==='l'?'왼쪽':id==='r'?'오른쪽':'직진');
   if(rd.i>=m.seq.length)api.ok('Nice riding! '+m.tr,m.sayOk||m.ko);else api.fb('Good! Now the next fork.',true);
@@ -75,29 +75,46 @@ K.ride={
  hint(m,on,api){api.fb(on?m.hint:'',true)}
 };
 /* 자전거 모션: 스프라이트 시트(assets/jeju-bike-sheet.webp)의 뒷모습 줄(2행) 4프레임을 흰 배경 제거 후 제자리에서 반복 재생 */
-let rideFrames=null,rideTimer=0;
+let rideFrames=null,rideTimer=0,rideSet='b';
 function loadRideFrames(cb){
  if(rideFrames)return cb(rideFrames);
  const im=new Image();im.onload=()=>{
-  const cw=im.width/4,ch=im.height/4,out=[];let bb=[1e9,1e9,-1,-1];const cs=[];
-  for(let f=0;f<4;f++){
-   const c=document.createElement('canvas');c.width=Math.round(cw);c.height=Math.round(ch);const x=c.getContext('2d');x.drawImage(im,f*cw,ch,cw,ch,0,0,c.width,c.height);
-   const id=x.getImageData(0,0,c.width,c.height),d=id.data,W=c.width,H=c.height,seen=new Uint8Array(W*H),st=[];
-   const bg=i=>d[i]>215&&d[i+1]>215&&d[i+2]>215&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])<28;
-   for(let k=0;k<W;k++){st.push(k,(H-1)*W+k)}for(let k=0;k<H;k++){st.push(k*W,k*W+W-1)}
-   while(st.length){const p=st.pop();if(seen[p])continue;seen[p]=1;if(!bg(p*4))continue;d[p*4+3]=0;const px=p%W,py=(p/W)|0;if(px>0)st.push(p-1);if(px<W-1)st.push(p+1);if(py>0)st.push(p-W);if(py<H-1)st.push(p+W)}
-   x.putImageData(id,0,0);cs.push(c);
-   for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)if(d[(y*W+xx)*4+3]>0){if(xx<bb[0])bb[0]=xx;if(y<bb[1])bb[1]=y;if(xx>bb[2])bb[2]=xx;if(y>bb[3])bb[3]=y}
-  }
-  const w=bb[2]-bb[0]+1,h=bb[3]-bb[1]+1;
-  cs.forEach(c=>{const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(c,bb[0],bb[1],w,h,0,0,w,h);out.push(o.toDataURL('image/png'))});
-  rideFrames={f:out,ar:w/h};cb(rideFrames)};
+  const cw=im.width/4,ch=im.height/4,res={};
+  /* 행: 뒷모습(2행)=b, 왼쪽을 보고 달림(3행)=l, 오른쪽을 보고 달림(4행)=r */
+  [['b',1],['l',2],['r',3]].forEach(([key,row])=>{
+   const cs=[];let bb=[1e9,1e9,-1,-1];
+   for(let f=0;f<4;f++){
+    const c=document.createElement('canvas');c.width=Math.round(cw);c.height=Math.round(ch);const x=c.getContext('2d');x.drawImage(im,f*cw,row*ch,cw,ch,0,0,c.width,c.height);
+    const id=x.getImageData(0,0,c.width,c.height),d=id.data,W=c.width,H=c.height,seen=new Uint8Array(W*H),st=[];
+    const bg=i=>d[i]>215&&d[i+1]>215&&d[i+2]>215&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])<28;
+    for(let k=0;k<W;k++){st.push(k,(H-1)*W+k)}for(let k=0;k<H;k++){st.push(k*W,k*W+W-1)}
+    while(st.length){const p=st.pop();if(seen[p])continue;seen[p]=1;if(!bg(p*4))continue;d[p*4+3]=0;const px=p%W,py=(p/W)|0;if(px>0)st.push(p-1);if(px<W-1)st.push(p+1);if(py>0)st.push(p-W);if(py<H-1)st.push(p+W)}
+    x.putImageData(id,0,0);cs.push(c);
+    for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)if(d[(y*W+xx)*4+3]>0){if(xx<bb[0])bb[0]=xx;if(y<bb[1])bb[1]=y;if(xx>bb[2])bb[2]=xx;if(y>bb[3])bb[3]=y}
+   }
+   const w=bb[2]-bb[0]+1,h=bb[3]-bb[1]+1;
+   res[key]={f:cs.map(c=>{const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(c,bb[0],bb[1],w,h,0,0,w,h);return o.toDataURL('image/png')}),ar:w/h};
+  });
+  rideFrames=res;cb(res)};
  im.src='assets/jeju-bike-sheet.webp';
 }
+/* 프레임 세트 교체(b/l/r). 옆모습은 가로로 넓어서 폭을 키운다 */
+function rideLook(k){const r=$('#tx-rider');if(!r||!rideFrames)return;rideSet=k;const s=rideFrames[k];r.style.aspectRatio=s.ar;r.style.width=(k==='b'?104:150)+'px'}
 function rideAnim(){
- clearInterval(rideTimer);
- loadRideFrames(fr=>{const r=$('#tx-rider');if(!r)return;r.style.aspectRatio=fr.ar;let i=0;r.src=fr.f[0];r.style.visibility='visible';
-  rideTimer=setInterval(()=>{const e=$('#tx-rider');if(!e){clearInterval(rideTimer);return}i=(i+1)%4;e.src=fr.f[i]},140)});
+ clearInterval(rideTimer);rideSet='b';
+ loadRideFrames(fr=>{const r=$('#tx-rider');if(!r)return;rideLook('b');let i=0;r.src=fr.b.f[0];r.style.visibility='visible';
+  rideTimer=setInterval(()=>{const e=$('#tx-rider');if(!e){clearInterval(rideTimer);return}i=(i+1)%4;e.src=rideFrames[rideSet].f[i]},120)});
+}
+/* 선택 연출: 가운데 사거리까지 도로를 따라 올라간 뒤 왼쪽/오른쪽으로 사라짐, 직진은 위쪽 회색 보도에서 멈춤 */
+function rideMove(id){
+ const r=$('#tx-rider');if(!r||!r.animate)return;rd.busy=true;
+ const T=(x,s)=>`translateX(calc(-50% + ${x}px)) scale(${s})`;
+ const base={bottom:'2%',transform:T(0,1),opacity:1},jx={bottom:'46%',transform:T(0,.5),opacity:1};
+ const fin=()=>{rd.busy=false;rideLook('b');const e=$('#tx-rider');if(!e)return;e.getAnimations().forEach(a=>a.cancel());e.animate([{opacity:0},{opacity:1}],{duration:350,fill:'none'})};
+ r.style.transformOrigin='50% 100%';
+ let a;
+ if(id==='s'){a=r.animate([base,{bottom:'56%',transform:T(0,.34),opacity:1}],{duration:1500,easing:'ease-in',fill:'forwards'});a.onfinish=()=>setTimeout(fin,900)}
+ else{const dx=(id==='l'?-1:1)*320;setTimeout(()=>rideLook(id),1150);a=r.animate([base,{...jx,offset:.55},{bottom:'46%',transform:T(dx,.3),opacity:0}],{duration:2200,easing:'linear',fill:'forwards'});a.onfinish=fin}
 }
 function draw(m){const e=$('#tx-rp');if(e)e.innerHTML=`${m.from||'RIDE'} · FORK <b>${Math.min(rd.i+1,m.seq.length)}</b> / ${m.seq.length}`}
 
