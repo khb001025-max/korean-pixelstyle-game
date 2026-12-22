@@ -348,6 +348,7 @@ function mount(root,opts){
   function viewInfo(){
     return`<div class="hb-sec big">ABOUT THIS HANDBOOK</div><p class="hb-nt">Everything you need for everyday life in Korea. Levels: <span class="hb-lv l0">A1</span> basic, <span class="hb-lv l1">A1+</span> deeper, <span class="hb-lv l2">A2 BRIDGE</span> next step (A1 – A2).</p>
     <p class="hb-nt">All units are open from the start. Levels are a study guide, not an official certification. Korean and English text is a study draft and should be checked by a native speaker.</p>
+    <p class="hb-nt"><b>Sources.</b> The topics and level order were planned with reference to official Korean-language learning resources such as King Sejong Institute (세종학당). The sentences, examples and explanations in this game are written for this game. It is an unofficial study tool and is not affiliated with or endorsed by those institutions.</p>
     <p class="hb-nt">Tap ♪ to listen, 🐢 for slow speed, ☆ to save a favorite, ✓ to mark an expression as learned.</p>`;
   }
   function viewTopics(){
