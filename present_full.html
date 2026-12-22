@@ -93,7 +93,6 @@ h1,h2,h3,p{margin:0}
 .feat p{font-size:17px;margin-top:8px;line-height:1.4}
 .walker{position:absolute;right:300px;top:30px;width:110px;image-rendering:pixelated}
 /* demo */
-#s4{padding:20px 40px}
 .demo{display:flex;gap:40px;height:100%;align-items:flex-start}
 #phone{width:340px;height:640px;flex:none;border:8px solid var(--navy);border-radius:22px;background:#000;box-shadow:8px 8px 0 rgba(11,30,74,.35);position:relative;overflow:hidden}
 #gamef{border:0;position:absolute;left:0;top:0;width:450px;height:900px;transform-origin:0 0;transform:scale(.7467)}
@@ -362,20 +361,6 @@ h1,h2,h3,p{margin:0}
 </section>
 
 <!-- 4 differentiation -->
-<section class="slide" id="s4" data-sec="3 · 차별화" data-time="60">
-  <h2 class="title" style="font-size:36px">듀오링고 같은 대형 앱과 무엇이 다른가</h2>
-  <p class="sub" style="font-size:19px;margin-top:2px">경쟁보다 "한국 여행 전후의 보완재"를 목표로 합니다</p>
-  <div class="vs">
-    <div class="vr vh"><div class="c l">📱 대형 학습 앱</div><div class="c m">VS</div><div class="c r">🗺️ K-ADVENTURE</div></div>
-    <div class="vr" data-s="1"><div class="c l">일반 문장, 주제별 단원</div><div class="c m"><i>📚</i>학습 맥락</div><div class="c r">공항 → 시장 → 관광지, 여행 장면 속 실전 표현</div></div>
-    <div class="vr" data-s="2"><div class="c l">연속 학습일, 리그</div><div class="c m"><i>🎁</i>몰입 요소</div><div class="c r">내 아바타 · 내 방 · 가방 · 여권 도장 수집</div></div>
-    <div class="vr" data-s="3"><div class="c l">번역, 선택, 입력</div><div class="c m"><i>🎮</i>문제 형식</div><div class="c r">떨어지는 카드 + 헷갈리는 비슷한 보기 3개</div></div>
-    <div class="vr" data-s="4"><div class="c l">표준어 중심</div><div class="c m"><i>📍</i>지역성</div><div class="c r">서울 · 제주 · 부산 노선, 사투리 모드</div></div>
-    <div class="vr" data-s="5"><div class="c l">마스코트</div><div class="c m"><i>💬</i>NPC</div><div class="c r">장면별 NPC 대화, 정답에 웃는 반응</div></div>
-    <div class="vr" data-s="6"><div class="c l">앱 설치</div><div class="c m"><i>🔗</i>접근성</div><div class="c r">웹 링크로 바로 시작, 모바일 우선</div></div>
-    <div class="vr" data-s="7"><div class="c l">코스 추가</div><div class="c m"><i>🌏</i>확장</div><div class="c r">지도에서 도시를 열어 가는 월드 확장</div></div>
-  </div>
-</section>
 
 <!-- 5 positioning -->
 <section class="slide" id="s5" data-sec="3 · 차별화" data-time="60">
@@ -685,7 +670,6 @@ function clock(){if(!t0)return;const e=(Date.now()-t0)/1000;const m=Math.floor(e
 function startClock(){if(!t0){t0=Date.now();tick=setInterval(clock,250)}}
 /* each slide plays by itself like a video; NEXT / PREV change slides */
 let timers=[];
-function s4on(){return slides[si]&&slides[si].id==='s4'}
 function play(){demoTok++;demoRunning=false;
   timers.forEach(clearTimeout);timers=[];st=0;render();
   const s=slides[si],n=maxStep(s);
