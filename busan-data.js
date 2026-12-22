@@ -21,7 +21,7 @@ const BUSAN_ASSETS={
   /* NPC portraits: existing files in assets/ (npc-<name>.png). Replace the value with a new file name when real art exists. */
   npcs:{stationStaff:'clerk',streetVendor:'vendor',marketVendor:'cook',villager:'cafe',ticketStaff:'clerk',shopStaff:'barista',rentalStaff:'driver',capsuleStaff:'clerk',guide:'ranger',walker:'cafe'},
   /* mini game objects are drawn as canvas pixel icons (busan.js ICONS). A real image can replace any of them: icons.hotteok='assets/busan/hotteok.png' */
-  icons:{}
+  icons:{camera:'assets/icons-j/camera.png?v=1',check:'assets/icons-j/check.png?v=1',ddakji:'assets/icons-j/ddakji.png?v=1',eomuk:'assets/icons-j/eomuk.png?v=1',house:'assets/icons-j/house.png?v=1',j_abalone:'assets/icons-j/j_abalone.png?v=1',j_basalt:'assets/icons-j/j_basalt.png?v=1',j_beach:'assets/icons-j/j_beach.png?v=1',j_bicycle:'assets/icons-j/j_bicycle.png?v=1',j_bike:'assets/icons-j/j_bike.png?v=1',j_bus:'assets/icons-j/j_bus.png?v=1',j_cal:'assets/icons-j/j_cal.png?v=1',j_canola:'assets/icons-j/j_canola.png?v=1',j_car:'assets/icons-j/j_car.png?v=1',j_clock:'assets/icons-j/j_clock.png?v=1',j_dessert:'assets/icons-j/j_dessert.png?v=1',j_door:'assets/icons-j/j_door.png?v=1',j_ferry:'assets/icons-j/j_ferry.png?v=1',}
 };
 
 /* ---------- helpers for the vocabulary (Word Rush format: k, r, m, a = accepted English answers) ---------- */
