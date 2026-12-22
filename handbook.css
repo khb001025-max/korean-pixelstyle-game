@@ -127,3 +127,6 @@
 .p-mint{background:var(--hb-mint)}.p-coral{background:var(--hb-coral)}
 .hb-ctx{background:#fff;border:3px solid var(--hb-navy);border-radius:6px;padding:6px 8px;margin-bottom:8px}
 @media (max-width:360px){.hb-tt b{font-size:13px}.hb-tile b{font-size:9px}.hb-set .hb-fc{min-width:110px}}
+/* MY LEARNED: 플래시카드 시작 버튼을 가운데 정렬하고 위아래 간격 확보 */
+.hb-startfc{display:block;margin:14px auto;min-width:230px;max-width:100%}
+.hb-lh+.hb-startfc{margin-top:16px}

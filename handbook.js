@@ -426,7 +426,7 @@ function mount(root,opts){
     const f=st.rt,showV=f!=='p'?V:[],showP=f!=='w'?P:[];
     return`<div class="hb-hero hb-lh"><h2>My Learned Expressions</h2><p>Words and sentences you have studied in the game, plus the ones you marked with ✓.</p>
      <div class="hb-pbar"><i style="width:${pct}%"></i></div><small><b>${n}</b> of ${tot} expressions learned (${pct}%) · ${V.length} words · ${P.length} sentences</small></div>
-     <button class="btn small" data-hb="rvstart" ${n?'':'disabled'}>START FLASHCARD REVIEW ▶</button>
+     <button class="btn small hb-startfc" data-hb="rvstart" ${n?'':'disabled'}>START FLASHCARD REVIEW ▶</button>
      ${chips('rt',[['all','ALL'],['w','WORDS'],['p','SENTENCES']],st.rt)}
      ${n?`${showV.length?`<div class="hb-sec big">WORDS (${showV.length})</div>${list('rvv',showV,vCard,30)}`:''}${showP.length?`<div class="hb-sec big">SENTENCES (${showP.length})</div>${list('rvp',showP,pCard,30)}`:''}`:'<p class="hb-nt big">Nothing yet. Clear a travel stop in the game, or tap ✓ on any card to mark it as learned.</p>'}
      <p class="hb-nt">Learned expressions are found automatically from the stages you cleared. Tap ✓ again to unmark one.</p>`;
