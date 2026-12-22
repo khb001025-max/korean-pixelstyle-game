@@ -409,6 +409,32 @@ J.renderMap=function(){
   };
   $('#bm-scroll').scrollTop=Math.max(0,lp.y-260);return true;
 };
+/* ---------- Busan/Jeju-style zigzag trail map for TRAVEL SEOUL ---------- */
+J.renderSeoulMap=function(){
+  const smap=$('#s-map'),host=$('#bmap');if(!host||typeof curMode==='undefined'||curMode!=='real')return false;
+  smap.classList.add('bz');const o=$('#jmapbar');o&&o.remove();
+  const M=MODES.real,n=M.levels.length,raw=+localStorage.getItem('kq.unlock.real')||0,unlocked=Math.min(n-1,raw),cleared=Math.min(n,raw);
+  const NX=[26,70,30,72],Y0=64,STEP=104,H=Y0+n*STEP+30,pos=i=>({x:NX[i%NX.length],y:Y0+i*STEP});
+  let nodes='',path='',stars=0;
+  M.levels.forEach((lv,i)=>{
+    const p=pos(i),dn=i<cleared,open=i<=unlocked,st=+localStorage.getItem('kq.star.real.'+i)||0;stars+=st;
+    path+=(i?'L':'M')+(p.x/100*390).toFixed(0)+' '+p.y+' ';
+    nodes+=`<button class="bn ${dn?'done':open?'open':'lock'}" data-sm="node" data-i="${i}" style="left:${p.x}%;top:${p.y}px" aria-label="Stop ${i+1} ${esc(lv.place)} ${dn?'completed':open?'available':'locked'}">
+     ${open&&!dn?'<i class="bn-arr">▼</i>':''}<span class="bn-ic"><img class="bzic ${dn||open?'':'gray'}" src="${window.stationIcon?stationIcon(lv.name):''}" width="44" height="44" alt="">${!open?`<em class="bn-lk">${B.ico('lock',22)}</em>`:''}${dn?`<em class="bn-ck">${B.ico('check',22)}</em>`:''}</span>
+     <span class="bn-no">${String(i+1).padStart(2,'0')}</span><span class="bn-nm">${esc(lv.place.toUpperCase())}</span><span class="bn-ko">${lv.name}</span>${dn&&st?`<span class="bn-st">${'★'.repeat(st)}<u style="opacity:.35;text-decoration:none">${'★'.repeat(3-st)}</u></span>`:''}</button>`;
+  });
+  const last=Math.min(n-1,unlocked),lp=pos(last),side=lp.x<50?1:-1;
+  const av=`<img class="bn-av" src="${B.heroStand('down')}" alt="You are here" style="left:calc(${lp.x}% + ${side*54}px);top:${lp.y+4}px">`;
+  host.innerHTML=`<div class="bm-top"><button class="btn small" data-act="back" aria-label="Back to Korea map">◀ MAP</button><b>SEOUL</b><span style="width:70px"></span></div>
+   <div class="bm-sub">TRAVEL SEOUL<small>Follow the trail through the capital and learn Korean on the way.</small></div>
+   <div class="bm-prog"><span>Travel Progress: <b>${cleared}/${n}</b></span><span>★ ${stars}/${n*3}</span></div>
+   <div id="bm-scroll"><div id="bm-trail" style="height:${H}px"><svg viewBox="0 0 390 ${H}" width="390" height="${H}" aria-hidden="true"><path d="${path}" fill="none" stroke="#0b1e4a" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#fff3d9" stroke-width="5" stroke-dasharray="10 8" stroke-linejoin="round"/></svg>${nodes}${av}</div></div>
+   <div class="bm-foot"><button class="btn small navy" data-act="review">REVIEW</button></div>`;
+  host.onclick=e=>{
+    const b=e.target.closest('[data-sm=node]');if(!b)return;const i=+b.dataset.i;
+    if(i>unlocked){B.toast&&B.toast('Complete the previous stop first.');return}SEOUL.intro?SEOUL.intro(i):startTalk(i)};
+  const sc=$('#bm-scroll');sc.scrollTop=Math.max(0,lp.y-260);setTimeout(()=>{sc.scrollTop=Math.max(0,lp.y-260)},80);return true;
+};
 /* ---------- map bar (JEJU LANGUAGE button + counters) ---------- */
 J.mapBar=function(){
   if(typeof curMode==='undefined'||curMode!=='realjeju'){const o=$('#jmapbar');o&&o.remove();return}

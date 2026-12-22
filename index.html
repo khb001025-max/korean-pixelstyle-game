@@ -1588,6 +1588,7 @@ function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.r
 function buildMap(){
   if(curMode==='realbusan'&&window.BUSAN_READY){BUSAN.renderMap();return}
   if(curMode==='realjeju'&&window.JEJU&&JEJU.renderMap&&JEJU.renderMap())return;
+  if(curMode==='real'&&window.JEJU&&JEJU.renderSeoulMap&&JEJU.renderSeoulMap())return;
   $('#s-map').classList.remove('bz');
   const m=MODES[curMode],u=unlocked(curMode),R=$('#route');R.innerHTML='';R.classList.toggle('dense',m.levels.length>6);R.classList.toggle('many',m.levels.length>10);
   let done=0;
@@ -1780,7 +1781,7 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 <script src="seoul-games.js?v=13"></script>
 <script src="seoul-stops.js?v=10"></script>
 <script src="seoul-ddakji.js?v=4"></script>
-<script src="jeju-games.js?v=5"></script>
+<script src="jeju-games.js?v=7"></script>
 <script src="seoul-intro.js?v=11"></script>
 <script src="tutorial.js?v=6"></script>
 </body>
