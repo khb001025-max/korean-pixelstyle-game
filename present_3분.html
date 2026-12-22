@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-ADVENTURE 3분 발표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+:root{--navy:#0b1e4a;--or:#ff7a00;--cream:#fff3d9;--sky:#7fc4ff;--en:'Press Start 2P',monospace;--ko:'Galmuri11','Malgun Gothic',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#06122e;overflow:hidden;font-family:var(--ko);color:var(--navy);user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;transform-origin:center center;overflow:hidden;background:linear-gradient(#7fc4ff 0,#a0d6ff 40%,#d9f1ff 80%,#e8f6ff)}
+/* ground */
+#ground{position:absolute;left:0;right:0;bottom:0;height:30px;background:#4fb04a;border-top:8px solid #6ccb5f;z-index:1}
+#ground:after{content:"";position:absolute;inset:14px 0 0;background:repeating-linear-gradient(90deg,#3f9a3d 0 16px,transparent 16px 32px);opacity:.6;height:6px}
+.cl{position:absolute;background:#fff;box-shadow:24px 8px 0 #fff,-24px 12px 0 #fff,0 -12px 0 #fff;width:60px;height:18px;z-index:0;animation:drift 40s linear infinite}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(1400px)}}
+/* top bar */
+#top{position:absolute;left:0;right:0;top:0;height:54px;z-index:20;display:flex;align-items:center;gap:14px;padding:0 24px;background:rgba(11,30,74,.92);color:#fff}
+#sec{font-family:var(--en);font-size:13px;letter-spacing:1px;color:#ffd23f;min-width:300px}
+#segs{flex:1;display:flex;gap:4px;height:14px}
+.seg{position:relative;background:rgba(255,255,255,.18);height:100%}
+.seg i{position:absolute;inset:0;width:0;background:var(--or)}
+.seg.done{box-shadow:0 5px 0 #6ccb5f}
+.seg b{position:absolute;left:4px;top:-1px;font:10px var(--ko);color:#fff;line-height:16px;white-space:nowrap}
+#clock{font-family:var(--en);font-size:14px;min-width:96px;text-align:right}
+#clock.warn{color:#ff6b6b}
+/* slides */
+.slide{position:absolute;inset:54px 0 30px;padding:34px 60px 20px;display:none;z-index:5}
+.slide.on{display:block}
+[data-s]{opacity:0;transform:translateY(24px) scale(.96);transition:opacity .45s,transform .45s}
+[data-s].in{opacity:1;transform:none}
+h1,h2,h3,p{margin:0}
+#s1b .title{font-size:36px}
+.title{font-family:var(--ko);font-size:44px;line-height:1.3;letter-spacing:0;color:#fff;text-shadow:4px 4px 0 var(--navy),-2px -2px 0 var(--navy),2px -2px 0 var(--navy),-2px 2px 0 var(--navy)}
+.sub{font-size:26px;margin-top:8px}
+.box{background:var(--cream);border:5px solid var(--navy);box-shadow:8px 8px 0 rgba(11,30,74,.35);padding:18px 22px}
+.src{position:absolute;left:60px;right:60px;bottom:10px;font-size:13px;color:#2b4a7a}
+.lbl{font-family:var(--en);font-size:14px;color:var(--navy)}
+/* cover */
+#s0{text-align:center;padding-top:90px}
+#s0 img{width:560px;display:block;margin:0 auto;animation:drop .9s steps(8) both}
+@keyframes drop{from{transform:translateY(-200px);opacity:0}to{transform:none;opacity:1}}
+#s0 .sub{font-size:26px;margin-top:20px;line-height:1.5;background:var(--or);color:#fff;display:inline-block;padding:14px 28px;border:5px solid var(--navy);box-shadow:8px 8px 0 rgba(11,30,74,.35)}
+#s0 .by{margin-top:16px;font-size:20px}
+.press{font-family:var(--en);font-size:16px;margin-top:18px;animation:blink 1s steps(2) infinite}
+#s0 .sub b{display:block;font-size:28px}
+#s0 .sub span{display:block;font-size:19px;margin-top:8px;font-weight:400}
+#duo{position:absolute;left:0;right:0;bottom:-8px;display:flex;justify-content:center;gap:0;z-index:3;pointer-events:none}
+#duo{gap:70px}
+#duo img{height:128px;width:auto;margin:0;animation:none;image-rendering:pixelated;display:block}
+#fall{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#fall span{position:absolute;top:-70px;font-family:var(--ko);font-weight:700;color:#fff;text-shadow:3px 3px 0 var(--navy),-1px -1px 0 var(--navy),1px -1px 0 var(--navy),-1px 1px 0 var(--navy);white-space:nowrap;opacity:0;animation:fallj linear infinite}
+@keyframes fallj{0%{transform:translateY(0) rotate(-6deg);opacity:0}8%{opacity:1}50%{transform:translateY(330px) rotate(6deg)}92%{opacity:1}100%{transform:translateY(700px) rotate(-4deg);opacity:0}}
+#s0 .logo,#s0 .sub,#s0 .by,#s0 .press{position:relative;z-index:2}
+@keyframes blink{50%{opacity:0}}
+/* stats */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:20px}
+.stat{height:470px;position:relative}
+.stat h3{font-size:22px;line-height:1.35;height:62px}
+.big{font-family:var(--en);font-size:30px;color:var(--or);margin:8px 0 6px;text-shadow:2px 2px 0 var(--navy)}
+.bars{position:absolute;left:22px;right:22px;bottom:88px;height:200px;display:flex;align-items:flex-end;gap:16px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar .v{font-family:var(--en);font-size:11px;margin-bottom:6px;white-space:nowrap}
+.bar .col{width:100%;height:0;background:repeating-linear-gradient(#ff9a3d 0 8px,#ff7a00 8px 16px);border:4px solid var(--navy);transition:height 1.6s steps(16)}
+.bar .y{position:absolute;bottom:-34px;font-size:15px}
+.bar{position:relative}
+.note{position:absolute;left:22px;bottom:12px;font-size:14px;color:#5a3b22}
+.pill{display:inline-block;background:var(--or);color:#fff;font-size:20px;padding:8px 14px;border:4px solid var(--navy);margin-top:4px}
+.emo{font-size:84px;text-align:center;margin-top:34px}
+/* pains */
+.pains{display:flex;flex-direction:column;gap:22px;margin-top:20px;width:820px}
+.bub{font-size:30px;position:relative;padding:20px 28px 20px 96px}
+.bub span.e{position:absolute;left:20px;top:50%;margin-top:-30px;font-size:46px}
+.q{position:absolute;right:60px;top:210px;width:330px;text-align:center}
+.q .box{background:var(--or);color:#fff;font-size:30px;line-height:1.5;border-color:var(--navy)}
+.q img{width:150px;display:block;margin:0 auto 12px;image-rendering:pixelated}
+/* solution */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:20px}
+.mode{height:262px;text-align:center;padding-top:12px}
+.mode .big{font-size:38px;margin-top:10px}
+.mode h3{font-family:var(--en);font-size:15px;line-height:1.6;margin-top:6px}
+.mode p{font-size:18px;margin-top:10px;line-height:1.5}
+.mode small{display:block;font-size:14px;color:#5a3b22;margin-top:8px}
+.feats{display:flex;gap:22px;margin-top:18px}
+.feat{flex:1;text-align:center;padding:14px 10px}
+.feat .num{font-family:var(--en);font-size:26px;color:var(--or);text-shadow:2px 2px 0 var(--navy)}
+.feat p{font-size:17px;margin-top:8px;line-height:1.4}
+.walker{position:absolute;right:300px;top:30px;width:110px;image-rendering:pixelated}
+/* demo */
+#s4{padding:20px 40px}
+.demo{display:flex;gap:40px;height:100%;align-items:flex-start}
+#phone{width:340px;height:640px;flex:none;border:8px solid var(--navy);border-radius:22px;background:#000;box-shadow:8px 8px 0 rgba(11,30,74,.35);position:relative;overflow:hidden}
+#gamef{border:0;position:absolute;left:0;top:0;width:450px;height:900px;transform-origin:0 0;transform:scale(.7467)}
+#phone .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#fff;font-size:18px;background:linear-gradient(#0b1e4a,#1d4a8a)}
+.dside{flex:1}
+.dside h2{font-family:var(--en);font-size:22px;color:#fff;text-shadow:3px 3px 0 var(--navy);margin:8px 0 18px}
+.steps{display:flex;flex-direction:column;gap:14px}
+.st{display:flex;align-items:center;gap:16px;font-size:24px;padding:12px 18px;transition:all .3s;opacity:.55}
+.st b{font-family:var(--en);font-size:18px;width:42px;height:42px;border:4px solid var(--navy);background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.st em{margin-left:auto;font-style:normal;font-size:16px;color:#5a3b22}
+.st.act{opacity:1;background:var(--or);color:#fff;transform:translateX(14px)}
+.st.act em{color:#fff}
+.st.act b{background:#ffd23f}
+.st.done{opacity:1;background:#d6f5d0}
+.st.done b{background:#6ccb5f;color:#fff}
+.tools{display:flex;gap:12px;margin-top:20px}
+.tools button{font:15px var(--ko);padding:8px 14px;border:4px solid var(--navy);background:#fff;cursor:pointer}
+/* learn */
+.learn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:20px}
+.lc{height:330px}
+.lc .ic{font-size:56px;text-align:center}
+.lc h3{font-size:27px;text-align:center;margin:10px 0}
+.lc p{font-size:22px;line-height:1.55}
+.lc .meter{display:block;height:22px;border:4px solid var(--navy);background:#fff;margin-top:14px;position:relative}
+.lc .meter i{position:absolute;left:0;top:0;bottom:0;background:var(--or);width:0;transition:width 1.6s steps(16)}
+.lc .tag{display:block;font-size:14px;color:#5a3b22;margin-top:6px;text-align:center}
+.trip{display:flex;gap:34px;margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:6px}
+.col{display:flex;flex-direction:column;gap:11px}
+.lbl2{font-size:26px;font-weight:700;color:#fff;padding:8px 18px;border:5px solid var(--navy);width:max-content;box-shadow:5px 5px 0 rgba(11,30,74,.35)}
+.lbl2.up{background:#2f8f4e}.lbl2.fix{background:var(--or)}
+.ef{display:flex;align-items:center;gap:18px;padding:9px 20px}
+.ef em{font-style:normal;font-size:44px}
+.ef h3{font-size:26px}
+.ef p{font-size:18px;line-height:1.4;margin-top:2px}
+.ef.fx{background:#fff7e3}
+.phones{display:flex;gap:22px;flex:none}
+.phones figure{margin:0;width:210px;text-align:center}
+.pf{width:210px;height:420px;border:6px solid var(--navy);border-radius:16px;overflow:hidden;background:#000;box-shadow:6px 6px 0 rgba(11,30,74,.35)}
+.pf img{width:100%;height:100%;display:block;object-fit:cover;object-position:top}
+.phones figcaption{margin-top:12px;display:flex;flex-direction:column;gap:4px}
+.phones figcaption b{font-family:var(--en);font-size:12px;color:var(--navy)}
+.phones figcaption span{font-size:15px;line-height:1.4}
+.why{flex:1;display:flex;flex-direction:column;gap:16px;padding-top:6px}
+.wy{display:flex;align-items:center;gap:18px;padding:14px 18px}
+.wy em{font-style:normal;font-size:44px}
+.wy h3{font-size:25px;color:var(--or);text-shadow:1px 1px 0 var(--navy)}
+.wy p{font-size:17px;line-height:1.45;margin-top:4px}
+/* end */
+.todo{display:flex;flex-direction:column;gap:18px;margin-top:26px;width:640px}
+.td{font-size:30px;display:flex;align-items:center;gap:20px;padding:16px 24px}
+.td i{width:38px;height:38px;border:4px solid var(--navy);background:#fff;position:relative;flex:none}
+.td.in i:after{content:"";position:absolute;left:8px;top:2px;width:10px;height:20px;border:solid #2f8f4e;border-width:0 6px 6px 0;transform:rotate(45deg)}
+.thanks{position:absolute;left:60px;bottom:90px;font-family:var(--ko);font-size:44px;color:#fff;text-shadow:4px 4px 0 var(--navy)}
+#hint{transition:opacity 1s;position:absolute;left:16px;bottom:34px;font-size:12px;color:#fff;z-index:30;background:rgba(11,30,74,.7);padding:4px 8px}
+#nav{position:absolute;right:20px;bottom:44px;z-index:40;display:flex;gap:10px}
+#nav button{font-family:var(--en);font-size:14px;padding:12px 22px;border:5px solid var(--navy);background:var(--or);color:#fff;cursor:pointer;box-shadow:4px 4px 0 rgba(11,30,74,.4)}
+#nav button.prev{background:#fff;color:var(--navy)}
+#nav button:active{transform:translate(3px,3px);box-shadow:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<div class="cl" style="top:330px;left:-120px;animation-delay:-5s"></div>
+<div class="cl" style="top:440px;left:-120px;animation-delay:-22s;transform:scale(.8)"></div>
+<div class="cl" style="top:600px;left:-120px;animation-delay:-33s"></div>
+<div id="ground"></div>
+<div id="top"><div id="sec"></div><div id="segs"></div><div id="clock">0:00</div></div>
+
+<!-- 0 cover -->
+<section class="slide" id="s0" data-sec="START" data-time="0" data-first="900" data-gap="1500">
+  <div id="fall"></div>
+  <div id="duo"><img id="dm" src="assets/hero-m-0.png" alt=""><img id="df" src="assets/hero-f-0.png" alt=""></div>
+  <img src="assets/logo.png" alt="K-ADVENTURE">
+  <div class="sub" data-s="1"><b>한국을 여행하며 배우는 도트 한국어 게임</b><span>한글에서 기초 표현, 서울·제주·부산 여행까지<br>단계가 넓어지는 한국어 학습 게임</span></div>
+  <div class="by" data-s="2">고혜림</div>
+  <div class="press" data-s="3">PRESS ▶ NEXT</div>
+</section>
+
+<!-- 1 problem -->
+<section class="slide" id="s1" data-sec="1 · 문제" data-time="20">
+  <h2 class="title">한국어를 배우고 싶은 사람은 늘고 있는데…</h2>
+  <div class="pains">
+    <div class="box bub" data-s="1"><span class="e">😵</span>한글부터 막막하고 교재는 딱딱해요</div>
+    <div class="box bub" data-s="2"><span class="e">🗣️</span>공항·시장·식당에서 쓸 표현이 없어요</div>
+    <div class="box bub" data-s="3"><span class="e">🌏</span>제주·부산의 말과 문화는 배울 곳이 없어요</div>
+  </div>
+  <div class="q" data-s="4"><img src="assets/hero-f-0.png" alt=""><div class="box">한국을 여행하듯<br>배울 수는 없을까?</div></div>
+</section>
+
+<!-- 2 solution: levels -->
+<section class="slide" id="s2" data-sec="2 · 해결" data-time="45">
+  <h2 class="title">K-ADVENTURE · 학습이 단계별로 넓어져요</h2>
+  <div class="modes">
+    <div class="box mode" data-s="1"><div class="lbl">BEGINNER</div><div class="big" data-count="58" data-fmt="n">0</div><h3>한글 배우기</h3><p>모음 · 자음 · 글자 만들기<br>8스테이지 · 58레벨</p><small>한글을 읽는 것부터</small></div>
+    <div class="box mode" data-s="2"><div class="lbl">ELEMENTARY</div><div class="big" data-count="209" data-fmt="n">0</div><h3>기초 표현 · A1</h3><p>단어 124 · 문장 85<br>문법 노트</p><small>자기소개 · 주문 · 위치 · 시간</small></div>
+    <div class="box mode" data-s="3"><div class="lbl">TRAVEL MODE</div><div class="big" data-count="30" data-fmt="n">0</div><h3>여행 미션 · A2</h3><p>서울 · 제주 · 부산<br>대화 + 미니게임 + 단어</p><small>지역마다 스테이지 노선</small></div>
+  </div>
+  <div class="feats">
+    <div class="box feat" data-s="4"><div class="num" data-count="40" data-fmt="n">0</div><p>단원 KOREAN HANDBOOK<br>단어 500 · 문장 279 · 문법 51</p></div>
+    <div class="box feat" data-s="5"><div class="num" data-count="282" data-fmt="n">0</div><p>여행 단어 러시<br>NPC 대화 90턴</p></div>
+    <div class="box feat" data-s="6"><div class="num">♪ 98</div><p>녹음 음성 대사<br>서울 NPC 여성 61 · 남성 37</p></div>
+  </div>
+</section>
+
+<!-- 3 solution: map and regions -->
+<section class="slide" id="s3" data-sec="2 · 해결" data-time="45">
+  <h2 class="title">전체 지도에서 지역을 고르면, 지역별 스테이지가 열려요</h2>
+  <div class="trip">
+    <div class="phones">
+      <figure data-s="1"><div class="pf"><img src="assets/pres-seoul.png" alt="Seoul mission map"></div><figcaption><b>SEOUL · 서울</b><span>홍대·명동·경복궁 등 13곳</span></figcaption></figure>
+      <figure data-s="2"><div class="pf"><img src="assets/pres-jeju.png" alt="Jeju mission map"></div><figcaption><b>JEJU · 제주</b><span>성산일출봉·우도 등 8곳<br>제주어 퀘스트</span></figcaption></figure>
+      <figure data-s="3"><div class="pf"><img src="assets/pres-busan.png" alt="Busan mission map"></div><figcaption><b>BUSAN · 부산</b><span>해운대·자갈치시장 등 9곳<br>부산 사투리 퀘스트</span></figcaption></figure>
+    </div>
+    <div class="why">
+      <div class="box wy" data-s="4"><em>🗺️</em><div><h3>한국 전체 지도</h3><p>서울·제주·부산을 골라 이동,<br>지역마다 전용 배경과 노선</p></div></div>
+      <div class="box wy" data-s="5"><em>🏮</em><div><h3>지역성 그대로</h3><p>시장·바다·폭포 풍경과<br>제주어·부산 사투리 카드</p></div></div>
+      <div class="box wy" data-s="6"><em>💬</em><div><h3>스테이지 = 3턴 대화</h3><p>NPC 대화 + 미니게임 + 단어 러시<br>총 30스테이지</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 demo seoul -->
+<section class="slide" id="s4" data-sec="3 · 시연" data-time="80">
+  <h2 class="title">시연 ① 서울 3곳 · 기본 구조</h2>
+  <div class="trip" style="margin-top:14px">
+    <div class="phones"><figure data-s="1"><div class="pf" style="width:250px;height:480px"><img src="assets/pres-seoul.png" alt="Seoul"></div><figcaption><b>SEOUL · 서울</b><span>장면당 약 7초</span></figcaption></figure></div>
+    <div class="todo" style="margin-top:6px;width:700px">
+      <div class="box td" data-s="1"><i></i>NPC 질문 → 한국어 답 고르기</div>
+      <div class="box td" data-s="2"><i></i>녹음 음성으로 듣기 (SLOW)</div>
+      <div class="box td" data-s="3"><i></i>정답 → NPC 반응</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 demo jeju -->
+<section class="slide" id="s5" data-sec="3 · 시연" data-time="80">
+  <h2 class="title">시연 ② 제주 7곳 · 지역성이 만드는 학습</h2>
+  <div class="trip" style="margin-top:14px">
+    <div class="phones"><figure data-s="1"><div class="pf" style="width:250px;height:480px"><img src="assets/pres-jeju.png" alt="Jeju"></div><figcaption><b>JEJU · 제주</b><span>장면당 약 8~9초</span></figcaption></figure></div>
+    <div class="todo" style="margin-top:0;gap:12px;width:760px">
+      <div class="box td" data-s="1" style="font-size:26px;padding:12px 22px"><i></i>지도에서 제주 선택 · 전용 배경</div>
+      <div class="box td" data-s="2" style="font-size:26px;padding:12px 22px"><i></i>시장·일출봉·우도 장면별 한국어</div>
+      <div class="box td" data-s="3" style="font-size:26px;padding:12px 22px"><i></i>제주어 카드로 표준어와 비교</div>
+      <div class="box td" data-s="4" style="font-size:26px;padding:12px 22px"><i></i>자전거 미션: 갈림길에서 방향 고르기</div>
+      <div class="box td" data-s="5" style="font-size:26px;padding:12px 22px"><i></i>가격을 한국 원화로 읽고 계산</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 learned -->
+<section class="slide" id="s6" data-sec="4 · 배운 점" data-time="15">
+  <h2 class="title">AI로 만든 콘텐츠, 사람이 확인해야 해요</h2>
+  <div class="learn">
+    <div class="box lc" data-s="1"><div class="ic">✅</div><h3>원어민 검수</h3><p>특히 사투리는 지역·세대 차이가 커서 검수가 꼭 필요해요</p></div>
+    <div class="box lc" data-s="2"><div class="ic">📚</div><h3>출처 표기</h3><p>세종학당 · 국립국어원 · CEFR 등 참고 자료를 밝혀요</p></div>
+    <div class="box lc" data-s="3"><div class="ic">⚖️</div><h3>저작권 확인</h3><p>교재 문장은 복사하지 않고, 음성·이미지 이용 약관을 확인해요</p></div>
+  </div>
+</section>
+
+<!-- 7 end -->
+<section class="slide" id="s7" data-sec="5 · 마무리" data-time="10">
+  <h2 class="title">다음 단계</h2>
+  <div class="todo">
+    <div class="box td" data-s="1"><i></i>전주 · 경주 등 지역 확장</div>
+    <div class="box td" data-s="2"><i></i>원어민 검수로 문장 다듬기</div>
+    <div class="box td" data-s="3"><i></i>복습 재출제 · 듣기 말하기</div>
+  </div>
+  <div class="thanks" data-s="4">한국을 걸어 다니며 한국어를 배워요!</div>
+</section>
+
+<div id="hint">→ / Space: 다음 슬라이드 · ←: 이전 · T: 타이머 · F: 전체화면</div>
+<div id="nav"><button class="prev" id="bp">◀</button><button id="bn">NEXT ▶</button></div>
+</div></div>
+<script>
+(()=>{
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+const slides=[...document.querySelectorAll('.slide')];
+const timed=[];slides.forEach(s=>{const k=s.dataset.sec;if(+s.dataset.time&&!timed.find(t=>t.k===k))timed.push({k,t:+s.dataset.time})});
+const segs=document.getElementById('segs');
+const total=timed.reduce((a,b)=>a+b.t,0);
+timed.forEach(t=>{const d=document.createElement('div');d.className='seg';d.style.flex=t.t;d.innerHTML=`<i></i><b>${t.k.split(' · ')[1]} ${t.t}s</b>`;segs.appendChild(d);t.el=d});
+let si=0,st=0,t0=0,tick=null,clockOn=true;
+const maxStep=s=>Math.max(+s.dataset.steps||0,...[...s.querySelectorAll('[data-s]')].map(e=>+e.dataset.s));
+function fmtN(v,f){return f==='m'?v.toFixed(2)+'M':Math.round(v).toLocaleString('en-US')}
+function countUp(el){const to=+el.dataset.count,f=el.dataset.fmt,t=performance.now();cancelAnimationFrame(el._r);const run=n=>{const p=Math.min(1,(n-t)/1500);el.textContent=fmtN(to*(1-Math.pow(1-p,3)),f);if(p<1)el._r=requestAnimationFrame(run)};el._r=requestAnimationFrame(run)}
+function reveal(el,on){
+  el.classList.toggle('in',on);
+  el.querySelectorAll('[data-count]').forEach(c=>{if(on)countUp(c);else c.textContent=fmtN(0,c.dataset.fmt)});
+  if(el.dataset.count!==undefined){if(on)countUp(el);else el.textContent=fmtN(0,el.dataset.fmt)}
+  el.querySelectorAll('.col').forEach(c=>c.style.height=on?c.dataset.h+'%':'0');
+  el.querySelectorAll('.meter i').forEach(c=>c.style.width=on?c.dataset.w+'%':'0');
+}
+function render(){
+  slides.forEach((s,i)=>s.classList.toggle('on',i===si));
+  const s=slides[si];
+  s.querySelectorAll('[data-s]').forEach(e=>{const on=+e.dataset.s<=st;if(on!==e.classList.contains('in'))reveal(e,on)});
+  document.getElementById('sec').textContent=s.dataset.sec;
+  timed.forEach(t=>t.el.classList.remove('done'));
+  const idx=timed.findIndex(t=>t.k===s.dataset.sec);
+  timed.forEach((t,i)=>{t.el.classList.toggle('done',i<idx)});
+}
+/* demo */
+/* auto demo: drives the embedded game in step with the checklist (0/10/20/30/50 s) */
+let demoTok=0,demoRunning=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* timer */
+function clock(){if(!t0)return;const e=(Date.now()-t0)/1000;const m=Math.floor(e/60),s=Math.floor(e%60);const c=document.getElementById('clock');c.textContent=`${m}:${String(s).padStart(2,'0')}`;c.classList.toggle('warn',e>140);c.style.visibility=clockOn?'visible':'hidden';
+  let acc=0;timed.forEach(t=>{const p=Math.max(0,Math.min(1,(e-acc)/t.t));t.el.firstChild.style.width=(p*100)+'%';acc+=t.t})}
+function startClock(){if(!t0){t0=Date.now();tick=setInterval(clock,250)}}
+/* each slide plays by itself like a video; NEXT / PREV change slides */
+let timers=[];
+function s4on(){return slides[si]&&slides[si].id==='s4'}
+function play(){demoTok++;demoRunning=false;
+  timers.forEach(clearTimeout);timers=[];st=0;render();
+  const s=slides[si],n=maxStep(s);
+  const custom=(s.dataset.delays||'').split(',').filter(Boolean).map(Number);
+  const gap=+s.dataset.gap||1400,first=+s.dataset.first||700;
+  for(let i=1;i<=n;i++){const at=custom.length?custom[i-1]:first+(i-1)*gap;timers.push(setTimeout(()=>{st=i;render()},at))}
+}
+function go(d){
+  const k=si+d;if(k<0||k>=slides.length)return;
+  si=k;if(si>0)startClock();play();
+}
+function next(){go(1)}
+function prev(){go(-1)}
+document.getElementById('bn').onclick=e=>{e.stopPropagation();next();e.target.blur()};
+document.getElementById('bp').onclick=e=>{e.stopPropagation();prev();e.target.blur()};
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){e.preventDefault();next()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}
+  else if(e.key==='t'||e.key==='T'){clockOn=!clockOn;clock()}
+  else if(e.key==='r'||e.key==='R'){t0=0;clearInterval(tick);document.getElementById('clock').textContent='0:00'}
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+play();setTimeout(()=>{document.getElementById("hint").style.opacity=0},6000);
+})();
+</script>
+<script>
+/* cover: falling hangul like the game's title screen */
+(()=>{
+const box=document.getElementById('fall');
+const words=['ㄱ','ㅏ','한국','ㅁ','사랑','안녕','ㅓ','감사','여행','ㅎ','반가워요','ㅜ'];
+const lefts=[70,230,380,560,720,880,1040,150,470,640,960,320];
+words.forEach((w,i)=>{const s=document.createElement('span');s.textContent=w;
+  const big=w.length>1;
+  s.style.cssText=`left:${lefts[i]}px;font-size:${big?40:54}px;animation-duration:${8+((i*7)%5)}s;animation-delay:${-(i*1.1)}s`;
+  box.appendChild(s)});
+})();
+</script>
+<script>
+/* cover: the two main characters walk toward the viewer on the green line */
+(()=>{
+const m=document.getElementById('dm'),f=document.getElementById('df'),W=[1,0,2,0];let i=0;
+setInterval(()=>{if(!document.getElementById('s0').classList.contains('on'))return;i=(i+1)%4;m.src='assets/hero-m-'+W[i]+'.png';f.src='assets/hero-f-'+W[(i+2)%4]+'.png'},170);
+})();
+</script>
+</body>
+</html>
