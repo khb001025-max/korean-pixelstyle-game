@@ -146,6 +146,37 @@ const setFav=s=>lss('kq.hb.fav',[...s]);
 /* ---------- 배운 표현 (LEARNED) ----------
    자동: 클리어한 스테이지(kq.star/kq.unlock)의 대화·미니게임·완료한 보너스 미션, 단어 복습 목록(kq.review)에 나온 한국어를 핸드북 표현과 대조.
    수동: 카드의 ✓ 버튼. 자동으로 잡힌 것도 ✓로 해제 가능(kq.hb.unl). 저장 키: kq.hb.lrn(수동), kq.hb.unl(해제). */
+/* ---------- DIALECT (사투리): 부산(경상도)·제주 ----------
+   항목: [사투리, 표준어, English, 메모]. 학습용 초안이며 지역·세대마다 다르다. 음성은 표준 발음 기준이라 실제 억양과 다르다. */
+const DIA_X={
+ busan:{name:'BUSAN',sub:'부산 사투리 (Gyeongsang dialect)',intro:'Busan speech is part of the Gyeongsang dialect. It sounds strong and direct, with a rising and falling melody. People are friendly even when it sounds blunt.',
+  sec:[
+   ['GREETINGS',[['안녕하이소','안녕하세요','Hello (polite)','~하이소 is the polite "please do" ending.'],['어서 오이소','어서 오세요','Welcome','Often heard in shops and restaurants.'],['고맙심데이','고맙습니다','Thank you','~데이 adds a warm, firm tone.'],['밥 무따나?','밥 먹었어?','Did you eat?','A common way to say hello to friends.']]],
+   ['EVERYDAY',[['뭐하노?','뭐 해?','What are you doing?','~노 is a question ending for questions with a question word (뭐, 어디, 와).'],['어디 가노?','어디 가?','Where are you going?',''],['와?','왜?','Why? / What?','Also used to ask "what do you want?".'],['와 그라노?','왜 그래?','Why are you like that?',''],['괜찮나?','괜찮아?','Are you okay?','~나 is the question ending for yes/no questions.'],['맞나?','맞아?','Is that right?',''],['보소','저기요 / 여보세요','Excuse me (to get attention)','From 보세요.']]],
+   ['USEFUL WORDS',[['억수로','엄청 / 아주','very, a lot','억수로 맛있다 = very delicious.'],['마','그냥 / 그만','just, come on','A very common filler. 마 됐다 = Forget it.'],['퍼뜩','빨리','quickly','퍼뜩 와라 = Come quickly.'],['단디','단단히 / 잘','carefully, properly','단디 해라 = Do it properly.'],['머스마','남자아이','boy','Informal.'],['가스나','여자아이','girl','Informal. Can sound rude with strangers.']]],
+   ['SHOPPING',[['이거 얼마입니꺼?','이거 얼마예요?','How much is this?','~입니꺼 = ~입니까 (polite question).'],['이거 주이소.','이거 주세요.','Please give me this.',''],['깎아 주이소.','깎아 주세요.','Please give me a discount.','Common at traditional markets.']]]
+  ]},
+ jeju:{name:'JEJU',sub:'제주어 (Jeju language)',intro:'Jeju speech differs a lot from standard Korean. Many older people use it every day, and some words are not understood on the mainland (육지). The polite ending ~수다 and the tag 마씀 are very typical.',
+  sec:[
+   ['GREETINGS',[['혼저 옵서예','어서 오세요','Welcome','The most famous Jeju phrase. 혼저 = quickly, 옵서예 = please come.'],['잘 갑서','안녕히 가세요','Goodbye (to someone leaving)',''],['고맙수다','고맙습니다','Thank you','~수다 is the polite statement ending.'],['미안허우다','미안합니다','I am sorry',''],['폭삭 속았수다','정말 수고하셨습니다','You worked very hard','Said to someone who has gone through a lot.']]],
+   ['EVERYDAY',[['어디 감수광?','어디 가세요?','Where are you going?','~수광 is the polite question ending.'],['밥 먹었수광?','밥 먹었어요?','Did you eat?',''],['뭐 햄수광?','뭐 하세요?','What are you doing?','~암수광 / ~햄수광 is the "are doing" form.'],['괜찮수다','괜찮습니다','It is fine / I am okay',''],['경 헙서','그렇게 하세요','Please do it that way','경 = like that.'],['얼마우꽈?','얼마예요?','How much is it?','~우꽈 is another polite question ending.']]],
+   ['USEFUL WORDS',[['삼춘','삼촌 / 어르신','uncle, aunt (any older neighbor)','Locals call any elder 삼춘. It is friendly, not just for relatives.'],['하르방','할아버지','grandfather','돌하르방 = the stone grandfather statue.'],['할망','할머니','grandmother',''],['바당','바다','sea','바당 = 바다.'],['오름','작은 화산','small volcanic hill','A standard Jeju landscape word you will see on signs.'],['육지','육지 (한반도 본토)','the mainland','How Jeju people refer to the rest of Korea.'],['몸국','몸국','pork and seaweed soup','A Jeju dish. 몸 = a kind of seaweed (모자반).']]]
+  ]}
+};
+/* 게임 속 사투리 표현(퀘스트 단어·TRAVEL 카드·보너스)과 위 DIA_X를 합쳐 섹션 목록을 만든다. 게임 데이터가 바뀌면 자동 반영. */
+let DIA_C=null;
+function diaBuild(){
+  if(DIA_C)return DIA_C;
+  const seen={busan:new Set(),jeju:new Set()},out={busan:[],jeju:[]};
+  const add=(dk,sec,e)=>{const key=normK(e.d);if(!e.d||seen[dk].has(key))return;seen[dk].add(key);let s=out[dk].find(x=>x.t===sec);if(!s){s={t:sec,items:[]};out[dk].push(s)}s.items.push(e)};
+  const LQ=['LEVEL 1 · FIRST WORDS','LEVEL 2 · EVERYDAY','LEVEL 3 · CULTURE & PLACES'];
+  try{BUSAN.stages.forEach(s=>{(s.dialectBonus||[]).forEach(x=>add('busan','TRAVEL BUSAN · JAGALCHI BONUS',{d:x.dialect,std:x.std,r:x.dRom,en:x.en,note:x.warn||'',reg:x.reg||'',tag:'TRAVEL BUSAN'}))})}catch(e){}
+  try{BUSAN_WORDS.forEach((lv,i)=>lv.forEach(w=>add('busan','BUSAN DIALECT QUEST · '+LQ[i],{d:w.k,std:w.s,r:w.r,en:w.m,note:w.n||'',tag:'DIALECT QUEST',alt:w.a})))}catch(e){}
+  try{(window.JEJU&&JEJU.CARDS||[]).forEach(c=>add('jeju','TRAVEL JEJU · LANGUAGE CARDS',{d:c.jeju,std:c.ko,r:c.rom,en:c.en,note:c.use||'',reg:c.reg||'',tag:'TRAVEL JEJU CARD '+c.no}))}catch(e){}
+  try{JEJU_WORDS.forEach((lv,i)=>lv.forEach(w=>add('jeju','JEJU DIALECT QUEST · '+LQ[i],{d:w.k,std:w.s,r:w.r,en:w.m,note:w.n||'',tag:'DIALECT QUEST',alt:w.a})))}catch(e){}
+  ['busan','jeju'].forEach(dk=>DIA_X[dk].sec.forEach(s=>s[1].forEach(x=>add(dk,'MORE · '+s[0],{d:x[0],std:x[1],r:rom(x[0]),en:x[2],note:x[3]||'',tag:'EXTRA'}))));
+  return DIA_C=out;
+}
 const B_shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const getLrn=()=>new Set(lsg('kq.hb.lrn',[])),getUnl=()=>new Set(lsg('kq.hb.unl',[]));
 function gameStrings(){
@@ -202,7 +233,7 @@ const gramFor=(p)=>{const ids=new Set();p.units.forEach(u=>UB[u]&&UB[u].g.forEac
 
 function mount(root,opts){
   opts=opts||{};
-  const st={view:'home',hist:[],q:'',topic:0,pos:'all',lvl:'all',unit:null,ctx:opts.units||[],expand:new Set(),chOpen:new Set([0]),more:{},vt:'v',gk:'all',ln:'all',rv:null,rt:'all'};
+  const st={view:'home',hist:[],q:'',topic:0,pos:'all',lvl:'all',unit:null,ctx:opts.units||[],expand:new Set(),chOpen:new Set([0]),more:{},vt:'v',gk:'all',ln:'all',rv:null,rt:'all',dk:'busan',dTog:new Set()};
   let fav=getFav();
   const g$=s=>root.querySelector(s);
   /* ----- cards ----- */
@@ -274,7 +305,7 @@ function mount(root,opts){
     <div class="hb-sec big">GRAMMAR (${r.G.length})</div>${r.G.length?r.G.map(gCard).join(''):'<p class="hb-nt">No grammar entries.</p>'}`;
   }
   /* ----- views ----- */
-  const TILES=[['topics','🗂️','TOPICS','8 chapters · 32 units + extras'],['vocab','📖','VOCABULARY',`${vAll.length} words`],['phrases','💬','USEFUL PHRASES',`${pAll.length} sentences`],['grammar','🧩','GRAMMAR','Particles and sentence patterns'],['verbs','🔤','VERBS & ADJECTIVES','Present, past and future'],['numbers','🔢','NUMBERS & TIME','Number tables and counters'],['survival','🆘','SURVIVAL KOREAN','Health and emergency'],['review','✓','MY LEARNED','Review what you have studied'],['fav','★','MY FAVORITES','']];
+  const TILES=[['topics','🗂️','TOPICS','8 chapters · 32 units + extras'],['vocab','📖','VOCABULARY',`${vAll.length} words`],['phrases','💬','USEFUL PHRASES',`${pAll.length} sentences`],['grammar','🧩','GRAMMAR','Particles and sentence patterns'],['verbs','🔤','VERBS & ADJECTIVES','Present, past and future'],['numbers','🔢','NUMBERS & TIME','Number tables and counters'],['survival','🆘','SURVIVAL KOREAN','Health and emergency'],['dialect','🗣️','DIALECT','Busan and Jeju expressions'],['review','✓','MY LEARNED','Review what you have studied'],['fav','★','MY FAVORITES','']];
   function viewHome(){
     const ctx=st.ctx.length?`<div class="hb-ctx"><b>RELATED TO WHERE YOU ARE</b><div class="hb-chips">${chipU(st.ctx)}</div></div>`:'';
     return`<div class="hb-hero"><h2>My Korean Handbook</h2><p>Everything you need for everyday life in Korea.</p><span class="hb-lv l1">A1 – A2</span></div>${ctx}
@@ -367,8 +398,22 @@ function mount(root,opts){
      <p class="hb-nt">Learned expressions are found automatically from the stages you cleared. Tap ✓ again to unmark one.</p>`;
   }
   function rvStart(){const{V,P}=lrnItems(),d=B_shuffle([...V.map(o=>o.id),...P.map(o=>o.id)]).slice(0,30);st.rv={deck:d,i:0,show:false,got:0,again:0};render()}
-  const VIEWS={review:viewReview,home:viewHome,topics:viewTopics,unit:viewUnit,vocab:viewVocab,phrases:viewPhr,grammar:viewGrammar,verbs:viewVerbs,numbers:viewNumbers,survival:viewSurvival,fav:viewFav};
-  const TITLES={review:'MY LEARNED',home:'KOREAN HANDBOOK',topics:'TOPICS',unit:'TOPICS',vocab:'VOCABULARY',phrases:'USEFUL PHRASES',grammar:'GRAMMAR',verbs:'VERBS & ADJECTIVES',numbers:'NUMBERS & TIME',survival:'SURVIVAL KOREAN',fav:'MY FAVORITES'};
+  /* ----- DIALECT ----- */
+  function viewDialect(){
+    const D=diaBuild(),dk=st.dk,X=DIA_X[dk],secs=D[dk];
+    const tabs=chips('dk',[['busan','BUSAN 부산'],['jeju','JEJU 제주']],dk);
+    const regB=r=>r?`<i class="hb-pos">${esc(String(r).replace(/\s*\(.*$/,'').toUpperCase())}</i>`:'';
+    const item=e=>`<div class="hb-dl"><div class="hb-dh"><div class="hb-dt1"><b class="hb-k">${esc(e.d)}</b><span class="hb-r">${esc(e.r||rom(e.d))}</span></div><div class="hb-cb">${sayBtns(e.d)}</div></div>
+      <div class="hb-dstd"><span>STANDARD</span> <b>${esc(e.std)}</b> <span class="hb-e">${esc(e.en)}</span></div>
+      ${e.note?`<p class="hb-dn">${esc(e.note)}</p>`:''}<div class="hb-bd">${regB(e.reg)}<i class="hb-src">${esc(e.tag)}</i></div></div>`;
+    const total=secs.reduce((a,s)=>a+s.items.length,0);
+    return`${tabs}<div class="hb-hero hb-dhero"><h2>${esc(X.sub)}</h2><p>${esc(X.intro)}</p></div>
+     <div class="hb-alert">Dialect is for <b>understanding and having fun</b>. With people you do not know, standard polite Korean (해요체) is always safe. Spelling and meanings vary by region and age. This is a study draft that should be checked by a native speaker. The voice reads standard Korean, so the real accent and melody will sound different.</div>
+     <div class="hb-cnt">${total} expressions</div>
+     ${secs.map((s,i)=>{const k=dk+'|'+s.t,open=st.dTog.has(k)?i!==0:i===0;return`<button class="hb-chh${open?' open':''}" data-hb="dsec" data-id="${esc(k)}"><span>${s.items.length}</span><b>${esc(s.t)}</b></button>${open?s.items.map(item).join(''):''}`}).join('')}`;
+  }
+  const VIEWS={dialect:viewDialect,review:viewReview,home:viewHome,topics:viewTopics,unit:viewUnit,vocab:viewVocab,phrases:viewPhr,grammar:viewGrammar,verbs:viewVerbs,numbers:viewNumbers,survival:viewSurvival,fav:viewFav};
+  const TITLES={dialect:'DIALECT',review:'MY LEARNED',home:'KOREAN HANDBOOK',topics:'TOPICS',unit:'TOPICS',vocab:'VOCABULARY',phrases:'USEFUL PHRASES',grammar:'GRAMMAR',verbs:'VERBS & ADJECTIVES',numbers:'NUMBERS & TIME',survival:'SURVIVAL KOREAN',fav:'MY FAVORITES'};
   function render(keep){
     const m=g$('.hb-main');if(!m)return;const y=keep?m.scrollTop:0;
     fav=getFav();refreshAuto();
@@ -406,6 +451,7 @@ function mount(root,opts){
     else if(a==='rvgot'){st.rv.got++;st.rv.i++;st.rv.show=false;render()}
     else if(a==='rvagain'){st.rv.again++;st.rv.deck.push(st.rv.deck[st.rv.i]);st.rv.i++;st.rv.show=false;render()}
     else if(a==='rvend'){st.rv=null;render()}
+    else if(a==='dsec'){const k=b.dataset.id;st.dTog.has(k)?st.dTog.delete(k):st.dTog.add(k);render(true)}
     else if(a==='lrn'){toggleLrn(b.dataset.id);render(true)}
     else if(a==='flt'){const k=b.dataset.k;st[k]=(k==='topic')?+b.dataset.val:b.dataset.val;st.more={};render(true)}
     else if(a==='more'){const k=b.dataset.k;st.more[k]=(st.more[k]||50)+50;render(true)}
