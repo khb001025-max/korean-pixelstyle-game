@@ -37,6 +37,7 @@ function make(key){
     else if(op(x-1,y)||op(x+1,y)||op(x,y-1)||op(x,y+1)){o[i]=11;o[i+1]=30;o[i+2]=74;o[i+3]=255}}
   g.putImageData(out,0,0);return c.toDataURL();
 }
-window.stationIcon=function(name){const k=MAP[name]||'house';return cache[k]||(cache[k]=make(k))};
+const PNG={'인천공항':'incheon','홍대':'hongdae','명동':'myeongdong','경복궁':'gyeongbokgung','이태원':'itaewon','북촌 한옥마을':'bukchon','주택가':'residential','광장시장':'gwangjang','동대문':'dongdaemun','남산':'namsan','코엑스':'coex','강남역':'gangnam','여의도 한강공원':'hangang'};   // TRAVEL SEOUL map nodes: new PNG art (assets/icons-s)
+window.stationIcon=function(name){if(PNG[name])return 'assets/icons-s/'+PNG[name]+'.png?v=1';const k=MAP[name]||'house';return cache[k]||(cache[k]=make(k))};
 window.stationIconKeys=Object.keys(ICONS);
 })();
