@@ -178,13 +178,13 @@ function diaBuild(){
   return DIA_C=out;
 }
 /* ---------- 아이콘 시트 (assets/hb-icons.webp, 2열×5행): 흰 배경을 가장자리 flood-fill로 투명 처리하고 칸별로 잘라 정사각 PNG로 캐시 ---------- */
-const HBIC=[];let hbIcLoading=false;const hbIcWait=[];
+function mkSheet(src,C,R){const HBIC=[];let hbIcLoading=false;const hbIcWait=[];
 function hbIconLoad(cb){
-  if(HBIC.length===10)return cb&&cb();cb&&hbIcWait.push(cb);if(hbIcLoading)return;hbIcLoading=true;
+  if(HBIC.length===C*R)return cb&&cb();cb&&hbIcWait.push(cb);if(hbIcLoading)return;hbIcLoading=true;
   const im=new Image();im.onload=()=>{
-    const cw=im.width/2,ch=im.height/5;
-    for(let n=0;n<10;n++){
-      const c=document.createElement('canvas');c.width=Math.round(cw);c.height=Math.round(ch);const x=c.getContext('2d');x.drawImage(im,(n%2)*cw,Math.floor(n/2)*ch,cw,ch,0,0,c.width,c.height);
+    const cw=im.width/C,ch=im.height/R;
+    for(let n=0;n<C*R;n++){
+      const c=document.createElement('canvas');c.width=Math.round(cw);c.height=Math.round(ch);const x=c.getContext('2d');x.drawImage(im,(n%C)*cw,Math.floor(n/C)*ch,cw,ch,0,0,c.width,c.height);
       const id=x.getImageData(0,0,c.width,c.height),d=id.data,W=c.width,H=c.height,seen=new Uint8Array(W*H),st=[];
       const bg=i=>d[i]>205&&d[i+1]>205&&d[i+2]>205&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])<40;
       for(let k=0;k<W;k++){st.push(k,(H-1)*W+k)}for(let k=0;k<H;k++){st.push(k*W,k*W+W-1)}
@@ -202,8 +202,12 @@ function hbIconLoad(cb){
     }
     hbIcWait.splice(0).forEach(f=>f());
   };
-  im.src='assets/hb-icons.webp';
+  im.src=src;
 }
+  return{HBIC,load:hbIconLoad};
+}
+const HB_SHEET=mkSheet("assets/hb-icons.webp",2,5),HBIC=HB_SHEET.HBIC,hbIconLoad=HB_SHEET.load;
+const SK_SHEET=mkSheet("assets/skill-icons.webp",2,2);
 const B_shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const getLrn=()=>new Set(lsg('kq.hb.lrn',[])),getUnl=()=>new Set(lsg('kq.hb.unl',[]));
 function gameStrings(){
@@ -508,7 +512,7 @@ function ensureScreen(){
   if($('#s-hb'))return;const sec=document.createElement('section');sec.className='screen';sec.id='s-hb';sec.innerHTML='<div id="hb-root"></div>';
   const sk=$('#s-skill');sk.parentNode.appendChild(sec);
 }
-window.HBICONS={load:hbIconLoad,get:n=>HBIC[n]};
+window.HBICONS={load:hbIconLoad,get:n=>HBIC[n],loadSk:SK_SHEET.load,getSk:n=>SK_SHEET.HBIC[n]};
 window.buildHB=()=>{ensureScreen();if(!scr)scr=mount($('#hb-root'),{onExit:()=>go('skill',buildSkill)});else scr.render(true)};
 function ctxUnits(){
   const mode=(typeof curMode!=='undefined')?curMode:'',list=STAGE_U[mode];if(!list)return[];
