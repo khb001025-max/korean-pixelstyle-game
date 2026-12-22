@@ -177,6 +177,33 @@ function diaBuild(){
   ['busan','jeju'].forEach(dk=>DIA_X[dk].sec.forEach(s=>s[1].forEach(x=>add(dk,'MORE · '+s[0],{d:x[0],std:x[1],r:rom(x[0]),en:x[2],note:x[3]||'',tag:'EXTRA'}))));
   return DIA_C=out;
 }
+/* ---------- 아이콘 시트 (assets/hb-icons.webp, 2열×5행): 흰 배경을 가장자리 flood-fill로 투명 처리하고 칸별로 잘라 정사각 PNG로 캐시 ---------- */
+const HBIC=[];let hbIcLoading=false;const hbIcWait=[];
+function hbIconLoad(cb){
+  if(HBIC.length===10)return cb&&cb();cb&&hbIcWait.push(cb);if(hbIcLoading)return;hbIcLoading=true;
+  const im=new Image();im.onload=()=>{
+    const cw=im.width/2,ch=im.height/5;
+    for(let n=0;n<10;n++){
+      const c=document.createElement('canvas');c.width=Math.round(cw);c.height=Math.round(ch);const x=c.getContext('2d');x.drawImage(im,(n%2)*cw,Math.floor(n/2)*ch,cw,ch,0,0,c.width,c.height);
+      const id=x.getImageData(0,0,c.width,c.height),d=id.data,W=c.width,H=c.height,seen=new Uint8Array(W*H),st=[];
+      const bg=i=>d[i]>205&&d[i+1]>205&&d[i+2]>205&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])<40;
+      for(let k=0;k<W;k++){st.push(k,(H-1)*W+k)}for(let k=0;k<H;k++){st.push(k*W,k*W+W-1)}
+      while(st.length){const p=st.pop();if(seen[p])continue;seen[p]=1;if(!bg(p*4))continue;d[p*4+3]=0;const px=p%W,py=(p/W)|0;if(px>0)st.push(p-1);if(px<W-1)st.push(p+1);if(py>0)st.push(p-W);if(py<H-1)st.push(p+W)}
+      x.putImageData(id,0,0);
+      {/* 가장 큰 덩어리의 5% 미만인 잔점(시트 가장자리 잡티)은 지운다 */
+        const lab=new Int32Array(W*H),sizes=[0];let nl=0;
+        for(let p=0;p<W*H;p++){if(lab[p]||d[p*4+3]<=40)continue;nl++;let cnt=0;const q=[p];lab[p]=nl;while(q.length){const t=q.pop();cnt++;const tx=t%W,ty=(t/W)|0;for(const u of [tx>0?t-1:-1,tx<W-1?t+1:-1,ty>0?t-W:-1,ty<H-1?t+W:-1]){if(u>=0&&!lab[u]&&d[u*4+3]>40){lab[u]=nl;q.push(u)}}}sizes[nl]=cnt}
+        const mx=Math.max(...sizes);for(let p=0;p<W*H;p++){if(d[p*4+3]>0&&(!lab[p]||sizes[lab[p]]<mx*.05))d[p*4+3]=0}
+        x.putImageData(id,0,0)}
+      let b=[1e9,1e9,-1,-1];
+      for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)if(d[(y*W+xx)*4+3]>40){if(xx<b[0])b[0]=xx;if(y<b[1])b[1]=y;if(xx>b[2])b[2]=xx;if(y>b[3])b[3]=y}
+      const w=b[2]-b[0]+1,h=b[3]-b[1]+1,s=Math.max(w,h),pad=Math.round(s*.1),S=s+pad*2,o=document.createElement('canvas');o.width=o.height=S;
+      o.getContext('2d').drawImage(c,b[0],b[1],w,h,pad+(s-w)/2,pad+(s-h)/2,w,h);HBIC[n]=o.toDataURL('image/png');
+    }
+    hbIcWait.splice(0).forEach(f=>f());
+  };
+  im.src='assets/hb-icons.webp';
+}
 const B_shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const getLrn=()=>new Set(lsg('kq.hb.lrn',[])),getUnl=()=>new Set(lsg('kq.hb.unl',[]));
 function gameStrings(){
@@ -305,12 +332,19 @@ function mount(root,opts){
     <div class="hb-sec big">GRAMMAR (${r.G.length})</div>${r.G.length?r.G.map(gCard).join(''):'<p class="hb-nt">No grammar entries.</p>'}`;
   }
   /* ----- views ----- */
-  const TILES=[['topics','🗂️','TOPICS','8 chapters · 32 units + extras'],['vocab','📖','VOCABULARY',`${vAll.length} words`],['phrases','💬','USEFUL PHRASES',`${pAll.length} sentences`],['grammar','🧩','GRAMMAR','Particles and sentence patterns'],['verbs','🔤','VERBS & ADJECTIVES','Present, past and future'],['numbers','🔢','NUMBERS & TIME','Number tables and counters'],['survival','🆘','SURVIVAL KOREAN','Health and emergency'],['dialect','🗣️','DIALECT','Busan and Jeju expressions'],['review','✓','MY LEARNED','Review what you have studied'],['fav','★','MY FAVORITES','']];
+  /* [view, icon index, label, corner color] */
+  const TILES=[['topics',0,'TOPICS','coral'],['vocab',1,'VOCABULARY','mint'],['phrases',2,'USEFUL PHRASES','mint'],['grammar',3,'GRAMMAR','blue'],['verbs',4,'VERBS & ADJECTIVES','blue'],['numbers',5,'NUMBERS & TIME','yellow'],['survival',6,'SURVIVAL KOREAN','coral'],['dialect',7,'DIALECT','lav']];
+  const PERS=[['review',8,'MY LEARNED','mint'],['fav',9,'MY FAVORITES','coral']];
+  const icImg=n=>HBIC[n]?`<img class="hb-ic" src="${HBIC[n]}" alt="">`:'<i class="hb-ic ph"></i>';
   function viewHome(){
     const ctx=st.ctx.length?`<div class="hb-ctx"><b>RELATED TO WHERE YOU ARE</b><div class="hb-chips">${chipU(st.ctx)}</div></div>`:'';
-    return`<div class="hb-hero"><h2>My Korean Handbook</h2><p>Everything you need for everyday life in Korea.</p><span class="hb-lv l1">A1 – A2</span></div>${ctx}
-    <div class="hb-tiles">${TILES.map(t=>`<button class="hb-tile" data-hb="view" data-v="${t[0]}"><span class="hb-ti">${t[1]}</span><b>${t[2]}</b><small>${t[0]==='fav'?fav.size+' saved':t[3]}</small></button>`).join('')}</div>
-    <p class="hb-nt">All units are open from the start. Levels are a study guide, not an official certification. Korean and English text is a study draft and should be checked by a native speaker.</p>`;
+    return`${ctx}<div class="hb-tiles">${TILES.map(t=>`<button class="hb-tile c-${t[3]}" data-hb="view" data-v="${t[0]}">${icImg(t[1])}<b>${t[2]}</b></button>`).join('')}</div>
+    <div class="hb-tiles hb-pers">${PERS.map(t=>`<button class="hb-tile hb-pt p-${t[3]}" data-hb="view" data-v="${t[0]}">${icImg(t[1])}<b>${t[2].replace(' ','<br>')}</b></button>`).join('')}</div>`;
+  }
+  function viewInfo(){
+    return`<div class="hb-sec big">ABOUT THIS HANDBOOK</div><p class="hb-nt">Everything you need for everyday life in Korea. Levels: <span class="hb-lv l0">A1</span> basic, <span class="hb-lv l1">A1+</span> deeper, <span class="hb-lv l2">A2 BRIDGE</span> next step (A1 – A2).</p>
+    <p class="hb-nt">All units are open from the start. Levels are a study guide, not an official certification. Korean and English text is a study draft and should be checked by a native speaker.</p>
+    <p class="hb-nt">Tap ♪ to listen, 🐢 for slow speed, ☆ to save a favorite, ✓ to mark an expression as learned.</p>`;
   }
   function viewTopics(){
     return`<div class="hb-leg">${lvBadge(0)} basic ${lvBadge(1)} deeper ${lvBadge(2)} next step</div>`+D.CH.map((c,ci)=>{
@@ -412,8 +446,8 @@ function mount(root,opts){
      <div class="hb-cnt">${total} expressions</div>
      ${secs.map((s,i)=>{const k=dk+'|'+s.t,open=st.dTog.has(k)?i!==0:i===0;return`<button class="hb-chh${open?' open':''}" data-hb="dsec" data-id="${esc(k)}"><span>${s.items.length}</span><b>${esc(s.t)}</b></button>${open?s.items.map(item).join(''):''}`}).join('')}`;
   }
-  const VIEWS={dialect:viewDialect,review:viewReview,home:viewHome,topics:viewTopics,unit:viewUnit,vocab:viewVocab,phrases:viewPhr,grammar:viewGrammar,verbs:viewVerbs,numbers:viewNumbers,survival:viewSurvival,fav:viewFav};
-  const TITLES={dialect:'DIALECT',review:'MY LEARNED',home:'KOREAN HANDBOOK',topics:'TOPICS',unit:'TOPICS',vocab:'VOCABULARY',phrases:'USEFUL PHRASES',grammar:'GRAMMAR',verbs:'VERBS & ADJECTIVES',numbers:'NUMBERS & TIME',survival:'SURVIVAL KOREAN',fav:'MY FAVORITES'};
+  const VIEWS={info:viewInfo,dialect:viewDialect,review:viewReview,home:viewHome,topics:viewTopics,unit:viewUnit,vocab:viewVocab,phrases:viewPhr,grammar:viewGrammar,verbs:viewVerbs,numbers:viewNumbers,survival:viewSurvival,fav:viewFav};
+  const TITLES={info:'ABOUT',dialect:'DIALECT',review:'MY LEARNED',home:'KOREAN HANDBOOK',topics:'TOPICS',unit:'TOPICS',vocab:'VOCABULARY',phrases:'USEFUL PHRASES',grammar:'GRAMMAR',verbs:'VERBS & ADJECTIVES',numbers:'NUMBERS & TIME',survival:'SURVIVAL KOREAN',fav:'MY FAVORITES'};
   function render(keep){
     const m=g$('.hb-main');if(!m)return;const y=keep?m.scrollTop:0;
     fav=getFav();refreshAuto();
@@ -421,7 +455,7 @@ function mount(root,opts){
     m.scrollTop=y;
     const t=g$('.hb-tt b');t&&(t.textContent=st.q.trim()?'SEARCH':TITLES[st.view]);
     const w=g$('.hb-wrap');w.classList.toggle('hb-norom',!SET.rom);w.classList.toggle('hb-noen',!SET.en);
-    g$('[data-k=rom]').textContent='ROMAN '+(SET.rom?'ON':'OFF');g$('[data-k=en]').textContent='ENGLISH '+(SET.en?'ON':'OFF');
+    g$('[data-k=rom]').textContent='ROMAN '+(SET.rom?'ON':'OFF');g$('[data-k=en]').textContent='ENGLISH '+(SET.en?'ON':'OFF');g$('[data-k=rom]').classList.toggle('on',!!SET.rom);g$('[data-k=en]').classList.toggle('on',!!SET.en);
     const vs=g$('.hb-vs');if(vs)vs.textContent=koVoice()?'':'Korean voice not available on this device. Text only.';
   }
   function nav(view,x){st.hist.push({view:st.view,unit:st.unit,topic:st.topic,pos:st.pos,lvl:st.lvl});if(st.hist.length>30)st.hist.shift();
@@ -432,9 +466,10 @@ function mount(root,opts){
     if(st.view!=='home'){st.view='home';render();return}
     opts.onExit&&opts.onExit();
   }
-  root.innerHTML=`<div class="hb-wrap"><div class="hb-top"><button class="hb-bk" data-hb="back" aria-label="Back">◀</button><div class="hb-tt"><b>KOREAN HANDBOOK</b><small>Your pocket guide to Korean.</small></div>${opts.overlay?'<button class="hb-bk" data-hb="close" aria-label="Close handbook">✕</button>':''}</div>
-   <div class="hb-sr"><input id="hb-q" type="search" autocomplete="off" placeholder="Search: 먹다, 먹었어요, eat, 주세요" aria-label="Search"><button class="hb-bk" data-hb="qclear" aria-label="Clear search">✕</button></div>
-   <div class="hb-set"><button class="hb-fc" data-hb="set" data-k="rom">ROMAN ON</button><button class="hb-fc" data-hb="set" data-k="en">ENGLISH ON</button><span class="hb-vs"></span></div><div class="hb-main"></div></div>`;
+  root.innerHTML=`<div class="hb-wrap"><div class="hb-top"><button class="hb-bk" data-hb="back" aria-label="Back"><i class="hb-arw"></i></button><div class="hb-tt"><b>KOREAN HANDBOOK</b></div><button class="hb-bk hb-inf" data-hb="view" data-v="info" aria-label="About this handbook">i</button>${opts.overlay?'<button class="hb-bk" data-hb="close" aria-label="Close handbook">✕</button>':''}</div>
+   <div class="hb-panel"><div class="hb-sr"><input id="hb-q" type="search" autocomplete="off" placeholder="Search Korean or English" aria-label="Search"><button class="hb-qx" data-hb="qclear" aria-label="Clear search">✕</button></div>
+   <div class="hb-set"><button class="hb-fc" data-hb="set" data-k="rom">ROMAN ON</button><button class="hb-fc" data-hb="set" data-k="en">ENGLISH ON</button></div><span class="hb-vs"></span><div class="hb-main"></div></div></div>`;
+  hbIconLoad(()=>{if(st.view==='home'&&!st.q.trim())render(true)});
   let tmr;g$('#hb-q').addEventListener('input',e=>{clearTimeout(tmr);tmr=setTimeout(()=>{st.q=e.target.value;st.more={};render()},120)});
   root.addEventListener('click',e=>{
     const b=e.target.closest('[data-hb]');if(!b||!root.contains(b))return;const a=b.dataset.hb;
