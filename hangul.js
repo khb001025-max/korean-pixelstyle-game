@@ -80,6 +80,13 @@ const STG=[
   {id:'0-6D',title:'ㅘ ㅙ ㅚ',nv:['ㅘ','ㅙ','ㅚ'],kc:[...CB3,...CD],kv:[...V10,'ㅐ','ㅔ','ㅒ','ㅖ','ㅘ','ㅙ','ㅚ'],nw:2,exC:['ㄱ','ㅎ','ㅇ']},
   {id:'0-6E',title:'ㅝ ㅞ ㅟ ㅢ',nv:['ㅝ','ㅞ','ㅟ','ㅢ'],kc:[...CB3,...CD],kv:[...V10,...VX],nw:2,exC:['ㄱ','ㅇ','ㅈ']},
   {id:'0-6F',title:'Double Trouble Challenge',kc:[...CB3,...CD],kv:[...V10,...VX],chal:20,cover:[...CD,...VX],min:.8}]},
+ {id:'0-L',name:'Sound Lab',ic:'👂',L:[
+  {id:'0-LA',title:'Vowel Mouth Shapes',lab:'vowels'},
+  {id:'0-LB',title:'ㄱ ㅋ ㄲ: Soft, Breath, Tight',lab:'kk'},
+  {id:'0-LC',title:'ㄷ ㅌ ㄸ: Soft, Breath, Tight',lab:'tt'},
+  {id:'0-LD',title:'ㅂ ㅍ ㅃ: Soft, Breath, Tight',lab:'pp'},
+  {id:'0-LE',title:'ㅈ ㅊ ㅉ and ㅅ ㅆ',lab:'jj'},
+  {id:'0-LF',title:'Sound Lab Challenge',lab:'chal',min:.8}]},
  {id:'0-7',name:'Secret Bottom Block',ic:'안',L:[
   {id:'0-7A',title:'Meet the Bottom Block',nj:['ㄴ','ㅁ','ㅇ'],kj:['ㄴ','ㅁ','ㅇ'],words:['안녕','산','문','강','공','밤','방','눈','공원','감자']},
   {id:'0-7B',title:'More Bottom Sounds',nj:['ㄱ','ㅂ','ㄹ'],kj:['ㄴ','ㅁ','ㅇ','ㄱ','ㅂ','ㄹ'],words:['한국','책','밥','집','김밥','국','물','달','서울']},
@@ -92,7 +99,20 @@ const STG=[
   {id:'0-7I',title:'Air and Sound Changes',custom2:'asp'},
   {id:'0-7J',title:'Stronger Connected Sounds',custom2:'tense'},
   {id:'0-7K',title:'Read Korea',custom2:'read'},
-  {id:'0-7L',title:'The Hangul Master Challenge',custom2:'master',master:1}]}
+  {id:'0-7L',title:'The Hangul Master Challenge',custom2:'master',master:1}]},
+ {id:'0-R',name:'Street Reader',ic:'🪧',L:[
+  {id:'0-RA',title:'Signs You Need',sign:'dir'},
+  {id:'0-RB',title:'Shop Signs',sign:'shop'},
+  {id:'0-RC',title:'Subway Stations',sign:'sub'},
+  {id:'0-RD',title:'Menu Board',sign:'menu'},
+  {id:'0-RE',title:'Street Reader Challenge',sign:'chal',min:.8}]},
+ {id:'0-T',name:'Travel Reader',ic:'🧳',L:[
+  {id:'0-TA',title:'Seoul 1: Airport to Palace',travel:1,mode:'real',range:[0,1,2,3]},
+  {id:'0-TB',title:'Seoul 2: Cafe to Market',travel:1,mode:'real',range:[4,5,6,7]},
+  {id:'0-TC',title:'Seoul 3: Fashion to Han River',travel:1,mode:'real',range:[8,9,10,11,12]},
+  {id:'0-TD',title:'Jeju 1: Airport to Udo',travel:1,mode:'jeju',range:[0,1,2,3]},
+  {id:'0-TE',title:'Jeju 2: Village to Haenyeo',travel:1,mode:'jeju',range:[4,5,6,7]},
+  {id:'0-TF',title:'Travel Reader Challenge',travel:1,range:'chal',min:.8}]}
 ];
 CS=STG;
 STG.forEach(s=>s.L.forEach(l=>{l.stage=s;if(l.custom2){l.kc=[...CB3,...CD];l.kv=[...V10,...VX];l.kj=[...JONG.filter(Boolean)]}if(l.nj){l.kc=l.kc||[...CB3,...CD];l.kv=l.kv||[...V10,...VX]}}));
@@ -294,6 +314,11 @@ function genCustom(L,focus){
 function genLesson(L,focus){return withExtras(L,genLesson0(L,focus))}
 function genLesson0(L,focus){
   if(L.tut)return genTutorial();
+  if(L.lab)return genLab(L);
+  if(L.sign)return genSigns(L);
+  if(L.travel)return genTravel(L);
+  if(L.prac)return genPractice(L);
+  if(L.name)return genNameLesson(L);
   if(L.el)return genElem(L);
   if(L.custom2)return genStage7(L);
   if(L.custom)return genCustom(L,focus);
@@ -360,7 +385,7 @@ function basicCount(){const all=[...C14,...BOOKV];return all.filter(x=>DB.l[x]&&
 function rDisc(s){
   const ch=s.ch[0]==='_'?s.ch.slice(1):s.ch,t=s.cls||typ(ch),isF=s.ch[0]==='_';
   const rom=isF?`"${RJ[ch]}" sound at the bottom`:(t==='c'?(RCD[ch]||RC[ch]):RV[ch]);
-  body().innerHTML=`<div class="hqcard t-${t}"><div class="hqbig ${t}">${ch}</div><div class="hqrom">${rom}</div>${t==='c'&&CNAME[ch]?`<div class="hqname">name: ${CNAME[ch]}</div>`:''}</div>
+  body().innerHTML=`<div class="hqcard t-${t}"><div class="hqbig ${t}">${ch}</div><div class="hqrom">${rom}</div>${t==='c'&&CNAME[ch]?`<div class="hqname">name: ${CNAME[ch]}</div>`:''}${!isF&&SND[ch]?`<div class="hqlike">≈ ${SND[ch][0]}</div><div class="hqtip">👄 ${SND[ch][1]}</div>`:''}</div>
     <div class="hqex">${s.ex.map(x=>`<button class="exb" data-t="${x}"><span>${x}</span><small>${romS(x)}</small></button>`).join('')}</div>${listenRow()}`;
   const first=s.ex[0]||sy('ㅇ','ㅏ');wireListen(first,s);
   $$('.exb').forEach(b=>b.onclick=()=>{say(b.dataset.t);LP.heard=true});
@@ -374,7 +399,7 @@ function rPick(s){
   let at=0,done=false;const hasAud=!!s.audio&&canHear();
   const big=s.big!=null?s.big:(s.audio&&!hasAud?romOf(s.audio):null);
   const bt=s.bigCls||(big!=null&&typ(String(big))!=='s'&&String(big).length===1?typ(String(big)):'s');
-  body().innerHTML=`${big!=null?`<div class="hqbig ${bt}${CS===ES?' elb':''}">${elW(big)}</div>`:''}${hasAud?listenRow():''}<div class="hqopts n${s.options.length}${s.cols1?" c1":""}" id="opts"></div><div class="hqrow"><button class="btn small navy" id="b-h">HINT</button></div><div class="hqhint" id="hint"></div>`;
+  body().innerHTML=`${big!=null?`<div class="hqbig ${bt}${CS===ES?' elb':''}${s.board?' sgn '+s.board:''}${String(big).length>3&&CS!==ES?' long':''}">${elW(big)}</div>`:''}${hasAud?listenRow():''}<div class="hqopts n${s.options.length}${s.cols1?" c1":""}" id="opts"></div><div class="hqrow"><button class="btn small navy" id="b-h">HINT</button></div><div class="hqhint" id="hint"></div>`;
   if(hasAud){wireListen(s.audio||s.say,s);say(s.audio)}
   else if(s.audio){msg('Korean voice is not available, so this is reading practice.')}
   const O=$('#opts');
@@ -650,7 +675,7 @@ function rScene(s){
   }
 }
 function rReveal(s){
-  body().innerHTML=`<div class="hqbig s">${s.word}</div><div class="hqrevbox" id="rv"><p>Read it in your head first.</p></div><div class="hqrow"><button class="btn small" id="b-rv">TAP TO CHECK</button></div>`;
+  body().innerHTML=`<div class="hqbig s${s.board?' sgn '+s.board:''}${s.word.length>3?' long':''}">${s.word}</div><div class="hqrevbox" id="rv"><p>Read it in your head first.</p></div><div class="hqrow"><button class="btn small" id="b-rv">TAP TO CHECK</button></div>`;
   msg('Try to read this sign.');
   $('#b-rv').onclick=()=>{
     $('#rv').innerHTML=`<div class="rvi">${s.icon}</div><b>${s.meaning}</b><span>${s.word} = ${romOf(s.word)}${s.spoken!==s.word?'  ·  sounds like ['+s.spoken+']':''}</span>`;
@@ -856,6 +881,291 @@ function rSent(s){
   render();
 }
 
+/* =====================================================================
+   SOUND CARDS · SOUND LAB · STREET READER · TRAVEL READER · NAME CARD · PRACTICE ROOM
+   Added after the first release to teach sounds more carefully and to give lots of replayable practice.
+   ===================================================================== */
+const SND={
+ 'ㅏ':['"a" in "father"','Open your mouth wide. Your tongue stays low.'],
+ 'ㅓ':['"u" in "up" (say "uh")','Mouth half open. Lips relaxed, NOT round.'],
+ 'ㅗ':['"o" in "go" (hold it steady)','Lips round and pushed forward a little.'],
+ 'ㅜ':['"oo" in "moon"','Lips small, round and pushed forward.'],
+ 'ㅡ':['"oo" in "good", but with FLAT lips','Smile with flat lips, teeth close together, say "oo".'],
+ 'ㅣ':['"ee" in "see"','Smile wide. Tongue high and forward.'],
+ 'ㅑ':['"ya" in "yacht"','Say ㅣ then ㅏ quickly: ee-ah.'],
+ 'ㅕ':['"yu" in "yuck"','Say ㅣ then ㅓ quickly.'],
+ 'ㅛ':['"yo" in "yo-yo"','Say ㅣ then ㅗ quickly.'],
+ 'ㅠ':['"you"','Say ㅣ then ㅜ quickly.'],
+ 'ㅐ':['"e" in "bed"','Mouth a little open. Today ㅐ and ㅔ sound almost the same.'],
+ 'ㅔ':['"e" in "bed"','Same sound as ㅐ in everyday Korean.'],
+ 'ㅒ':['"ye" in "yes"','Say ㅣ then ㅐ.'],'ㅖ':['"ye" in "yes"','Say ㅣ then ㅔ.'],
+ 'ㅘ':['"wa" in "wander"','Say ㅗ then ㅏ, gliding.'],'ㅙ':['"we" in "wet"','Say ㅗ then ㅐ.'],'ㅚ':['"we" in "wet"','It is written with ㅗ + ㅣ but often sounds like "we".'],
+ 'ㅝ':['"wo" in "won"','Say ㅜ then ㅓ.'],'ㅞ':['"we" in "wet"','Say ㅜ then ㅔ.'],'ㅟ':['"wee" in "weed"','Say ㅜ then ㅣ.'],'ㅢ':['"ui": say ㅡ then ㅣ quickly','Start with flat lips (ㅡ), finish with a smile (ㅣ).'],
+ 'ㄱ':['"g" in "go", a bit softer (between g and k)','The back of your tongue lifts. Very little air.'],
+ 'ㄴ':['"n" in "no"','Your tongue tip touches behind the top teeth.'],
+ 'ㄷ':['"d" in "dog", a bit softer (between d and t)','Your tongue tip taps behind the top teeth. Little air.'],
+ 'ㄹ':['a quick tap, like the "tt" in "butter"','Tongue tip flicks once behind the top teeth. At the bottom of a block it is closer to "l".'],
+ 'ㅁ':['"m" in "mom"','Close both lips and hum.'],
+ 'ㅂ':['"b" in "boy", a bit softer (between b and p)','Your lips open gently. Little air.'],
+ 'ㅅ':['"s" in "sun" ("sh" before ㅣ, like "she")','Air slides over your tongue. Very light.'],
+ 'ㅇ':['silent at the start; "ng" in "sing" at the bottom','At the start of a block it only fills the space. Say nothing.'],
+ 'ㅈ':['"j" in "jam", a bit softer','Your tongue touches the roof of the mouth gently. Little air.'],
+ 'ㅊ':['"ch" in "cheese", with a BIG puff of air','Hold a paper in front of your mouth. It should move.'],
+ 'ㅋ':['"k" in "kite", with a BIG puff of air','Hold a paper in front of your mouth. It should move.'],
+ 'ㅌ':['"t" in "top", with a BIG puff of air','Hold a paper in front of your mouth. It should move.'],
+ 'ㅍ':['"p" in "pie", with a BIG puff of air','Hold a paper in front of your mouth. It should move.'],
+ 'ㅎ':['"h" in "hat"','Breathe out softly from your throat.'],
+ 'ㄲ':['"k" in "sky": TIGHT, no air','Squeeze your throat. A paper in front of your mouth should NOT move.'],
+ 'ㄸ':['"t" in "sty": TIGHT, no air','Squeeze your throat. No puff of air.'],
+ 'ㅃ':['"p" in "spy": TIGHT, no air','Squeeze your throat. No puff of air.'],
+ 'ㅆ':['a tight, strong "ss" as in "hiss"','Say "s" a little longer and harder.'],
+ 'ㅉ':['a tight "ts", like the end of "cats"','Squeeze your throat. No puff of air.']
+};
+const xSeen=x=>!!(DB.l[x]&&DB.l[x].seen);
+const xSer={kk:['ㄱ','ㅋ','ㄲ'],tt:['ㄷ','ㅌ','ㄸ'],pp:['ㅂ','ㅍ','ㅃ'],jj:['ㅈ','ㅊ','ㅉ']};
+const xKind=['Soft (little air)','Breath (big puff of air)','Tight (no air)'];
+const xKindHint=['Soft: relaxed throat, only a little air.','Breath: a big puff of air. A paper would move.','Tight: squeezed throat, no air at all.'];
+const xV6=['ㅏ','ㅓ','ㅗ','ㅜ','ㅡ','ㅣ'];
+const xSyl=(ser,v)=>ser.map(c=>sy(c,v));
+function xCard(ch){const v=typ(ch)==='v';return info({prompt:'Sound Card',big:ch,bigCls:v?'v':'c',lines:[`≈ ${SND[ch][0]}`,`👄 ${SND[ch][1]}`],audio:v?sy('ㅇ',ch):sy(ch,'ㅏ'),btn:'NEXT',disc:ch})}
+function xHear(set,i,prompt){const a=set[i];return {t:'pick',prompt:prompt||'Listen. Which sound did you hear?',audio:a,say:a,answer:a,options:sh(set),optCls:'s',targets:letters(a),hint:set.length===3?`${xKindHint[i]}  ${a} = ${romOf(a)}`:`${a} = ${romOf(a)}`,expl:`${a} = ${romOf(a)}`}}
+function xKindQ(set,i){const a=set[i];return {t:'pick',prompt:'What kind of sound is this?',big:a,bigCls:'s',audio:a,say:a,answer:xKind[i],options:sh(xKind),optCls:'txt',cols1:1,targets:letters(a),hint:xKindHint[i],expl:`${a} = ${romOf(a)}. ${xKindHint[i]}`}}
+function xKnow(prompt,ans,opt,hint){return {t:'pick',prompt,answer:ans,options:sh(opt),targets:[ans],hint,expl:hint}}
+function xVowelPairs(n){const C=['ㅇ','ㄱ','ㄴ','ㄷ','ㅁ','ㅅ','ㅈ','ㅂ'],P=[['ㅓ','ㅗ'],['ㅡ','ㅜ']],o=[];
+  for(let i=0;i<n;i++){const p=P[i%2],c=pk(C),set=p.map(v=>sy(c,v)),k=Math.random()<.5?0:1;o.push(xHear(set,k,'Listen. Which one did you hear?'))}return o}
+function xSerHear(ser,n){const o=[],vs=sh(xV6);for(let i=0;i<n;i++){const set=xSyl(ser,vs[i%6]);o.push(xHear(set,i%3===0?pk([0,1,2]):[1,2,0][i%3]))}return o}
+function genLab(L){
+  const S=[],k=L.lab;
+  if(k==='vowels'){
+    S.push(info({prompt:'Vowel Mouth Shapes',lines:['Some Korean vowels look and sound close to each other.','Round lips or flat lips? That is the secret.'],big:'ㅓ ㅗ',bigCls:'v',btn:'START'}));
+    xV6.forEach(v=>S.push(xCard(v)));
+    S.push(xKnow('Which vowel needs ROUND lips?','ㅗ',['ㅓ','ㅗ','ㅏ'],'ㅗ: lips round. ㅓ: lips relaxed, not round.'));
+    S.push(xKnow('Which vowel has FLAT, smiling lips?','ㅡ',['ㅡ','ㅜ','ㅗ'],'ㅡ: flat lips. ㅜ: small round lips.'));
+    S.push(xKnow('Which vowel sounds like "ee" in "see"?','ㅣ',['ㅣ','ㅡ','ㅏ'],'ㅣ: a big smile.'));
+    S.push(xKnow('Which vowel sounds like "a" in "father"?','ㅏ',['ㅏ','ㅓ','ㅗ'],'ㅏ: mouth wide open.'));
+    xVowelPairs(10).forEach(x=>S.push(x));
+    return S}
+  if(k==='chal'){
+    S.push(info({prompt:'Sound Lab Challenge',lines:['Listen carefully: soft, breath or tight?','Roman letters are hidden. No timer. No hearts!'],big:'★',btn:'START'}));
+    const all=[];
+    Object.values(xSer).forEach(ser=>{xSerHear(ser,2).forEach(x=>all.push(x));all.push(xKindQ(xSyl(ser,pk(xV6)),pk([0,1,2])))});
+    xVowelPairs(4).forEach(x=>all.push(x));
+    [['사','싸'],['소','쏘'],['시','씨']].forEach(p=>all.push(xHear(p,Math.random()<.5?0:1)));
+    return S.concat(sh(all));}
+  const ser=xSer[k];
+  const nm={kk:'ㄱ · ㅋ · ㄲ',tt:'ㄷ · ㅌ · ㄸ',pp:'ㅂ · ㅍ · ㅃ',jj:'ㅈ · ㅊ · ㅉ'}[k];
+  S.push(info({prompt:'Soft · Breath · Tight',lines:[`${ser[0]} is SOFT: little air.`,`${ser[1]} is BREATH: a big puff of air.`,`${ser[2]} is TIGHT: squeezed throat, no air.`,'English speakers often hear them as the same sound. Your ears can learn the difference!'],big:ser.join(' '),bigCls:'c',btn:'NEXT'}));
+  ser.forEach(c=>S.push(xCard(c)));
+  S.push(airStep([[sy(ser[0],'ㅏ'),sy(ser[1],'ㅏ')],[sy(ser[0],'ㅗ'),sy(ser[1],'ㅗ')],[sy(ser[0],'ㅜ'),sy(ser[1],'ㅜ')]]));
+  S.push(info({prompt:'English helper',lines:k==='kk'?['"sky" has a TIGHT k (like ㄲ).','"kite" has a BREATH K (like ㅋ).']:k==='tt'?['"sty" has a TIGHT t (like ㄸ).','"top" has a BREATH T (like ㅌ).']:k==='pp'?['"spy" has a TIGHT p (like ㅃ).','"pie" has a BREATH P (like ㅍ).']:['"cheese" has a BREATH ch (like ㅊ).','Say it tight and short for ㅉ.'],big:nm,bigCls:'c',btn:'NEXT'}));
+  xSerHear(ser,8).forEach(x=>S.push(x));
+  [0,1,2].forEach(i=>S.push(xKindQ(xSyl(ser,pk(xV6)),i)));
+  if(k==='jj'){[['사','싸'],['소','쏘'],['시','씨'],['수','쑤']].forEach(p=>S.push(xHear(p,Math.random()<.5?0:1)));
+    S.push(xCard('ㅅ'),xCard('ㅆ'))}
+  return S;
+}
+
+/* ---------- Street Reader: real signs, shops, stations and menus ---------- */
+const XSG={
+ dir:{board:'dir',place:'Station and street',words:[['출구','Exit','🚶'],['입구','Entrance','🚪','입꾸'],['화장실','Restroom','🚻'],['주차장','Parking lot','🅿️'],['안내','Information','ℹ️'],['비상구','Emergency exit','🆘'],['엘리베이터','Elevator','🛗'],['계단','Stairs','🪜'],['매표소','Ticket office','🎫'],['버스','Bus','🚌'],['지하철','Subway','🚇'],['공항','Airport','✈️']]},
+ shop:{board:'shop',place:'Shopping street',words:[['약국','Pharmacy','💊','약꾹'],['편의점','Convenience store','🏪'],['카페','Cafe','☕'],['식당','Restaurant','🍽️','식땅'],['은행','Bank','🏦'],['병원','Hospital','🏥'],['시장','Market','🧺'],['서점','Bookstore','📚'],['미용실','Hair salon','💇'],['빵집','Bakery','🥐','빵찝'],['우체국','Post office','📮'],['호텔','Hotel','🏨']]},
+ sub:{board:'sub',place:'Subway map',words:[['서울역','Seoul Station','🚉','서울력'],['홍대입구','Hongdae Station','🎸','홍대입꾸'],['강남','Gangnam','🏙️'],['시청','City Hall','🏛️'],['명동','Myeongdong','🛍️'],['신촌','Sinchon','🎓'],['이태원','Itaewon','🌍'],['잠실','Jamsil','🎡'],['종로','Jongno','🔔','종노'],['동대문','Dongdaemun','👗'],['남산','Namsan','🗼'],['광화문','Gwanghwamun','🏯']]},
+ menu:{board:'menu',place:'Restaurant menu board',words:[['김밥','Gimbap','🍙','김빱'],['비빔밥','Bibimbap','🍚','비빔빱'],['라면','Ramyeon','🍜'],['떡볶이','Tteokbokki','🌶️','떡뽀끼'],['불고기','Bulgogi','🥩'],['냉면','Cold noodles','🍜'],['김치찌개','Kimchi stew','🍲'],['삼겹살','Pork belly','🥓','삼겹쌀'],['치킨','Fried chicken','🍗'],['커피','Coffee','☕'],['만두','Dumplings','🥟'],['주스','Juice','🧃']]}
+};
+Object.values(XSG).forEach(g=>g.words.forEach(w=>{if(!KW[w[0]])KW[w[0]]=[w[1],w[2],w[3]||w[0]]}));
+const xSpoken=w=>(KW[w]&&KW[w][2])||w;
+function xReveal(w,board){const m=KW[w];return {t:'reveal',word:w,meaning:m[0],icon:m[1],spoken:xSpoken(w),board,targets:letters(w)}}
+function xScene(g,w){const pool=g.words.map(x=>x[0]).filter(x=>x!==w),o=sh([w,...sh(pool).slice(0,2)]);
+  return {t:'scene',place:g.place,npc:`Find the sign for "${KW[w][0]}".`,answer:w,options:o,board:g.board,targets:letters(w),hint:`Read each sign slowly: ${o.map(x=>x+' = '+romOf(x)).join(', ')}.`,expl:`${w} (${romOf(w)}) means "${KW[w][0]}".`}}
+function xMean(g,w,listen){const pool=g.words.map(x=>KW[x[0]][0]).filter(x=>x!==KW[w][0]);
+  return {t:'pick',prompt:listen?'Listen and read. What does it mean?':'What does this sign mean?',big:w,bigCls:'s',board:g.board,audio:xSpoken(w),say:xSpoken(w),answer:KW[w][0],options:opts(KW[w][0],pool,3),optCls:'txt',cols1:1,targets:letters(w),hint:`${w} = ${romOf(w)}`,expl:`${w} (${romOf(w)}) = ${KW[w][0]}`}}
+function xRev(g,w){const pool=g.words.map(x=>x[0]).filter(x=>x!==w);
+  return {t:'pick',prompt:`Which word means "${KW[w][0]}"?`,answer:w,options:opts(w,pool,3),optCls:'s',cols1:w.length>3?1:0,say:xSpoken(w),targets:letters(w),hint:`${KW[w][0]} = ${w} (${romOf(w)})`,expl:`${w} (${romOf(w)}) = ${KW[w][0]}`}}
+function genSigns(L){
+  const S=[],k=L.sign;
+  if(k==='chal'){
+    S.push(info({prompt:'Street Reader Challenge',lines:['Signs, shops, stations and menus all mixed up.','No timer. No hearts. Take your time!'],big:'★',btn:'START'}));
+    Object.values(XSG).forEach(g=>{const ws=sh(g.words.map(x=>x[0]));S.push(xScene(g,ws[0]),xMean(g,ws[1],1),xRev(g,ws[2]),xScene(g,ws[3]))});
+    return S}
+  const g=XSG[k],ws=sh(g.words.map(x=>x[0]));
+  const intro={dir:['Signs in stations and buildings use short words.','Read the sign first. Then tap to check.'],shop:['Shop signs tell you what is inside.','Many end with 점, 집, 국 or 원 (store, house, office).'],sub:['Station names are written on every platform.','Some are read a little differently than they are written.'],menu:['A menu board is full of food words.','Some sound different when you say them: 김밥 [김빱].']}[k];
+  S.push(info({prompt:{dir:'Signs You Need',shop:'Shop Signs',sub:'Subway Stations',menu:'Menu Board'}[k],lines:intro,big:ws[0],bigCls:'s',board:g.board,btn:'START'}));
+  ws.slice(0,4).forEach(w=>S.push(xReveal(w,g.board)));
+  ws.slice(4,8).forEach(w=>S.push(xScene(g,w)));
+  ws.slice(0,3).forEach(w=>S.push(xMean(g,w,1)));
+  ws.slice(8,10).forEach(w=>S.push(xRev(g,w)));
+  return S;
+}
+
+/* ---------- Travel Reader: read the words of Seoul and Jeju before you go ---------- */
+const xPure=w=>/^[가-힣]+$/.test(w);
+const xTravelLv=m=>{try{return (m==='jeju'?MODES.realjeju:MODES.real).levels}catch(e){return []}};
+function xTravelWords(m,idx){const lv=xTravelLv(m),o=[];idx.forEach(i=>{const st=lv[i];if(!st)return;st.words.filter(w=>xPure(w.k)).forEach(w=>o.push({k:w.k,m:w.m,st:st.name}))});return o}
+const xTIcon=m=>m==='jeju'?'🌴':'🏙️';
+function xTReveal(w,m){return {t:'reveal',word:w.k,meaning:w.m,icon:xTIcon(m),spoken:w.k,targets:letters(w.k)}}
+function xTMean(w,pool){return {t:'pick',prompt:'Listen and read. What does it mean?',big:w.k,bigCls:'s',audio:w.k,say:w.k,answer:w.m,options:opts(w.m,pool.filter(x=>x!==w.m),3),optCls:'txt',cols1:1,targets:letters(w.k),hint:`${w.k} = ${romOf(w.k)}`,expl:`${w.k} (${romOf(w.k)}) = ${w.m}`}}
+function xTRev(w,pool){return {t:'pick',prompt:`Which word means "${w.m}"?`,answer:w.k,options:opts(w.k,pool.filter(x=>x!==w.k),3),optCls:'s',cols1:w.k.length>3?1:0,say:w.k,targets:letters(w.k),hint:`${w.m} = ${w.k} (${romOf(w.k)})`,expl:`${w.k} (${romOf(w.k)}) = ${w.m}`}}
+function genTravel(L){
+  const S=[];
+  if(L.range==='chal'){
+    const a=xTravelWords('real',[...Array(13).keys()]),b=xTravelWords('jeju',[...Array(8).keys()]);
+    S.push(info({prompt:'Travel Reader Challenge',lines:['Words from Seoul and Jeju, all mixed.','No timer. No hearts!'],big:'★',btn:'START'}));
+    const pa=a.map(x=>x.m),pb=b.map(x=>x.m),ka=a.map(x=>x.k),kb=b.map(x=>x.k);
+    sh(a).slice(0,3).forEach(w=>S.push(xTReveal(w,'real')));sh(b).slice(0,3).forEach(w=>S.push(xTReveal(w,'jeju')));
+    sh(a).slice(0,4).forEach(w=>S.push(xTMean(w,pa)));sh(b).slice(0,4).forEach(w=>S.push(xTMean(w,pb)));
+    sh(a).slice(0,2).forEach(w=>S.push(xTRev(w,a.map(x=>x.k))));sh(b).slice(0,2).forEach(w=>S.push(xTRev(w,b.map(x=>x.k))));
+    return S}
+  const lv=xTravelLv(L.mode),stops=L.range.map(i=>lv[i]).filter(Boolean);
+  S.push(info({prompt:L.mode==='jeju'?'Read before you go: Jeju':'Read before you go: Seoul',lines:stops.map(s=>`${s.name} · ${s.en||s.place||''}`),big:xTIcon(L.mode),btn:'START'}));
+  const pool=xTravelWords(L.mode,L.range),pm=pool.map(x=>x.m),pk2=pool.map(x=>x.k);
+  stops.forEach(st=>{const ws=sh(st.words.filter(w=>xPure(w.k)).map(w=>({k:w.k,m:w.m})));
+    S.push(info({prompt:`${st.name}`,lines:[`Words from this stop.`],big:st.name,bigCls:'s',btn:'NEXT'}));
+    ws.slice(0,2).forEach(w=>S.push(xTReveal(w,L.mode)));ws.slice(2,4).forEach(w=>S.push(xTMean(w,pm)))});
+  sh(pool).slice(0,4).forEach(w=>S.push(xTRev(w,pk2)));
+  return S;
+}
+
+/* ---------- My Name in Hangul ---------- */
+const XNAMES={james:'제임스',john:'존',michael:'마이클',david:'데이비드',daniel:'대니얼',chris:'크리스',mark:'마크',paul:'폴',peter:'피터',tom:'톰',ben:'벤',sam:'샘',max:'맥스',jack:'잭',jake:'제이크',alex:'알렉스',andrew:'앤드루',anthony:'앤서니',kevin:'케빈',brian:'브라이언',eric:'에릭',ryan:'라이언',jason:'제이슨',justin:'저스틴',adam:'애덤',luke:'루크',matt:'맷',nick:'닉',joe:'조',josh:'조시',henry:'헨리',harry:'해리',oliver:'올리버',noah:'노아',ethan:'이든',liam:'리암',lucas:'루카스',leo:'레오',robert:'로버트',william:'윌리엄',steve:'스티브',tim:'팀',george:'조지',charlie:'찰리',mary:'메리',anna:'안나',emma:'엠마',emily:'에밀리',sarah:'세라',sara:'사라',sophia:'소피아',sophie:'소피',olivia:'올리비아',mia:'미아',amy:'에이미',lisa:'리사',laura:'로라',julia:'줄리아',julie:'줄리',jessica:'제시카',jennifer:'제니퍼',jenny:'제니',lucy:'루시',kate:'케이트',katie:'케이티',rachel:'레이철',rebecca:'레베카',hannah:'해나',grace:'그레이스',chloe:'클로이',lily:'릴리',ella:'엘라',alice:'앨리스',maria:'마리아',nina:'니나',tina:'티나',susan:'수전',linda:'린다',karen:'카렌',nancy:'낸시',helen:'헬렌',jane:'제인',anne:'앤',zoe:'조이',maya:'마야',eva:'에바',ashley:'애슐리',megan:'메건',mike:'마이크',dan:'댄',ian:'이언',kim:'킴',lee:'리',smith:'스미스',brown:'브라운',johnson:'존슨',wilson:'윌슨',taylor:'테일러',davis:'데이비스',miller:'밀러',anderson:'앤더슨',thomas:'토머스',moore:'무어'};
+function xRule(name){
+  const V='aeiouy',pat=[['eigh','ㅔㅣ'],['igh','ㅏㅣ'],['yeo','ㅕ'],['eo','ㅓ'],['eu','ㅡ'],['ae','ㅐ'],['oo','ㅜ'],['ee','ㅣ'],['ea','ㅣ'],['ie','ㅣ'],['ai','ㅔㅣ'],['ay','ㅔㅣ'],['ou','ㅏㅜ'],['ow','ㅏㅜ'],['oa','ㅗ'],['au','ㅗ'],['aw','ㅗ'],['oi','ㅗㅣ'],['oy','ㅗㅣ'],['ei','ㅔㅣ'],['ey','ㅣ'],['ya','ㅑ'],['yu','ㅠ'],['yo','ㅛ'],['ye','ㅖ'],['wa','ㅘ'],['wo','ㅝ'],['wi','ㅟ'],['we','ㅞ'],['sh',['ㅅ','sh']],['ch','ㅊ'],['th','ㅅ'],['ph','ㅍ'],['ck','˙ㄱ'],['ng','ㅇ'],['gh','']];
+  const sing={b:'ㅂ',c:'ㅋ',d:'ㄷ',f:'ㅍ',g:'ㄱ',h:'ㅎ',j:'ㅈ',k:'ㅋ',l:'ㄹ',m:'ㅁ',n:'ㄴ',p:'ㅍ',q:'ㅋ',r:'ㄹ',s:'ㅅ',t:'ㅌ',v:'ㅂ',w:'ㅜ',x:['˙ㄱ','ㅅ'],z:'ㅈ'};
+  const out=[];
+  name=name.toLowerCase().replace(/[^a-z]/g,'');
+  name=name.replace(/([aiou])([bcdfghjklmnpqrstvwxz])e$/,(m,a,c)=>({a:'ay',i:'igh',o:'oa',u:'oo'}[a])+c).replace(/e([bcdfghjklmnpqrstvwxz])e$/,'ee$1');
+  const isV=c=>c&&V.includes(c);
+  let i=0,glide=false;
+  while(i<name.length){
+    const rest=name.slice(i);let hit=null;
+    for(const [p,r] of pat){if(rest.startsWith(p)){hit=[p,r];break}}
+    if(hit){i+=hit[0].length;const r=hit[1];if(Array.isArray(r)){out.push(r[0]);glide=true}else if(r){if(r[0]==='˙')out.push(r);else out.push(...r)}continue}
+    const c=rest[0],n=rest[1],n2=rest[2];
+    if(/[aeiou]/.test(c)){
+      const closed=n&&!isV(n)&&(!n2||!isV(n2));
+      let v;
+      if(/^[aeiou]r/.test(rest)&&!isV(n2)){out.push({a:'ㅏ',e:'ㅓ',i:'ㅓ',o:'ㅗ',u:'ㅓ'}[c]);i+=2;glide=false;continue}
+      if(glide){v={a:'ㅑ',e:'ㅖ',i:'ㅣ',o:'ㅛ',u:'ㅠ'}[c]}
+      else v={a:closed?'ㅐ':'ㅏ',e:'ㅔ',i:'ㅣ',o:'ㅗ',u:closed?'ㅓ':'ㅜ'}[c];
+      glide=false;out.push(v);i++;continue}
+    if(c==='y'){out.push('ㅣ');i++;continue}
+    glide=false;
+    if(n===c&&'tpdbgfsckvzjhrx'.includes(c)){i++;continue}
+    if(c==='c'&&'eiy'.includes(n||'')){out.push('ㅅ');i++;continue}
+    const m=sing[c];if(m!==undefined){Array.isArray(m)?out.push(...m):out.push(m)}
+    i++;
+  }
+  /* assemble jamo into syllables */
+  const isVo=x=>/[ㅏ-ㅣ]/.test(x),sl=[];
+  for(let k=0;k<out.length;k++){
+    let c=out[k],pref=false;if(c==='sh')continue;if(c[0]==='˙'){c=c[1];pref=true}
+    if(isVo(c)){sl.push({c:'ㅇ',v:c,j:''});continue}
+    const nx=out[k+1];
+    if(nx&&isVo(nx)){sl.push({c,v:nx,j:''});k++;continue}
+    const prev=sl[sl.length-1];
+    if(prev&&!prev.j&&('ㄴㄹㅁㅇ'.includes(c)||(pref&&prev.v)||((c==='ㄱ'||c==='ㅂ')&&nx==='ㅅ'))){prev.j=c;continue}
+    sl.push({c,v:'ㅡ',j:''});
+  }
+  return sl.map(s=>sy(s.c,s.v,s.j)).join('');
+}
+function xToKo(en){
+  const t=en.trim();if(!t)return '';
+  if(/[ㄱ-ㅣ가-힣]/.test(t))return t.replace(/[^ㄱ-ㅣ가-힣\s]/g,'');
+  return t.split(/\s+/).map(w=>{const k=w.toLowerCase().replace(/[^a-z]/g,'');return XNAMES[k]||xRule(k)}).join(' ');
+}
+function genNameLesson(L){
+  const S=[],syls=[...L.ko].filter(ch=>dc(ch).length>1);
+  S.push(info({prompt:'Write My Name',lines:['Your name is made of syllable blocks.','Listen, then build each block.'],big:L.ko,bigCls:'s',audio:L.ko.replace(/\s/g,''),btn:'START'}));
+  syls.forEach(ch=>{const p=dc(ch),c=p[0],v=p[1],j=p[2]||'';
+    S.push(info({prompt:`Block ${ch}`,lines:[`${ch} = ${p.join(' + ')}`,`It sounds like "${romS(ch)}".`],big:ch,bigCls:'s',audio:ch,btn:'NEXT'}));
+    const o={prompt:`Listen and build ${ch}.`,audio:ch,trayC:opts(c,ALLC,5),trayV:opts(v,ALLV,5)};
+    if(j)o.trayJ=opts(j,JONG.filter(Boolean),5);
+    S.push(build(c,v,j,'listen',o))});
+  S.push(info({prompt:'You wrote your name!',lines:['잘했어요! You can read and write it now.'],big:L.ko,bigCls:'s',btn:'FINISH'}));
+  return S;
+}
+const xEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function nameModal(html){const m=$('#hqmodal');m.innerHTML=`<div class="mbox">${html}</div>`;m.classList.add('on');return m}
+function openName(){
+  const cur=DB.name;
+  nameModal(`<b>MY NAME IN HANGUL</b><p class="nmp">Type your name in English. The game suggests a Hangul spelling.</p><input id="nmin" class="nmin" maxlength="24" placeholder="e.g. Sarah"><button class="btn small" id="nmgo">MAKE MY NAME</button><div id="nmres"></div><button class="btn small navy" id="mclose">CLOSE</button>`);
+  $('#mclose').onclick=()=>$('#hqmodal').classList.remove('on');
+  $('#nmin').value=cur?cur.en:'';
+  const show=ko=>{const r=$('#nmres');if(!ko){r.innerHTML='';return}
+    r.innerHTML=`<div class="nmko">${ko}</div><small class="nmsm">${[...ko].map(c=>romS(c)).join(' · ')}</small><p class="nmp">This is a common spelling. Other spellings exist. You can edit it:</p><input id="nmed" class="nmin" maxlength="12" value="${ko}"><div class="nmbt"><button class="btn small navy" id="nml">♪ LISTEN</button><button class="btn small" id="nmw">WRITE IT ▶</button><button class="btn small" id="nmc">STAMP CARD</button></div>`;
+    const get=()=>{const v=$('#nmed').value.replace(/[^가-힣\s]/g,'').trim();DB.name={en:$('#nmin').value.trim(),ko:v||ko};save();return DB.name.ko};
+    $('#nml').onclick=()=>{loadVoices().then(ok=>{HQ.ko=ok;if(!say(get().replace(/\s/g,'')))lavMsg('Korean voice not available.')})};
+    $('#nmw').onclick=()=>{const k=get();if(![...k].some(c=>dc(c).length>1)){lavMsg('Use complete Hangul blocks.');return}$('#hqmodal').classList.remove('on');startLesson(null,null,[],{id:'NAME',title:'Write my name',name:1,ko:k})};
+    $('#nmc').onclick=()=>nameCard(get());
+  };
+  $('#nmgo').onclick=()=>{const v=xToKo($('#nmin').value);if(!v){lavMsg('Type a name first.');return}show(v)};
+  if(cur)show(cur.ko);
+}
+function nameCard(ko){
+  const en=(DB.name&&DB.name.en)||'',d=new Date(),ds=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+  const chars=[...ko.replace(/\s/g,'')],seal=chars.length<=2?chars:chars.slice(0,4);
+  nameModal(`<div class="hqstamp"><div class="stt">MY HANGUL NAME</div><div class="stseal n${seal.length}">${seal.map(c=>`<i>${c}</i>`).join('')}</div><div class="stko">${ko}</div><div class="strm">${[...ko].filter(c=>dc(c).length>1).map(romS).join(' · ')}</div>${en?`<div class="stsm">${xEsc(en)}</div>`:""}<div class="stsm">${ds}</div></div><div class="nmbt"><button class="btn small navy" id="stsave">SAVE IMAGE</button><button class="btn small navy" id="stl">♪ LISTEN</button><button class="btn small" id="mclose">CLOSE</button></div>`);
+  $('#mclose').onclick=()=>$('#hqmodal').classList.remove('on');
+  $('#stl').onclick=()=>{loadVoices().then(ok=>{HQ.ko=ok;if(!say(ko.replace(/\s/g,'')))lavMsg('Korean voice not available.')})};
+  $('#stsave').onclick=()=>{
+    const W2=720,H2=900,cv=document.createElement('canvas');cv.width=W2;cv.height=H2;const g=cv.getContext('2d');
+    const ff=getComputedStyle($('.hqstamp .stko')).fontFamily;
+    g.fillStyle='#fff3d9';g.fillRect(0,0,W2,H2);g.strokeStyle='#1d3a6a';g.lineWidth=12;g.strokeRect(18,18,W2-36,H2-36);
+    g.fillStyle='#1d3a6a';g.textAlign='center';g.font=`bold 36px ${ff}`;g.fillText('MY HANGUL NAME',W2/2,100);
+    g.fillStyle='#c8302e';const S=300,x0=(W2-S)/2,y0=150;g.fillRect(x0,y0,S,S);g.fillStyle='#fff3d9';g.font=`bold ${seal.length>2?120:170}px ${ff}`;g.textBaseline='middle';
+    if(seal.length<=2)seal.forEach((c,i)=>g.fillText(c,x0+S*(i+.5)/seal.length,y0+S/2+6));
+    else seal.forEach((c,i)=>g.fillText(c,x0+S*((i%2)+.5)/2,y0+S*(Math.floor(i/2)+.5)/2+6));
+    g.fillStyle='#1d3a6a';g.textBaseline='alphabetic';g.font=`bold 120px ${ff}`;g.fillText(ko,W2/2,680);
+    g.font=`bold 40px ${ff}`;g.fillText([...ko].filter(c=>dc(c).length>1).map(romS).join(' · '),W2/2,750);
+    g.font=`28px ${ff}`;g.fillText(`${en}  ${ds}`,W2/2,820);
+    cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-hangul-name.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})};
+}
+
+/* ---------- Practice Room: endless, replayable practice from what you already know ---------- */
+function xKnownJamo(){return {c:ALLC.filter(xSeen),v:ALLV.filter(xSeen)}}
+function xKnownWords(){return Object.keys(W).filter(w=>letters(w).every(xSeen))}
+function xKnownSigns(){const o=[];Object.values(XSG).forEach(g=>g.words.forEach(w=>{if(letters(w[0]).every(xSeen))o.push({g,w:w[0]})}));return o}
+function xSeries(){return Object.values(xSer).filter(s=>s.every(xSeen))}
+function pSound(){const ss=xSeries(),S=[];if(!ss.length)return S;
+  for(let i=0;i<12;i++){const ser=pk(ss),v=pk(xV6.filter(x=>xSeen(x)).length?xV6.filter(x=>xSeen(x)):xV6),set=xSyl(ser,v);S.push(i%4===3?xKindQ(set,pk([0,1,2])):xHear(set,pk([0,1,2])))}return S}
+function pVowel(){if(!['ㅓ','ㅗ','ㅜ','ㅡ'].every(xSeen))return [];return xVowelPairs(12)}
+function pWord(){const ws=sh(xKnownWords());if(ws.length<6)return [];const kj=xKnownJamo(),pool=sylPool(kj.c.length>1?kj.c:CB,kj.v.filter(v=>V6.includes(v))).map(p=>sy(p[0],p[1])),S=[];
+  ws.slice(0,3).forEach(w=>S.push(revealW(w)));ws.slice(3,9).forEach(w=>S.push(wordR(w)));ws.slice(9,12).forEach(w=>S.push(wordB(w,pool)));return S}
+function pSign(){const a=sh(xKnownSigns());if(a.length<5)return [];const S=[];
+  a.slice(0,4).forEach(x=>S.push(xReveal(x.w,x.g.board)));a.slice(4,8).forEach(x=>S.push(xScene(x.g,x.w)));a.slice(0,4).forEach(x=>S.push(xMean(x.g,x.w,1)));return S}
+function pBuild(){const kj=xKnownJamo(),C=kj.c.filter(c=>c!=='ㅇ'),V=kj.v.filter(v=>V6.includes(v)||['ㅑ','ㅕ','ㅛ','ㅠ'].includes(v));if(C.length<3||V.length<3)return [];
+  const S=[];for(let i=0;i<12;i++){const c=pk(C),v=pk(V),m=i%4;
+    if(m===0)S.push(build(c,v,'','listen',{prompt:'Listen and build the syllable.',audio:sy(c,v),trayC:opts(c,C,5),trayV:opts(v,V,5)}));
+    else if(m===1)S.push(build(c,v,'','missV',{prompt:`Build ${sy(c,v)}.`,trayV:opts(v,V,3)}));
+    else if(m===2)S.push(build(c,v,'','missC',{prompt:`Build ${sy(c,v)}.`,trayC:opts(c,C,3)}));
+    else S.push(build(c,v,'','full',{prompt:`Build ${sy(c,v)}.`,trayC:opts(c,C,6),trayV:opts(v,V,6)}))}
+  return S}
+function pTravel(){const a=xTravelWords('real',[...Array(13).keys()]),b=xTravelWords('jeju',[...Array(8).keys()]);if(!a.length&&!b.length)return [];
+  const all=a.concat(b),pm=all.map(x=>x.m),pkk=all.map(x=>x.k),S=[],w=sh(all);
+  w.slice(0,3).forEach(x=>S.push(xTReveal(x,b.includes(x)?'jeju':'real')));w.slice(3,9).forEach(x=>S.push(xTMean(x,pm)));w.slice(9,13).forEach(x=>S.push(xTRev(x,pkk)));return S}
+const XPRAC={
+ sound:{t:'Sound Match',d:'Soft, breath or tight? Train your ears.',g:pSound,need:'Learn ㄲ ㄸ ㅃ ㅆ ㅉ (Double Trouble) first.'},
+ vowel:{t:'Vowel Shapes',d:'ㅓ vs ㅗ and ㅡ vs ㅜ.',g:pVowel,need:'Learn ㅓ ㅗ ㅜ ㅡ first.'},
+ word:{t:'Word Reader',d:'Read real words you can already decode.',g:pWord,need:'Learn a few more letters first.'},
+ sign:{t:'Sign Reader',d:'Signs, shops, stations and menus.',g:pSign,need:'Learn more letters and bottom blocks first.'},
+ build:{t:'Syllable Builder',d:'Build blocks from letters.',g:pBuild,need:'Learn a few more letters first.'},
+ travel:{t:'Travel Words',d:'Seoul and Jeju words, read in Hangul.',g:pTravel,need:'Travel data is not ready.'}
+};
+function genPractice(L){
+  if(L.prac==='mix'){const S=[];
+    [pSound,pVowel,pWord,pSign,pBuild,pTravel].forEach(f=>{const a=f();if(a.length)S.push(...sh(a).slice(0,4))});return sh(S).slice(0,20)}
+  return XPRAC[L.prac].g();
+}
+function openPractice(){
+  const m=$('#hqmodal');m.innerHTML=`<div class="mbox"><b>PRACTICE ROOM</b><div class="ml"></div><button class="btn small navy" id="mclose">CLOSE</button></div>`;
+  const list=m.querySelector('.ml'),add=(key,title,desc,n)=>{const ok=n>0,b=document.createElement('button');b.className='ml1'+(ok?'':' lock');
+    b.innerHTML=`<span>♪</span><em>${title}<small class="pd">${ok?desc:XPRAC[key]?XPRAC[key].need:'Learn more letters first.'}</small></em><i>${ok?'▶':'LOCK'}</i>`;
+    b.onclick=()=>{if(!ok){lavMsg('Not unlocked yet.');return}m.classList.remove('on');startLesson(null,null,[],{id:'PRACTICE',title,prac:key})};list.appendChild(b)};
+  Object.keys(XPRAC).forEach(k=>add(k,XPRAC[k].t,XPRAC[k].d,XPRAC[k].g().length));
+  add('mix','Mixed Marathon','20 mixed questions from everything above.',['sound','vowel','word','sign','build','travel'].reduce((a,k)=>a+XPRAC[k].g().length,0));
+  $('#mclose').onclick=()=>m.classList.remove('on');m.classList.add('on');
+}
+window.__hqTravel=(mode,i)=>{CS=STG;startLesson(null,null,[],{id:'TRAVEL',title:'Read before you go',prac:null,travel:1,mode,range:[i]})};
+
 /* ---------- lesson end ---------- */
 function stars(acc){return acc>=.95?3:acc>=.8?2:1}
 function finishLesson(){
@@ -873,13 +1183,18 @@ function finishLesson(){
       addBtn('TRY AGAIN ▶',()=>startLesson(LP.si,LP.li));addBtn('REVIEW WEAK LETTERS',()=>go('hqbook',buildBook),'navy');addBtn('ROADMAP',()=>go('hq',buildHQ),'navy');lavSet('',false);msg('Practice a little more. 괜찮아요!');return}
     DB.s[L.id]={done:1,stars:stars(w),master:{pct:Math.round(w*100),at:Date.now()}};save();
     body().innerHTML=`<div class="hqres"><b>YOU COMPLETED HANGUL QUEST!</b><div class="hqbig s">${Math.round(w*100)}%</div><p>Letters discovered: ${Object.keys(DB.l).filter(k=>DB.l[k].seen).length}</p>${rows.join('')}${heard}<p>This course trains reading. It does not test your speaking or pronunciation.</p><div class="rbs"></div></div>`;
-    addBtn('REVIEW WEAK LETTERS',()=>go('hqbook',buildBook),'navy');addBtn('TRY KOREAN QUEST ▶',()=>startPath('beginner'));addBtn('ROADMAP',()=>go('hq',buildHQ),'navy');lavSet('shine');msg('You can read Hangul now! 정말 잘했어요!');return}
+    addBtn('BONUS: STREET READER ▶',()=>startLesson(CS.findIndex(x=>x.id==='0-R'),0));addBtn('REVIEW WEAK LETTERS',()=>go('hqbook',buildBook),'navy');addBtn('TRY KOREAN QUEST ▶',()=>startPath('beginner'));addBtn('ROADMAP',()=>go('hq',buildHQ),'navy');lavSet('shine');msg('You can read Hangul now! 정말 잘했어요!');return}
   if(L.min&&acc<L.min&&!LP.review){
     body().innerHTML=`<div class="hqres"><b>ALMOST THERE!</b><div class="hqbig s">${LP.right}/${sc}</div><p>You need ${Math.round(L.min*100)}% on the first try.<br>Let's practice the tricky ones.</p><div class="rbs"></div></div>`;
     const fo=[...LP.wrongT].map(x=>x);
     addBtn('PRACTICE AGAIN ▶',()=>startLesson(LP.si,LP.li,fo));addBtn('ROADMAP',()=>go('hq',buildHQ),'navy');lavSet('',false);msg("You've got this! 괜찮아요!");return}
   if(LP.review){
-    body().innerHTML=`<div class="hqres"><b>REVIEW DONE!</b><div class="hqbig s">${LP.right}/${sc}</div><div class="rbs"></div></div>`;
+    if(L.prac){DB.pc=(DB.pc||0)+1;save()}
+    body().innerHTML=`<div class="hqres"><b>${L.name?'NAME WRITTEN!':L.id==='TRAVEL'?'READY TO GO!':L.prac?'PRACTICE DONE!':'REVIEW DONE!'}</b><div class="hqbig s">${L.name?L.ko:LP.right+'/'+sc}</div>${L.prac?`<p>Practice rounds finished: ${DB.pc}</p>`:''}<div class="rbs"></div></div>`;
+    if(L.name)addBtn('SEE MY NAME CARD ▶',()=>go('hq',()=>{buildHQ();nameCard(L.ko)}));
+    if(L.id==='TRAVEL')addBtn('BACK TO TRAVEL ▶',()=>go('map',()=>buildMap()));
+    if(L.prac)addBtn('ONE MORE ROUND ▶',()=>startLesson(null,null,[],L));
+    if(L.prac)addBtn('PRACTICE ROOM',()=>go('hq',()=>{buildHQ();openPractice()}),'navy');
     addBtn('MY HANGUL BOOK',()=>go('hqbook',buildBook));addBtn('ROADMAP',()=>go('hq',buildHQ),'navy');lavSet('shine');return}
   const s=L.tut?1:stars(acc),prev=DB.s[L.id]&&DB.s[L.id].stars||0;
   DB.s[L.id]={done:1,stars:Math.max(prev,s)};save();
@@ -907,6 +1222,7 @@ function buildHQ(){
   const E=CS===ES;M.classList.toggle('el',E);const hh=$('#s-hq .hqhead');hh.querySelector('h1').textContent=E?'ELEMENTARY':'HANGUL QUEST';hh.querySelector('.h2').textContent=E?'초급 · A1–A2 · build sentences':'한글 퀘스트 · learn to read Korean';$('#hqbookbtn').style.display=E?'none':'';
   if(E){$('#hqsum').textContent=`${ES.reduce((a,s)=>a+s.L.filter(l=>lessonDone(l.id)).length,0)} / ${ES.reduce((a,s)=>a+s.L.length,0)} lessons`;return}
   const nd=dueJamo().length,rb=document.createElement('button');rb.className='hqst';rb.innerHTML='<div class="si">↻</div><div class="sx"><b>DAILY REVIEW</b><em>'+(nd?nd+' LETTERS DUE':'ALL CAUGHT UP')+'</em><small>Weak letters first, then everything you learned</small></div><div class="ar">▶</div>';rb.onclick=startReview;M.appendChild(rb);
+  [['🎧','PRACTICE ROOM','Endless sounds, words, signs and travel words',openPractice],['名','MY NAME CARD',DB.name?`Your name: ${DB.name.ko}`:'Write your name in Hangul and make a stamp card',openName]].forEach(([ic,t,d,fn])=>{const b=document.createElement('button');b.className='hqst';b.innerHTML=`<div class="si">${ic}</div><div class="sx"><b>${t}</b><small>${d}</small></div><div class="ar">▶</div>`;b.onclick=fn;M.appendChild(b)});
   $('#hqsum').textContent=`${basicCount()} / 24 basic letters`;
 }
 const lavMsg=t=>{const e=$('#hqtoast');e.textContent=t;e.classList.add('on');clearTimeout(lavMsg.t);lavMsg.t=setTimeout(()=>e.classList.remove('on'),1800)};
@@ -927,7 +1243,7 @@ function detail(ch){
   const st=lstate(ch),o=DB.l[ch]||{right:0,wrong:0},n=o.right+o.wrong,d=$('#bkdet');
   if(st==='LOCKED'){d.innerHTML=`<b>LOCKED</b><p>Learn this letter in HANGUL QUEST to unlock it.</p>`;d.classList.add('on');return}
   const ex=typ(ch)==='c'?sy(ch,'ㅏ'):sy('ㅇ',ch);
-  d.innerHTML=`<div class="dg t-${typ(ch)}">${ch}</div><div class="dx"><b>${CNAME[ch]||ch}</b><span>${typ(ch)==='c'?(RCD[ch]||RC[ch]):RV[ch]} · ${ex}</span><span>${st} · ${n?Math.round(o.right/n*100)+'% correct':'no quiz yet'}</span><span>${dueLabel(ch)}</span>${confOf(ch).map(c=>'<span>Often mixed up: '+(c[0]==='sound'?'(sound) ':'(shape) ')+c[1]+' / '+c[2]+'</span>').join('')}<div class="rbs2"><button class="btn small navy" id="bkl">♪ LISTEN</button><button class="btn small" id="bkr">REVIEW</button></div></div>`;
+  d.innerHTML=`<div class="dg t-${typ(ch)}">${ch}</div><div class="dx"><b>${CNAME[ch]||ch}</b><span>${typ(ch)==='c'?(RCD[ch]||RC[ch]):RV[ch]} · ${ex}</span>${SND[ch]?`<span>≈ ${SND[ch][0]}</span><span>👄 ${SND[ch][1]}</span>`:''}<span>${st} · ${n?Math.round(o.right/n*100)+'% correct':'no quiz yet'}</span><span>${dueLabel(ch)}</span>${confOf(ch).map(c=>'<span>Often mixed up: '+(c[0]==='sound'?'(sound) ':'(shape) ')+c[1]+' / '+c[2]+'</span>').join('')}<div class="rbs2"><button class="btn small navy" id="bkl">♪ LISTEN</button><button class="btn small" id="bkr">REVIEW</button></div></div>`;
   d.classList.add('on');$('#bkl').onclick=()=>{if(!canHear()){lavMsg('Korean voice not available.');return}say(ex)};
   $('#bkr').onclick=()=>{const kc=ALLC.filter(c=>DB.l[c]&&DB.l[c].seen),kv=ALLV.filter(v=>DB.l[v]&&DB.l[v].seen);
     startLesson(null,null,[ch],{id:'REVIEW',title:'Review '+ch,chal:8,cover:[ch],kc:kc.length>1?kc:CB,kv:kv.length>2?kv:V6})}

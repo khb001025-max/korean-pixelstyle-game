@@ -67,13 +67,15 @@ S.intro=function(li){
       <div class="in-ko">${esc(st.ko)}</div><div class="in-rom">${esc(inf.rom)}</div>
       <p class="in-sit">${esc(inf.sit)}</p>
       <div class="bz-goal"><b>YOUR MISSION</b><span>${esc(st.mission)}</span></div>
-      <button class="btn" data-si="go">START ▶</button></div>`;
+      <button class="btn" data-si="go">START ▶</button>
+      <button class="btn small navy" data-si="read" style="margin-top:8px">📖 READ THE WORDS FIRST</button></div>`;
     S._introLi=li;
   });
 };
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-si]');if(!b)return;
   if(b.dataset.si==='go'){stopAnim();startTalk(S._introLi)}
+  else if(b.dataset.si==='read'){stopAnim();if(window.__hqTravel)window.__hqTravel(curMode==='realjeju'?'jeju':'real',S._introLi)}
   else if(b.dataset.si==='exit'){stopAnim();go('map',buildMap)}
 });
 })();
