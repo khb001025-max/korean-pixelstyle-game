@@ -41,3 +41,12 @@
 .jt-bill{border:0;background:#fff3d9;box-shadow:0 0 0 3px #0b1e4a;padding:6px 8px;cursor:pointer}
 .jt-bill:active{transform:translateY(2px)}
 .jt-paid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:40px;margin:4px 0}
+.jt-bill.up .bzic,.pk-o.up .bzic{transform:rotate(-90deg)}
+.bm-foot{flex-wrap:wrap;gap:8px!important}
+.jcu-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.jcu-c{border:0;background:#e8e2cf;box-shadow:0 0 0 2px #0b1e4a;padding:4px;min-height:42px;cursor:pointer}
+.jcu-c.on{background:#fff3d9}.jcu-c.done{background:#e3f5d8;box-shadow:0 0 0 2px #3a9a5a}.jcu-c.sel{outline:3px solid #ff7a00}
+.jcu-det{display:flex;gap:10px;text-align:left;align-items:flex-start}
+.jcu-det p{font-size:11px;line-height:1.45;margin:4px 0}.jcu-det em{display:block;font-style:normal;font-size:10px;color:#6b7690}
+.jcu-ko{font-family:var(--f-hg);font-size:20px}.jcu-det a{font-size:10px;color:#1b4fa8}
+.jq-fb{min-height:16px;font-size:11px;font-weight:800}

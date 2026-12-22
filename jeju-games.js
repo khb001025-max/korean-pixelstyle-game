@@ -70,6 +70,7 @@ S.jejuItems={
  jeju_waterfall_photo:X('천지연 폴라로이드','Cheonjiyeon Polaroid','camera','Cheonjiyeon Falls','You framed three perfect photos of the waterfall.',['폭포도 같이 나오게 찍어 주세요.','pokpodo gachi naoge jjigeo juseyo.','Please take it so the waterfall is in it too.'],{bg:'assets/bg-jeju.webp'}),
  jeju_basalt:X('현무암 모형','Basalt Model','j_basalt','Jungmun Columnar Cliffs','You learned how lava turned into stone columns.',['이 바위는 어떻게 만들어졌어요?','i bawineun eotteoke mandeureojyeosseoyo?','How was this rock made?']),
  jeju_haenyeo_float:X('해녀 테왁','Haenyeo Float (Tewak)','j_float','Hyeopjae Beach','You helped a haenyeo sort today\'s catch.',['제가 도와 드릴까요?','jega dowa deurilkkayo?','Shall I help you?']),
+ jeju_guest_key:X('게스트하우스 열쇠','Guesthouse Key','house','Guesthouse (bonus)','You checked in and asked the staff for help.',['와이파이 비밀번호가 뭐예요?','waipai bimilbeonhoga mwoyeyo?','What is the Wi-Fi password?']),
  jeju_ddakji_king:old.jeju_ddakji_king};
 }
 const SOUV_N=Object.keys(S.jejuItems).length;
@@ -222,6 +223,25 @@ function drawPay(){
   const bills=BILLS.filter(b=>pay[b.v]>0);
   el.innerHTML=bills.length?bills.map(b=>`<button class="pk-chip" data-g="prm" data-v="${b.v}">${ic(b.icon,30)}<b>×${pay[b.v]}</b></button>`).join(''):'<em>tap bills to pay</em>';
 }
+/* route: hear driving directions in Korean, tap the arrows in order */
+const ARR=[{id:'l',icon:'arrowout'},{id:'s',icon:'arrowin',up:1},{id:'r',icon:'arrowin'}];
+let rt=[];
+function drawRt(m){const s=$('#rt-st'),el=$('#rt-in');if(!s||!el)return;
+  s.innerHTML=`ROUTE <b>${rt.length}</b> / ${m.seq.length}`;
+  el.innerHTML=rt.length?rt.map(id=>{const a=ARR.find(x=>x.id===id);return `<span class="jt-bill${a.up?' up':''}">${ic(a.icon,30)}</span>`}).join(''):'<em>tap the arrows in order</em>'}
+K.route={
+ html(m){rt=[];return `<div class="jt-bills">${ARR.map(a=>`<button class="jt-bill${a.up?' up':''}" data-g="radd" data-id="${a.id}" aria-label="arrow">${ic(a.icon,52)}</button>`).join('')}</div>
+   <div class="pk-bud" id="rt-st"></div><div class="jt-paid" id="rt-in"></div><div class="bi-btns"><button class="btn small navy" data-g="rclear">CLEAR</button></div>`},
+ mount(m){drawRt(m)},
+ click(g,b,api,m){
+  if(api.locked())return;
+  if(g==='radd'){rt.push(b.dataset.id);const i=rt.length-1;drawRt(m);
+   if(rt[i]!==m.seq[i]){api.miss(null,'Not that way. Listen again!');rt=[];setTimeout(()=>drawRt(m),500);return}
+   if(rt.length===m.seq.length)api.ok('Good driving! '+m.tr,m.sayOk)}
+  else if(g==='rclear'){rt=[];drawRt(m)}
+ },
+ hint(m,on,api){api.fb(on?m.hint:'',true)}
+};
 /* order: tap the steps in the right order */
 let ord=[];
 K.order={
@@ -248,6 +268,10 @@ D[0]={title:'RENTAL CAR CHECK-IN',npc:'driver',props:['j_car'],cfg:{shelfLabel:'
    options:[O('today','오늘','oneul','today','j_clock'),O('tom','내일','naeil','tomorrow','j_clock'),O('more','모레','more','the day after tomorrow','j_clock')]},
   {en:'Where do you return it? Your booking says the airport.',ko:'제주공항에서 반납할게요.',rom:'jejugonghangeseo bannapalgeyo.',tr:'I will return it at Jeju Airport.',ok:'air',add:{icon:'j_plane'},
    options:[O('air','제주공항','jejugonghang','Jeju Airport','j_plane'),O('mkt','동문시장','dongmun sijang','Dongmun Market','j_shop'),O('mt','성산일출봉','seongsan ilchulbong','Seongsan Ilchulbong','j_mount')]}
+  ,{koPrompt:true,en:'Listen to the navigation and pick the arrow.',ko:'우회전하세요.',rom:'uhoejeonhaseyo.',tr:'Turn right.',ok:'r',hint:'Hint: 우 = right, 좌 = left, 직진 = straight.',
+   options:[O('l','좌회전','jwahoejeon','turn left','arrowout'),O('r','우회전','uhoejeon','turn right','arrowin'),O('s','직진','jikjin','go straight','arrowin',{cls:'up'})]},
+  {kind:'route',koPrompt:true,en:'Listen to the navigation and tap the arrows in order.',ko:'직진하세요. 그다음에 우회전하세요.',rom:'jikjinhaseyo. geudaeume uhoejeonhaseyo.',tr:'Go straight. Then turn right.',seq:['s','r'],sayOk:'잘했어요',hint:'Hint: 직진 = straight, 우회전 = turn right.'},
+  {kind:'route',koPrompt:true,en:'Listen to the navigation and tap the arrows in order.',ko:'좌회전하세요. 직진하세요. 그다음에 우회전하세요.',rom:'jwahoejeonhaseyo. jikjinhaseyo. geudaeume uhoejeonhaseyo.',tr:'Turn left. Go straight. Then turn right.',seq:['l','s','r'],sayOk:'안전 운전하세요',hint:'Hint: 좌 = left, 직진 = straight, 우 = right.'}
  ],final:{icons:['j_car','j_key'],msg:'Check-in complete! Here are your keys.',reward:'jeju_car_key',word:'안전 운전하세요',tip:'Tip: In Korea, drivers sit on the left and drive on the right side of the road.'}}};
 D[1]={title:'TANGERINE SHOPPING',npc:'vendor',props:['j_tang','j_halla'],cfg:{shelfLabel:'',missions:[
   {kind:'cart',koPrompt:true,en:'Listen to the customer and fill the basket. Budget: 15,000 won.',ko:'감귤 한 봉지랑 감귤주스 한 잔 주세요.',rom:'gamgyul han bongjirang gamgyuljuseu han jan juseyo.',tr:'One bag of tangerines and one tangerine juice, please.',sayOk:'감사합니다',rule:{exact:{tang:1,juice:1},msg:'Buy exactly one bag of tangerines and one juice, nothing else.'},hint:'Hint: tangerine bag 5,000 + juice 4,000 = 9,000 won.'},
@@ -265,6 +289,12 @@ D[2]={title:'CATCH THE SUNRISE',npc:'clerk',props:['sun','j_canola'],cfg:{shelfL
    options:[O('warm','따뜻한 옷','ttatteutan ot','warm clothes','j_jacket'),O('swim','수영복','suyeongbok','swimsuit','j_swim'),O('sand','샌들','saendeul','sandals','j_sandal')]},
   {en:'Find the sign that points to the summit.',ko:'정상으로 가는 길이에요.',rom:'jeongsangeuro ganeun giriyeyo.',tr:'This is the way to the summit.',ok:'top',add:{icon:'j_mount'},
    options:[Object.assign(SOLO('park','주차장','juchajang'),{icon:'j_sign',sub:'parking lot'}),Object.assign(SOLO('top','정상','jeongsang'),{icon:'j_sign',sub:'summit'}),Object.assign(SOLO('shop','매표소','maepyoso'),{icon:'j_sign',sub:'ticket office'})]}
+  ,{koPrompt:true,en:'Listen to the clerk and pick what to wear.',ko:'바람이 많이 불어요. 바람막이를 입으세요.',rom:'barami mani bureoyo. baramagireul ibeuseyo.',tr:'It is very windy. Wear a windbreaker.',ok:'jk',add:{icon:'j_jacket'},hint:'Hint: 바람 = wind, 바람막이 = windbreaker.',
+   options:[O('sw','수영복','suyeongbok','swimsuit','j_swim'),O('jk','바람막이','baramagi','windbreaker','j_jacket'),O('sd','샌들','saendeul','sandals','j_sandal')]},
+  {koPrompt:true,en:'Listen to the clerk and pick what to wear.',ko:'해가 쨍쨍해요. 모자를 쓰세요.',rom:'haega jjaengjjaenghaeyo. mojareul sseuseyo.',tr:'The sun is bright. Wear a hat.',ok:'hat',add:{icon:'hat'},hint:'Hint: 해 = sun, 모자 = hat.',
+   options:[O('um','우산','usan','umbrella','j_umbrella'),O('hat','모자','moja','hat','hat'),O('jk','바람막이','baramagi','windbreaker','j_jacket')]},
+  {en:'Which word means "wind"?',ko:'바람이 불어요.',rom:'barami bureoyo.',tr:'The wind is blowing.',ok:'wind',
+   options:[SOLO('rain','비','bi'),SOLO('sun','해','hae'),SOLO('wind','바람','baram')]}
  ],final:{icons:['sun','j_canola'],msg:'You reached the summit in time for the sunrise!',reward:'jeju_canola',word:'일출이 예뻐요',tip:'Tip: Check the sunrise time before you go. It changes through the year.'}}};
 {const P=[['j_ferry','선착장','seonchakjang','ferry terminal'],['j_bike','자전거 대여점','jajeongeo daeyeojeom','bike rental shop'],['j_icecream','땅콩 아이스크림 가게','ttangkong aiseukeurim gage','peanut ice cream shop'],['j_lighthouse','등대','deungdae','lighthouse'],['j_beach','해변','haebyeon','beach']];
  const opt=(i)=>O('p'+i,P[i][1],P[i][2],P[i][3],P[i][0]);
@@ -273,6 +303,10 @@ D[2]={title:'CATCH THE SUNRISE',npc:'clerk',props:['sun','j_canola'],cfg:{shelfL
   {en:'Step 2. Next, eat some peanut ice cream.',ko:'그다음에 땅콩 아이스크림을 먹어요.',rom:'geudaeume ttangkong aiseukeurimeul meogeoyo.',tr:'Then, eat peanut ice cream.',ok:'p2',add:{icon:'j_icecream'},options:[opt(2),opt(3),opt(0),opt(4)]},
   {en:'Step 3. Then, visit the lighthouse.',ko:'그다음에 등대를 구경해요.',rom:'geudaeume deungdaereul gugyeonghaeyo.',tr:'Then, look around the lighthouse.',ok:'p3',add:{icon:'j_lighthouse'},options:[opt(3),opt(4),opt(1),opt(2)]},
   {en:'Step 4. Finally, return the bicycle.',ko:'마지막으로 자전거를 반납하세요.',rom:'majimageuro jajeongeoreul bannapaseyo.',tr:'Finally, return the bicycle.',ok:'p1',add:{icon:'j_bike'},options:[opt(1),opt(0),opt(2),opt(4)]}
+  ,{koPrompt:true,en:'Listen to the weather report and pick what to bring.',ko:'비가 와요. 우산을 챙기세요.',rom:'biga wayo. usaneul chaenggiseyo.',tr:'It is raining. Take an umbrella.',ok:'um',add:{icon:'j_umbrella'},hint:'Hint: 비 = rain, 우산 = umbrella.',
+   options:[O('hat','모자','moja','hat','hat'),O('um','우산','usan','umbrella','j_umbrella'),O('sw','수영복','suyeongbok','swimsuit','j_swim')]},
+  {en:'Which word means "rain"?',ko:'비가 와요.',rom:'biga wayo.',tr:'It is raining.',ok:'rain',
+   options:[SOLO('wind','바람','baram'),SOLO('rain','비','bi'),SOLO('sun','해','hae')]}
  ],final:{icons:['j_bike','j_icecream'],msg:'Route complete! What a great island trip.',reward:'jeju_peanut_icecream',word:'수고했어요',tip:'Tip: Check the last boat time before you ride around the island.'}}}}
 D[4]={title:'BUILD A JEJU HOUSE',npc:'harubang',props:['house','j_wall'],cfg:{shelfLabel:'YOUR HOUSE',missions:[
   {koPrompt:true,en:'Listen and pick the part of the house.',ko:'집 둘레에 돌을 쌓아요.',rom:'jip dulle-e doreul ssaayo.',tr:'Pile stones around the house.',ok:'wall',add:{icon:'j_wall'},options:[O('wall','돌담','doldam','stone wall','j_wall'),O('door','출입문','churimmun','entrance door','j_door'),O('pillar','나무 기둥','namu gidung','wooden pillar','j_pillar')]},
@@ -432,10 +466,12 @@ J.renderMap=function(){
    <div class="bm-sub">ISLAND STORIES<small>Meet the locals, discover island traditions, and learn the Korean spoken beyond the big city.</small></div>
    <div class="bm-prog"><span>Travel Progress: <b>${cleared}/${n}</b></span><span>★ ${stars}/${n*3}</span><span class="bm-title">SOUVENIRS ${Object.keys(S.jejuInv()).length}/${SOUV_N} · WORDS ${gotN()}/30</span></div>
    <div id="bm-scroll"><div id="bm-trail" style="height:${H}px"><svg viewBox="0 0 390 ${H}" width="390" height="${H}" aria-hidden="true"><path d="${path}" fill="none" stroke="#0b1e4a" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#fff3d9" stroke-width="5" stroke-dasharray="10 8" stroke-linejoin="round"/></svg>${nodes}${av}</div></div>
-   <div class="bm-foot"><button class="btn small navy" data-act="review">REVIEW</button><button class="btn small navy" data-jm="quest">JEJU LANGUAGE</button></div>`;
+   <div class="bm-foot"><button class="btn small navy" data-act="review">REVIEW</button><button class="btn small navy" data-jm="quest">JEJU LANGUAGE</button><button class="btn small navy" data-jm="guest">GUESTHOUSE</button><button class="btn small navy" data-jm="culture">CULTURE DEX</button></div>`;
   host.onclick=e=>{
     const b=e.target.closest('[data-jm]');if(!b)return;const a=b.dataset.jm;
     if(a==='quest')J.quest();
+    else if(a==='culture')J.culture();
+    else if(a==='guest'){if(cleared<2){B.toast&&B.toast('Clear 2 stops to unlock the guesthouse.');return}J.guest()}
     else if(a==='souv'){go('bag',buildBag);setTimeout(()=>{const s=document.querySelector('.slot[data-slot=jeju]');s&&s.click()},1800)}
     else if(a==='node'){const i=+b.dataset.i;if(i>unlocked){B.toast&&B.toast('Complete the previous stop first.');return}SEOUL.intro?SEOUL.intro(i):startTalk(i)}
   };
@@ -467,6 +503,69 @@ J.renderSeoulMap=function(){
     if(i>unlocked){B.toast&&B.toast('Complete the previous stop first.');return}SEOUL.intro?SEOUL.intro(i):startTalk(i)};
   const sc=$('#bm-scroll');sc.scrollTop=Math.max(0,lp.y-260);setTimeout(()=>{sc.scrollTop=Math.max(0,lp.y-260)},80);return true;
 };
+/* ---------- BONUS: guesthouse check-in (real-life conversation) ---------- */
+const GH={title:'GUESTHOUSE CHECK-IN',npc:'clerk',props:['house','j_key'],cfg:{shelfLabel:'CHECK-IN',jeju:true,missions:[
+  {koPrompt:true,en:'Listen to the staff and pick the matching picture.',ko:'여권을 보여 주세요.',rom:'yeogwoneul boyeo juseyo.',tr:'Please show your passport.',ok:'pp',add:{icon:'passport'},hint:'Hint: 여권 = passport.',
+   options:[O('tc','교통카드','gyotongkadeu','transport card','tcard'),O('pp','여권','yeogwon','passport','passport'),O('at','비행기 표','bihaenggi pyo','plane ticket','airticket')]},
+  {koPrompt:true,en:'Listen to the staff and pick the matching picture.',ko:'열쇠를 받으세요.',rom:'yeolsoereul badeuseyo.',tr:'Please take the key.',ok:'ky',add:{icon:'j_key'},hint:'Hint: 열쇠 = key.',
+   options:[O('bg','가방','gabang','bag','bag'),O('ky','열쇠','yeolsoe','key','j_key'),O('bk','책','chaek','book','book')]},
+  {en:'Ask the staff for the Wi-Fi password.',ko:'와이파이 비밀번호가 뭐예요?',rom:'waipai bimilbeonhoga mwoyeyo?',tr:'What is the Wi-Fi password?',ok:'wf',add:{icon:'sky'},
+   options:[SOLO('wc','화장실이 어디예요?','hwajangsiri eodiyeyo?'),SOLO('wf','와이파이 비밀번호가 뭐예요?','waipai bimilbeonhoga mwoyeyo?'),SOLO('pr','이거 얼마예요?','igeo eolmayeyo?')]},
+  {en:'Ask what time breakfast is.',ko:'아침은 몇 시예요?',rom:'achimeun myeot siyeyo?',tr:'What time is breakfast?',ok:'bf',add:{icon:'tea'},
+   options:[SOLO('dn','저녁은 뭐예요?','jeonyeogeun mwoyeyo?'),SOLO('co','체크아웃은 어디예요?','chekeuauseun eodiyeyo?'),SOLO('bf','아침은 몇 시예요?','achimeun myeot siyeyo?')]},
+  {en:'Say that you want to stay two nights.',ko:'이틀 묵고 싶어요.',rom:'iteul mukgo sipeoyo.',tr:'I want to stay two nights.',ok:'t2',add:{icon:'j_cal'},
+   options:[SOLO('t1','하루 묵고 싶어요.','haru mukgo sipeoyo.'),SOLO('t3','사흘 묵고 싶어요.','saheul mukgo sipeoyo.'),SOLO('t2','이틀 묵고 싶어요.','iteul mukgo sipeoyo.')]}
+ ],final:{icons:['house','j_key'],msg:'Check-in complete! Enjoy your stay.',reward:'jeju_guest_key',word:'편히 쉬세요',tip:'Tip: Ask the staff the day before about the check-out time.',btn:'BACK TO MAP ▶'}}};
+J.guest=function(){
+  const stage={id:'jeju_guest',seoul:true,nameKo:'게스트하우스',bg:{img:'assets/bg-jeju-seongeup.webp',pos:'center',tint:'rgba(0,0,0,0)'},npcImg:'assets/npc-clerk.png?v=4',props:GH.props,miniGameType:'seoulSeq',miniGameTitle:GH.title,miniGameConfig:GH.cfg};
+  B.miniOnly(stage,()=>go('map',buildMap));
+};
+
+/* ---------- JEJU CULTURE DEX (stories + quiz) ---------- */
+const KC='kq.jejuCulture';
+const CUL=[
+ {id:'gamgyul',ko:'감귤',rom:'gamgyul',en:'Tangerine',icon:'j_tang',st:1,story:'Jeju is famous for tangerines. Many are grown on the island, and markets sell them fresh, as juice, and in desserts.',clue:'Which word means "tangerine"?',wrong:['정낭','우산']},
+ {id:'hallabong',ko:'한라봉',rom:'hallabong',en:'Hallabong',icon:'j_halla',st:1,story:'A sweet citrus fruit with a bump on top. The name comes from Hallasan, the mountain in the middle of Jeju.',clue:'Which word is the citrus named after Mt. Halla?',wrong:['돌담','바람']},
+ {id:'seongsan',ko:'성산일출봉',rom:'seongsan ilchulbong',en:'Seongsan Ilchulbong',icon:'j_mount',st:2,story:'A volcanic crater by the sea, famous for sunrise views. It is part of the UNESCO World Heritage site "Jeju Volcanic Island and Lava Tubes".',clue:'Which place name means "Sunrise Peak" in Seongsan?',wrong:['성읍민속촌','협재']},
+ {id:'udo',ko:'우도',rom:'udo',en:'Udo Island',icon:'j_ferry',st:3,story:'A small island next to Jeju, reached by ferry. The name means "cow island". Visitors ride bikes around it and eat peanut ice cream.',clue:'Which word is the small island you reach by ferry?',wrong:['한라산','중문']},
+ {id:'harubang',ko:'돌하르방',rom:'dol-hareubang',en:'Dol Hareubang',icon:'j_harubang',st:4,story:'Stone statues carved from volcanic rock. "Dol" is stone, and "hareubang" is the Jeju word for grandfather. They are a symbol of Jeju.',clue:'Which word is the stone grandfather statue?',wrong:['테왁','정낭']},
+ {id:'jeongnang',ko:'정낭',rom:'jeongnang',en:'Jeongnang (gate poles)',icon:'j_gate',st:4,story:'Wooden poles placed across a house gate instead of a door. How the poles are set tells visitors whether the people are at home.',clue:'Which word is the gate poles of a traditional Jeju house?',wrong:['초가집','돌담']},
+ {id:'doldam',ko:'돌담',rom:'doldam',en:'Stone wall',icon:'j_wall',st:4,story:'Walls piled up from black volcanic stones. They protect fields and houses from Jeju\'s strong winds.',clue:'Which word is the stone wall that blocks the wind?',wrong:['정낭','우산']},
+ {id:'chogajip',ko:'초가집',rom:'chogajip',en:'Thatched house',icon:'j_thatch',st:4,story:'A traditional house with a straw roof. The roof is tied down with ropes so strong winds cannot blow it away.',clue:'Which word is a house with a straw roof?',wrong:['돌하르방','현무암']},
+ {id:'cheonjiyeon',ko:'천지연폭포',rom:'cheonjiyeon pokpo',en:'Cheonjiyeon Falls',icon:'j_waterfall',st:5,story:'A waterfall in Seogwipo that drops into a green pool. The name joins sky (천), earth (지) and pond (연).',clue:'Which word means "Cheonjiyeon Falls"?',wrong:['성산일출봉','우도']},
+ {id:'hyeonmuam',ko:'현무암',rom:'hyeonmuam',en:'Basalt',icon:'j_basalt',st:6,story:'Dark rock formed when lava cools. It is full of small holes, and Jeju\'s stone walls and statues are made from it.',clue:'Which word is the dark volcanic rock full of holes?',wrong:['용암','화산']},
+ {id:'jusangjeolli',ko:'주상절리',rom:'jusangjeolli',en:'Columnar cliffs',icon:'j_pillar',st:6,story:'Tall rock columns made when lava cooled and cracked. You can see them on the coast near Jungmun.',clue:'Which word means the tall rock-column cliffs?',wrong:['돌담','폭포']},
+ {id:'haenyeo',ko:'해녀',rom:'haenyeo',en:'Haenyeo (women divers)',icon:'j_float',st:7,story:'Women who dive without air tanks to gather seafood. Jeju haenyeo culture is on UNESCO\'s Intangible Cultural Heritage list (2016). They are trained divers. Never try it without training.',clue:'Which word means the women divers of Jeju?',wrong:['감귤','한라봉'],link:'https://ich.unesco.org/en/RL/culture-of-jeju-haenyeo-women-divers-01068'}
+];
+const cget=()=>jget(KC,{}),culOpen=c=>(+localStorage.getItem('kq.unlock.realjeju')||0)>=c.st+1;
+J.culture=function(){
+  const st=document.getElementById('stage')||document.body,el=document.createElement('div');el.className='jq jcu';st.appendChild(el);
+  let sel=null,fb='';
+  const close=()=>el.remove();
+  function render(){
+    const g=cget(),seen=CUL.filter(c=>g[c.id]).length,solved=CUL.filter(c=>g[c.id]===2).length;
+    let h=`<div class="jq-box"><div class="jq-h">JEJU CULTURE DEX <small>SEEN ${seen}/${CUL.length} · QUIZ ${solved}/${CUL.length}${solved===CUL.length?' · 🏅 CULTURE GUIDE':''}</small></div><div class="jq-n">Stories unlock as you clear stops. Facts are simplified for learners.</div>
+     <div class="jcu-grid">${CUL.map(c=>{const o=culOpen(c);return `<button class="jcu-c ${o?'on':''} ${g[c.id]===2?'done':''} ${sel===c.id?'sel':''}" data-cu="${o?c.id:''}" aria-label="${o?esc(c.en):'locked'}">${o?ic(c.icon,34):ic('lock',24,'gray')}</button>`}).join('')}</div>`;
+    const c=CUL.find(x=>x.id===sel);
+    if(c){const opts=B.shuffle([c.ko,...c.wrong]);
+      h+=`<div class="jcu-det">${ic(c.icon,56)}<div><b class="jcu-ko">${c.ko}</b> <button class="btn small navy" data-cu="say" data-ko="${esc(c.ko)}">♪</button><em>${esc(c.rom)} · ${esc(c.en)}</em><p>${esc(c.story)}</p>${c.link?`<a href="${c.link}" target="_blank" rel="noopener">UNESCO source</a>`:''}</div></div>
+       <div class="jq-t">QUIZ · ${esc(c.clue)}</div><div class="jq-ch">${opts.map(o=>`<button class="btn navy" data-cu="ans" data-a="${esc(o)}"><span>${o}</span></button>`).join('')}</div><div class="jq-fb">${fb}</div>`}
+    else h+='<div class="bag-empty">Tap an unlocked picture to read its story.</div>';
+    h+=`<div class="jc-btns"><button class="btn small" data-cu="close">CLOSE</button></div></div>`;
+    el.innerHTML=h;
+  }
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('[data-cu]');if(!b)return;const a=b.dataset.cu;
+    if(a==='close')close();
+    else if(a==='say')hear(b.dataset.ko);
+    else if(a==='ans'){const c=CUL.find(x=>x.id===sel),g=cget();
+      if(b.dataset.a===c.ko){g[c.id]=2;jset(KC,g);fb='✔ Correct! '+c.ko+' = '+c.en;hear(c.ko);render()}
+      else{b.disabled=true;fb='✘ Not quite. Read the story again and try another word.';el.querySelector('.jq-fb').textContent=fb}}
+    else if(a){const c=CUL.find(x=>x.id===a);if(c){sel=a;fb='';const g=cget();if(!g[c.id]){g[c.id]=1;jset(KC,g)}render()}}
+  });
+  render();
+};
+
 /* ---------- map bar (JEJU LANGUAGE button + counters) ---------- */
 J.mapBar=function(){
   if(typeof curMode==='undefined'||curMode!=='realjeju'){const o=$('#jmapbar');o&&o.remove();return}

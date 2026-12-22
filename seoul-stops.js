@@ -172,7 +172,7 @@ B.games.seoulSeq=function(ctx){
        <div class="pk-souv">${thumb}<span><small>${isNew?'NEW SOUVENIR!':'SOUVENIR'}</small><b>${esc(item.ko)}</b><em>${esc(item.en)}</em></span></div>
        ${f.tip?`<div class="pk-tip">${esc(f.tip)}</div>`:''}
        <div class="pk-note">Training simulation. Prices, signs and layouts are fictional.</div>
-       <div class="bi-btns"><button class="btn" data-g="cont">WORD RUSH ▶</button></div></div></div>`;
+       <div class="bi-btns"><button class="btn" data-g="cont">${esc(f.btn||'WORD RUSH ▶')}</button></div></div></div>`;
     hear(f.word||'잘했어요!');
   }
   ctx.on(ctx.body,'click',e=>{
