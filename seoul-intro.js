@@ -29,7 +29,7 @@ const INFO_JEJU=[
  {rom:'Jungmun Jusangjeolli',sit:'Tall stone columns line the coast, shaped by lava long ago. Learn how the volcanic cliffs were made.'},
  {rom:'Hyeopjae Haesuyokjang',sit:'Clear blue water and soft white sand. Meet a haenyeo, a Jeju sea woman, and help sort her catch.'}
 ];
-const JBG={'협재해수욕장':'assets/bg-jeju-hyeopjae.webp','동문시장':'assets/bg-jeju-dongmun.webp','성산일출봉':'assets/bg-jeju-seongsan.webp','우도':'assets/bg-jeju-udo.webp','성읍민속촌':'assets/bg-jeju-seongeup.webp'};
+const JBG={'협재해수욕장':'assets/bg-jeju-hyeopjae.webp','동문시장':'assets/bg-jeju-dongmun.webp','성산일출봉':'assets/bg-jeju-seongsan.webp','우도':'assets/bg-jeju-udo.webp','성읍민속촌':'assets/bg-jeju-seongeup.webp','천지연폭포':'assets/bg-jeju-cheonjiyeon.webp'};
 trBefore();
 function trBefore(){
   const tr=document.getElementById('tr');
