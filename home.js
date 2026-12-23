@@ -48,6 +48,7 @@
       <button class="hm wide" data-act="hpro"><i>🎬</i><span>REPLAY PROLOGUE</span></button>
       <button class="hm wide" data-act="htut"><i>📖</i><span>REPLAY TUTORIAL</span></button>
       <button class="hm wide" data-act="hbusan"><i>🚆</i><span>REPLAY BUSAN INTRO</span></button>
+      <button class="hm wide" data-act="hbgm"><i>🎵</i><span id="bgm-lbl">MUSIC: ON</span></button>
     </div>
     <button class="btn back" data-act="hhome">◀ BACK</button>
   </section>`);
@@ -153,12 +154,14 @@
   };
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.slot');if(!b||!b.dataset.slot)return;bagSel=b.dataset.slot;
     document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('sel',s===b));$('#bag-info').innerHTML=bagInfo(bagSel)});
+  const bgmLabel=()=>{const l=$('#bgm-lbl');if(l)l.textContent='MUSIC: '+(window.KQBGM&&!KQBGM.isOn()?'OFF':'ON')};
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
     if(a==='hmap')go('worldmap');
     else if(a==='hbag')go('bag',buildBag);
     else if(a==='hstudy')go('skill',buildSkill);
-    else if(a==='hset')go('settings');
+    else if(a==='hset'){go('settings');bgmLabel()}
+    else if(a==='hbgm'){if(window.KQBGM)KQBGM.toggle();bgmLabel()}
     else if(a==='hhome')go('home',homeEnter);
     else if(a==='hchar'){window.mkReturn='settings';go('make',mkStart)}
     else if(a==='hpro')go('pro',proStart);
