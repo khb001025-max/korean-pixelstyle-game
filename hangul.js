@@ -154,8 +154,9 @@ function lstate(ch){const o=DB.l[ch];if(!o||!o.seen)return 'LOCKED';const n=o.ri
   if(o.wrong>=3&&acc<.6)return 'NEEDS REVIEW';if(o.right>=8&&acc>=.85&&o.streak>=3)return 'MASTERED';if(o.right>=3)return 'PRACTICED';return 'DISCOVERED'}
 const lessonDone=id=>!!(DB.s[id]&&DB.s[id].done);
 const stageDone=s=>s.L.every(l=>lessonDone(l.id));
-const stageOpen=i=>i===0||stageDone(CS[i-1]);
-const lessonOpen=(s,i)=>i===0||lessonDone(s.L[i-1].id);
+/* window.KQ_DEMO (index.html ?demo=study, used by the presentation) opens every stage and lesson without touching saved progress */
+const stageOpen=i=>!!window.KQ_DEMO||i===0||stageDone(CS[i-1]);
+const lessonOpen=(s,i)=>!!window.KQ_DEMO||i===0||lessonDone(s.L[i-1].id);
 
 /* ---------- helpers ---------- */
 const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};

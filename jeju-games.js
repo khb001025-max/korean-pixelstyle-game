@@ -450,7 +450,7 @@ const JIC=['j_plane','j_tang','sun','j_ferry','j_harubang','j_waterfall','j_basa
 J.renderMap=function(){
   const smap=$('#s-map'),host=$('#bmap');if(!host)return false;
   smap.classList.add('bz');const o=$('#jmapbar');o&&o.remove();
-  const M=MODES.realjeju,n=M.levels.length,unlocked=Math.min(n-1,+localStorage.getItem('kq.unlock.realjeju')||0),cleared=Math.min(n,+localStorage.getItem('kq.unlock.realjeju')||0);
+  const M=MODES.realjeju,n=M.levels.length,unlocked=window.KQ_DEMO?n-1:Math.min(n-1,+localStorage.getItem('kq.unlock.realjeju')||0),cleared=Math.min(n,+localStorage.getItem('kq.unlock.realjeju')||0);
   const NX=[26,70,30,72,26,68,30,72],Y0=64,STEP=104,H=Y0+n*STEP+30,pos=i=>({x:NX[i%NX.length],y:Y0+i*STEP});
   let nodes='',path='',stars=0;
   M.levels.forEach((lv,i)=>{
@@ -481,7 +481,7 @@ J.renderMap=function(){
 J.renderSeoulMap=function(){
   const smap=$('#s-map'),host=$('#bmap');if(!host||typeof curMode==='undefined'||curMode!=='real')return false;
   smap.classList.add('bz');const o=$('#jmapbar');o&&o.remove();
-  const M=MODES.real,n=M.levels.length,raw=+localStorage.getItem('kq.unlock.real')||0,unlocked=Math.min(n-1,raw),cleared=Math.min(n,raw);
+  const M=MODES.real,n=M.levels.length,raw=+localStorage.getItem('kq.unlock.real')||0,unlocked=window.KQ_DEMO?n-1:Math.min(n-1,raw),cleared=Math.min(n,raw);
   const NX=[26,70,30,72],Y0=64,STEP=104,H=Y0+n*STEP+30,pos=i=>({x:NX[i%NX.length],y:Y0+i*STEP});
   let nodes='',path='',stars=0;
   M.levels.forEach((lv,i)=>{

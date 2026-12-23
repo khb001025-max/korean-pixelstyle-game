@@ -23,7 +23,7 @@ B.hasStamp=id=>!!jget(K.stamps,{})[id];
 B.hasItem=id=>!!jget(K.inv,{})[id];
 B.allDone=()=>B.doneCount()===BUSAN_STAGES.length;
 /* stop i is open when it is the first one, already cleared (old saves keep their places) or the previous one is cleared */
-B.isOpen=i=>i===0||B.isDone(BUSAN_STAGES[i].id)||B.isDone(BUSAN_STAGES[i-1].id);
+B.isOpen=i=>!!window.KQ_DEMO||i===0||B.isDone(BUSAN_STAGES[i].id)||B.isDone(BUSAN_STAGES[i-1].id);
 B.lastIdx=()=>{const i=B.idx(localStorage.getItem(K.last)||'');if(i>=0)return i;const n=BUSAN_STAGES.findIndex(s=>!B.isDone(s.id));return n<0?0:n};
 B.titles=()=>BUSAN_TITLES.filter(t=>t.stamps?B.stampCount()>=t.stamps:B.starTotal()>=t.stars);
 B.hasMarine=()=>B.hasItem('marine_blue');

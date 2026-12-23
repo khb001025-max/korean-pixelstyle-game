@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>KOREAN GAME (도트 스타일 한국어 학습 게임)</title>
+<script>/* presentation demo (?demo=study): every study stage / stop is open. Read by hangul.js, busan-core.js, jeju-games.js and unlocked(); saved progress is never changed. */window.KQ_DEMO=/[?&]demo=study\b/.test(location.search);</script>
 <meta name="claude:search" content="A pixel-art Korean learning game for English speakers. Type the English meaning of falling Korean words before they hit the danger line, pick a female or male avatar, walk it around the title screen, and explore a Korea map with Seoul, Jeju and Busan versions plus a travel mission mode. Similar to a retro typing arcade game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1236,7 +1237,7 @@ function buildModes(){
     b.innerHTML=`<div class="ic">${iconHTML(m)}</div><div class="mt"><b>${m.name}</b><em>${m.sub}</em><span class="en">${m.en}</span><span>${m.desc}</span></div><div class="arrow">▶</div>`;
     b.onclick=()=>pickMode(id);L.appendChild(b)});
 }
-function unlocked(modeId){return DEV?99:(+ls('kq.unlock.'+modeId)||0)}
+function unlocked(modeId){return DEV||window.KQ_DEMO?99:(+ls('kq.unlock.'+modeId)||0)}
 const hiKey=(m,l)=>`kq.hi.${m}.${l}`;
 function buildLevels(){
   const m=MODES[curMode],L=$('#levellist'),u=unlocked(curMode);L.innerHTML='';
@@ -1320,7 +1321,7 @@ function buildSkill(){
     b.setAttribute('aria-label',c[3]);
     const ico=typeof c[1]==='number'?`<img class="sk-ic" data-n="${c[1]}" alt="">`:c[1];
     b.innerHTML=`<div class="si">${ico}</div><div class="skx"><b>${c[3]}</b><em>${c[4]}</em></div><div class="sd">${c[5]}</div>`;
-    b.onclick=()=>c[0]==='hb'?go('hb',window.buildHB):c[0]==='hangul'?go('hq',window.buildHQ):c[0]==='elem'?go('hq',window.buildEL):startPath(c[0]);L.appendChild(b)});
+    b.onclick=()=>c[0]==='hb'?go('hb',window.buildHB):c[0]==='hangul'?go('hq',window.buildHQ):c[0]==='elem'?go('hq',window.buildEL):c[0]==='travel'&&window.KQ_DEMO?go('worldmap'):startPath(c[0]);L.appendChild(b)});
   if(window.HBICONS)HBICONS.loadSk(()=>L.querySelectorAll(".sk-ic").forEach(im=>{im.src=HBICONS.getSk(+im.dataset.n)}));
 }
 const syl=(c,v)=>String.fromCharCode(0xAC00+(c*21+v)*28);
@@ -1777,18 +1778,18 @@ window.__kq={get G(){return G},MODES,go,startGame,pickMode:id=>{curMode=id}};
 </script>
 <script src="stationicons.js?v=2"></script>
 <script src="elem-data.js?v=1"></script>
-<script src="hangul.js?v=15"></script>
+<script src="hangul.js?v=16"></script>
 <script src="maker.js?v=14"></script>
 <script src="street.js?v=17"></script>
 <script src="opts-part.js?v=2"></script>
 <script src="home.js?v=19"></script>
-<script src="busan-core.js?v=8"></script>
+<script src="busan-core.js?v=9"></script>
 <script src="busan-flow.js?v=14"></script>
 <script src="busan-games.js?v=6"></script>
 <script src="seoul-games.js?v=14"></script>
 <script src="seoul-stops.js?v=14"></script>
 <script src="seoul-ddakji.js?v=4"></script>
-<script src="jeju-games.js?v=13"></script>
+<script src="jeju-games.js?v=14"></script>
 <script src="travel-extras.js?v=6"></script>
 <script src="voice-clips.js?v=2"></script>
 <script src="bgm.js?v=2"></script>
