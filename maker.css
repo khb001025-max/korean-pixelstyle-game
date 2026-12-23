@@ -10,6 +10,13 @@
 .mk-sw{width:30px;height:30px;border:0;box-shadow:0 0 0 3px var(--navy);cursor:pointer}
 .mk-sw.on{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--navy)}
 .mk-sw:focus-visible{outline:3px dashed #fff;outline-offset:5px}
+/* hairstyle picker (female): thumbnails cut from assets/hair/thumbs.png (21 x 44px) */
+.mk-hs{flex-direction:column;align-items:flex-start;gap:8px}
+.mk-hs b{width:auto}
+.mk-hs em{font-style:normal;color:#ffe48a;margin-left:6px}
+.mk-st{width:44px;height:44px;border:0;padding:0;cursor:pointer;background:#cfe6fb url(assets/hair/thumbs.png?v=4) no-repeat;background-size:924px 44px;image-rendering:pixelated;box-shadow:0 0 0 3px var(--navy)}
+.mk-st.on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--navy)}
+.mk-st:focus-visible{outline:3px dashed #fff;outline-offset:5px}
 #mk-done{position:absolute;right:22px;bottom:34px}
 #mk-rand{margin-top:20px}
 #s-make .h1k{font-size:19px;white-space:nowrap}
